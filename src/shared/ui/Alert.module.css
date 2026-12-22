@@ -1,0 +1,33 @@
+.alert {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  margin-right: 8px;
+  line-height: 1;
+}
+
+.success {
+  background: var(--color-success-subtle);
+  color: var(--color-success-text);
+}
+
+.warning {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning-text);
+}
+
+.danger {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
+}
+
+.info {
+  background: var(--color-info-subtle);
+  color: var(--color-info-text);
+}

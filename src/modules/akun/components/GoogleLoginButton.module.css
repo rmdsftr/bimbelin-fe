@@ -1,0 +1,33 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.button {
+  position: relative;
+}
+
+.button[aria-busy='true'] {
+  pointer-events: none;
+}
+
+.button:hover .visual {
+  background: var(--color-surface-muted);
+}
+
+.button:focus-within .visual {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0.0001;
+  color-scheme: light;
+}

@@ -1,0 +1,52 @@
+export type ErrStatus =
+  | 'NOT_FOUND'
+  | 'BAD_REQUEST'
+  | 'UNAUTHORIZED'
+  | 'TOKEN_EXPIRED'
+  | 'FORBIDDEN'
+  | 'CONFLICT'
+  | 'INTERNAL_SERVER_ERROR'
+  | 'NETWORK_ERROR'
+
+export type ErrorEnvelope = {
+  request_id: string
+  status: ErrStatus
+  message: string
+}
+
+const MESSAGE = {
+  network: 'Tidak dapat terhubung ke server. Periksa koneksi internet kamu lalu coba lagi.',
+  unavailable: 'Server sedang tidak dapat dihubungi. Coba lagi sebentar lagi.',
+  server: 'Terjadi kesalahan pada server. Coba lagi sebentar lagi.',
+  unknown: 'Terjadi kesalahan yang tidak terduga. Coba lagi.',
+}
+
+const fallbackMessage = (httpStatus: number) => {
+  if (httpStatus === 0) return MESSAGE.network
+  if (httpStatus === 502 || httpStatus === 503 || httpStatus === 504) return MESSAGE.unavailable
+  return MESSAGE.server
+}
+
+const fallbackStatus = (httpStatus: number): ErrStatus =>
+  httpStatus === 0 ? 'NETWORK_ERROR' : 'INTERNAL_SERVER_ERROR'
+
+export class ApiError extends Error {
+  readonly httpStatus: number
+  readonly status: ErrStatus
+  readonly requestId?: string
+
+  constructor(httpStatus: number, body: ErrorEnvelope | null) {
+    super(body?.message ?? fallbackMessage(httpStatus))
+    this.name = 'ApiError'
+    this.httpStatus = httpStatus
+    this.status = body?.status ?? fallbackStatus(httpStatus)
+    this.requestId = body?.request_id
+  }
+}
+
+export const isApiError = (err: unknown): err is ApiError => err instanceof ApiError
+
+export const isUnauthenticated = (err: unknown) =>
+  isApiError(err) && (err.status === 'UNAUTHORIZED' || err.status === 'TOKEN_EXPIRED')
+
+export const toErrorMessage = (err: unknown) => (isApiError(err) ? err.message : MESSAGE.unknown)
