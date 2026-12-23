@@ -1,9 +1,27 @@
 import type { RouteObject } from 'react-router'
+import { BahanAjarPage } from '@/modules/bahan-ajar'
 import { OwnerDashboardPage } from '@/modules/dashboard'
+import { PertemuanPage } from '@/modules/pertemuan'
+import { DataSiswaPage } from '@/modules/siswa'
+import { TagihanPage } from '@/modules/tagihan'
+import { KelolaAkunPage } from '@/modules/users'
 import { RequireRole } from '../guards'
+import { OwnerLayout } from '../layouts/OwnerLayout'
 
 export const ownerRoutes: RouteObject = {
   path: '/owner',
   element: <RequireRole role="owner" />,
-  children: [{ index: true, element: <OwnerDashboardPage /> }],
+  children: [
+    {
+      element: <OwnerLayout />,
+      children: [
+        { index: true, element: <OwnerDashboardPage /> },
+        { path: 'akun', element: <KelolaAkunPage /> },
+        { path: 'siswa', element: <DataSiswaPage /> },
+        { path: 'bahan-ajar', element: <BahanAjarPage /> },
+        { path: 'pertemuan', element: <PertemuanPage /> },
+        { path: 'tagihan', element: <TagihanPage /> },
+      ],
+    },
+  ],
 }

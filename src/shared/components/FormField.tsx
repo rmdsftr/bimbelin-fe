@@ -1,28 +1,37 @@
 import type { ReactNode } from 'react'
-import { fieldErrorId } from '@/shared/lib/form'
+import { Info } from 'lucide-react'
+import { fieldErrorId, fieldHintId } from '@/shared/lib/form'
 import styles from './FormField.module.css'
 
 type FormFieldProps = {
   label: string
   htmlFor: string
   error?: string
+  hint?: string
   children: ReactNode
 }
 
-export function FormField({ label, htmlFor, error, children }: FormFieldProps) {
+export function FormField({ label, htmlFor, error, hint, children }: FormFieldProps) {
   return (
     <div className={styles.field}>
       <label htmlFor={htmlFor} className={styles.label}>
         {label}
       </label>
       {children}
-      {error && (
+      {error ? (
         <p id={fieldErrorId(htmlFor)} className={styles.error}>
           <span className={styles.icon} aria-hidden="true">
             ⚠️
           </span>
           {error}
         </p>
+      ) : (
+        hint && (
+          <p id={fieldHintId(htmlFor)} className={styles.hint}>
+            <Info className={styles.hintIcon} aria-hidden="true" />
+            {hint}
+          </p>
+        )
       )}
     </div>
   )

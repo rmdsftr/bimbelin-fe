@@ -1,8 +1,7 @@
+import { EMAIL_PATTERN } from '@/shared/lib/form'
 import type { LoginEmailInput } from './types'
 
 export type LoginEmailErrors = Partial<Record<keyof LoginEmailInput, string>>
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateLoginEmail(input: LoginEmailInput): LoginEmailErrors {
   const errors: LoginEmailErrors = {}

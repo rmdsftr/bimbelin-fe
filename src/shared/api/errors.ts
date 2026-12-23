@@ -12,6 +12,7 @@ export type ErrorEnvelope = {
   request_id: string
   status: ErrStatus
   message: string
+  data?: unknown
 }
 
 const MESSAGE = {
@@ -34,6 +35,7 @@ export class ApiError extends Error {
   readonly httpStatus: number
   readonly status: ErrStatus
   readonly requestId?: string
+  readonly data?: unknown
 
   constructor(httpStatus: number, body: ErrorEnvelope | null) {
     super(body?.message ?? fallbackMessage(httpStatus))
@@ -41,6 +43,7 @@ export class ApiError extends Error {
     this.httpStatus = httpStatus
     this.status = body?.status ?? fallbackStatus(httpStatus)
     this.requestId = body?.request_id
+    this.data = body?.data
   }
 }
 

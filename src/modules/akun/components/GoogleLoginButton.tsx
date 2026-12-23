@@ -2,12 +2,17 @@ import { useRef } from 'react'
 import { useGoogleSignInButton } from '@/shared/hooks/useGoogleSignInButton'
 import { useTheme } from '@/shared/hooks/useTheme'
 import { Alert, Button } from '@/shared/ui'
-import { useLoginGoogle } from '../hooks'
+import type { LoginGoogleInput } from '../types'
 import { GoogleIcon } from './GoogleIcon'
 import styles from './GoogleLoginButton.module.css'
 
-export function GoogleLoginButton() {
-  const { login, isPending, errorMessage } = useLoginGoogle()
+type GoogleLoginButtonProps = {
+  login: (input: LoginGoogleInput) => void
+  isPending: boolean
+  errorMessage: string | null
+}
+
+export function GoogleLoginButton({ login, isPending, errorMessage }: GoogleLoginButtonProps) {
   const { theme } = useTheme()
   const container = useRef<HTMLDivElement>(null)
   const { error: buttonError } = useGoogleSignInButton(container, {

@@ -1,0 +1,40 @@
+.control {
+  display: grid;
+  gap: 4px;
+  height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.invalid {
+  border-color: var(--color-danger);
+}
+
+.option {
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.option:hover:not(.checked) {
+  color: var(--color-text);
+}
+
+.option:focus-visible {
+  outline-offset: -2px;
+}
+
+.checked {
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px light-dark(rgb(28 34 51 / 0.12), rgb(0 0 0 / 0.4));
+}

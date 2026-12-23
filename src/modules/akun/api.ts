@@ -31,4 +31,5 @@ export const akunApi = {
     toLoginResult(
       await api.post<LoginGoogleResponse>('/auth/login/google', toLoginGoogleRequest(input)),
     ),
+  logout: () => api.post<void>('/auth/logout'),
 }

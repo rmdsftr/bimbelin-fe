@@ -1,0 +1,72 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--text-sm);
+}
+
+.dragging {
+  user-select: none;
+}
+
+.dragging .item {
+  transition: transform 0.15s ease;
+}
+
+.item[data-dragging] {
+  z-index: 1;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.handle {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-subtle);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.item[data-dragging] .handle {
+  cursor: grabbing;
+}
+
+.handle svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.check {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-top: 2px;
+  color: var(--color-success);
+}
+
+.text {
+  min-width: 0;
+}

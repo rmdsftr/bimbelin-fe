@@ -1,10 +1,10 @@
 import type { FormEvent } from 'react'
 import { LockKeyhole, Mail } from 'lucide-react'
 import { FormField } from '@/shared/components'
-import { useTheme } from '@/shared/hooks/useTheme'
 import { fieldErrorId } from '@/shared/lib/form'
 import { Alert, Button, Input, PasswordInput } from '@/shared/ui'
-import { useLoginEmail } from '../hooks'
+import type { LoginEmailErrors } from '../validation'
+import type { LoginEmailInput } from '../types'
 import styles from './LoginForm.module.css'
 
 const invalidProps = (id: string, error?: string) => ({
@@ -12,9 +12,23 @@ const invalidProps = (id: string, error?: string) => ({
   'aria-describedby': error ? fieldErrorId(id) : undefined,
 })
 
-export function LoginForm() {
-  const { login, clearFieldError, fieldErrors, isPending, errorMessage } = useLoginEmail()
-  const { theme } = useTheme()
+type LoginFormProps = {
+  login: (input: LoginEmailInput) => void
+  clearFieldError: (field: keyof LoginEmailInput) => void
+  fieldErrors: LoginEmailErrors
+  isPending: boolean
+  errorMessage: string | null
+  onType: () => void
+}
+
+export function LoginForm({
+  login,
+  clearFieldError,
+  fieldErrors,
+  isPending,
+  errorMessage,
+  onType,
+}: LoginFormProps) {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -26,7 +40,7 @@ export function LoginForm() {
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form className={styles.form} onSubmit={handleSubmit} onInput={onType} noValidate>
       {errorMessage && <Alert tone="danger">{errorMessage}</Alert>}
 
       <FormField label="Email" htmlFor="email" error={fieldErrors.email}>
@@ -59,7 +73,6 @@ export function LoginForm() {
 
       <Button
         type="submit"
-        variant={theme === 'dark' ? 'secondary' : 'primary'}
         block
         loading={isPending}
         className={styles.submit}

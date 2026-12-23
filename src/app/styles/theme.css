@@ -7,15 +7,15 @@
 }
 
 :root {
-  --color-bg: light-dark(#e8f6e9, #121916);
-  --color-surface: light-dark(#ffffff, #1a231e);
-  --color-surface-muted: light-dark(#f3f9f3, #222d27);
-  --color-border: light-dark(#d8e4da, #2e3b33);
-  --color-border-strong: light-dark(#b9cfbc, #3f4e45);
+  --color-bg: light-dark(#eef1f8, #11131b);
+  --color-surface: light-dark(#ffffff, #181b26);
+  --color-surface-muted: light-dark(#f5f7fc, #212535);
+  --color-border: light-dark(#dde2ee, #2b3042);
+  --color-border-strong: light-dark(#bfc7db, #3c4257);
 
-  --color-text: light-dark(#1e2a22, #e3ede5);
-  --color-text-muted: light-dark(#5b6b60, #a3b3a8);
-  --color-text-subtle: light-dark(#8a998e, #6f7f74);
+  --color-text: light-dark(#1c2233, #e4e7f0);
+  --color-text-muted: light-dark(#586176, #a2a9bc);
+  --color-text-subtle: light-dark(#8c94a8, #6e7589);
 
   --color-primary: #5d71ac;
   --color-primary-hover: #4e6199;

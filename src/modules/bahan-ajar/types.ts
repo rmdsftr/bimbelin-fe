@@ -1,0 +1,118 @@
+export type Jenjang = {
+  id: string
+  urutan: number
+  jenjang: string
+  defaultTarif: number | null
+  defaultDurasi: number | null
+}
+
+export type JenjangListParams = {
+  page: number
+  pageSize: number
+}
+
+export type JenjangList = {
+  items: Jenjang[]
+  total: number
+}
+
+export type JenjangInput = {
+  jenjang: string
+  defaultTarif: string
+  defaultDurasi: string
+}
+
+export type JenjangPayload = {
+  jenjang: string
+  defaultTarif: number | null
+  defaultDurasi: number | null
+}
+
+export type MapelStatus = 'aktif' | 'nonaktif'
+
+export type Mapel = {
+  id: string
+  nama: string
+  status: MapelStatus
+  totalMateri: number
+}
+
+export type MapelRef = Pick<Mapel, 'id' | 'nama'>
+
+export type MapelListParams = {
+  status?: MapelStatus
+  page: number
+  pageSize: number
+}
+
+export type MapelList = {
+  items: Mapel[]
+  total: number
+}
+
+export type MapelInput = {
+  nama: string
+}
+
+export type MateriStatus = MapelStatus
+
+export type MateriTujuan = {
+  id: string
+  deskripsi: string
+}
+
+export type MateriTujuanInput = {
+  id?: string
+  deskripsi: string
+}
+
+export type Materi = {
+  id: string
+  urutan: number
+  topik: string
+  deskripsi: string
+  tujuan: MateriTujuan[]
+  jenjang: string
+  jenjangId: string
+  mapelId: string
+  mapelNama: string
+  status: MateriStatus
+}
+
+export type MateriInput = {
+  topik: string
+  deskripsi: string
+  tujuan: MateriTujuanInput[]
+  jenjang: string | null
+  jenjangId: string | null
+  mapelId: string
+}
+
+export type MateriPayload = {
+  topik: string
+  deskripsi: string
+  tujuan: string[]
+  jenjangId: string
+  mapelId: string
+}
+
+export type MateriUpdate = {
+  topik: string
+  deskripsi: string
+  tujuan: MateriTujuanInput[]
+}
+
+export type MateriFilter = {
+  search: string
+  jenjang?: string
+  mapel?: string
+  status: MateriStatus
+  page: number
+  pageSize: number
+  all?: boolean
+}
+
+export type MateriList = {
+  items: Materi[]
+  total: number
+}

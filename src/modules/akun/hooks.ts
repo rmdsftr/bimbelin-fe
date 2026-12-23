@@ -37,6 +37,23 @@ export function useLoginEmail() {
     fieldErrors,
     isPending: mutation.isPending,
     errorMessage: mutation.isError ? toErrorMessage(mutation.error) : null,
+    clearError: () => {
+      if (mutation.isError) mutation.reset()
+    },
+  }
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: akunApi.logout,
+    onSettled: () => queryClient.resetQueries({ queryKey: usersKeys.me() }),
+  })
+
+  return {
+    logout: () => mutation.mutate(),
+    isPending: mutation.isPending,
   }
 }
 
@@ -55,5 +72,8 @@ export function useLoginGoogle() {
     login: (input: LoginGoogleInput) => mutation.mutate(input),
     isPending: mutation.isPending,
     errorMessage: mutation.isError ? toErrorMessage(mutation.error) : null,
+    clearError: () => {
+      if (mutation.isError) mutation.reset()
+    },
   }
 }
