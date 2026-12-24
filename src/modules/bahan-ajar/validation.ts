@@ -8,6 +8,11 @@ export function validateJenjang(input: JenjangInput): JenjangErrors {
   const errors: JenjangErrors = {}
   if (!input.jenjang.trim()) errors.jenjang = 'Nama jenjang wajib diisi'
   if (input.defaultDurasi && Number(input.defaultDurasi) < 1) errors.defaultDurasi = 'Durasi minimal 1 menit'
+  const bersamaan = 'Kelas minimal dan kelas maksimal harus diisi bersamaan'
+  if (input.kelasMin && !input.kelasMax) errors.kelasMax = bersamaan
+  else if (!input.kelasMin && input.kelasMax) errors.kelasMin = bersamaan
+  else if (input.kelasMin && Number(input.kelasMin) > Number(input.kelasMax))
+    errors.kelasMax = 'Kelas minimal tidak boleh lebih besar dari kelas maksimal'
   return errors
 }
 

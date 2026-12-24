@@ -1,37 +1,98 @@
-import type { SiswaListResponse, SiswaResponse, SiswaSummaryResponse } from './dto'
-import { mockSiswa } from './mock'
-import type { Siswa, SiswaList, SiswaListParams, SiswaSummary } from './types'
+import { api } from '@/shared/api'
+import type {
+  CreateSiswaRequest,
+  CreateSiswaResponse,
+  SiswaDetailResponse,
+  SiswaListItemResponse,
+  SiswaListResponse,
+  SiswaSummaryResponse,
+} from './dto'
+import type {
+  CreatedSiswa,
+  Siswa,
+  SiswaDetail,
+  SiswaInput,
+  SiswaList,
+  SiswaListParams,
+  SiswaSummary,
+} from './types'
 
-const toSiswa = (dto: SiswaResponse): Siswa => ({
-  id: dto.siswa_id,
-  nama: dto.nama,
-  jenjang: dto.jenjang,
-  kelas: dto.kelas,
+const toSiswaListItem = (dto: SiswaListItemResponse): Siswa => ({
+  id: dto.id,
+  nama: dto.nama_siswa,
+  jenjang: dto.nama_jenjang,
+  kelas: String(dto.kelas),
   sekolah: dto.sekolah,
   status: dto.status,
 })
 
+const toSiswaDetail = (dto: SiswaDetailResponse): SiswaDetail => ({
+  id: dto.id,
+  nama: dto.nama_siswa,
+  jenjang: dto.nama_jenjang,
+  kelas: String(dto.kelas),
+  sekolah: dto.sekolah,
+  status: dto.is_active ? 'aktif' : 'nonaktif',
+  nisn: dto.nisn ?? '',
+  catatan: dto.catatan ?? '',
+  wali: {
+    nama: dto.nama_wali ?? '',
+    noHp: dto.no_hp_wali ?? '',
+    email: dto.email_wali ?? '',
+    alamat: dto.alamat ?? '',
+  },
+})
+
+const toCreateSiswaRequest = (input: SiswaInput): CreateSiswaRequest => {
+  const optional = (value: string) => value.trim() || undefined
+  return {
+    nama_siswa: input.nama.trim(),
+    jenjang_id: Number(input.jenjangId),
+    kelas: Number(input.kelas.trim()),
+    sekolah: input.sekolah.trim(),
+    nisn: optional(input.nisn),
+    nama_wali: optional(input.namaWali),
+    no_hp_wali: optional(input.noHpWali),
+    email_wali: optional(input.emailWali),
+    alamat: optional(input.alamat),
+    catatan: optional(input.catatan),
+  }
+}
+
+const toSiswaQuery = ({ search, jenjang, status, page, pageSize }: SiswaListParams) => {
+  const query = new URLSearchParams()
+  const keyword = search.trim()
+  if (keyword) query.set('search', keyword)
+  if (jenjang) query.set('jenjang', jenjang)
+  if (status) query.set('status', status)
+  query.set('page', String(page))
+  query.set('page_size', String(pageSize))
+  return query.toString()
+}
+
 const toSiswaList = (dto: SiswaListResponse): SiswaList => ({
-  items: dto.items.map(toSiswa),
+  items: dto.items.map(toSiswaListItem),
   total: dto.total,
 })
 
 const toSiswaSummary = (dto: SiswaSummaryResponse): SiswaSummary => ({
-  total: dto.total,
-  totalAktif: dto.total_aktif,
+  total: dto.total_siswa,
+  totalAktif: dto.total_siswa_aktif,
   totalSekolah: dto.total_sekolah,
 })
 
 export const siswaApi = {
-  list: async ({ search, jenjang, status, page, pageSize }: SiswaListParams) =>
-    toSiswaList(
-      await mockSiswa.listSiswa({
-        search: search.trim() || undefined,
-        jenjang,
-        status,
-        page,
-        page_size: pageSize,
-      }),
-    ),
-  summary: async () => toSiswaSummary(await mockSiswa.summarySiswa()),
+  list: async (params: SiswaListParams) =>
+    toSiswaList(await api.get<SiswaListResponse>(`/siswa?${toSiswaQuery(params)}`)),
+  summary: async () => toSiswaSummary(await api.get<SiswaSummaryResponse>('/siswa/ringkasan')),
+  detail: async (id: string) =>
+    toSiswaDetail(await api.get<SiswaDetailResponse>(`/siswa/${encodeURIComponent(id)}`)),
+  create: async (input: SiswaInput): Promise<CreatedSiswa> => {
+    const created = await api.post<CreateSiswaResponse>('/siswa', toCreateSiswaRequest(input))
+    return { id: created.id, nama: created.nama_siswa }
+  },
+  sekolah: (search: string) => {
+    const keyword = search.trim()
+    return api.get<string[]>(keyword ? `/siswa/sekolah?${new URLSearchParams({ search: keyword })}` : '/siswa/sekolah')
+  },
 }

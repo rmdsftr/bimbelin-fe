@@ -5,6 +5,7 @@ import type {
   MeResponse,
   UserListItemResponse,
   UserListResponse,
+  UserSummaryResponse,
 } from './dto'
 import type { NewUser, User, UserList, UserListItem, UserListParams, UserSummary } from './types'
 
@@ -24,6 +25,12 @@ const toUserListItem = (dto: UserListItemResponse): UserListItem => ({
 const toUserList = (dto: UserListResponse): UserList => ({
   items: dto.items.map(toUserListItem),
   total: dto.total,
+})
+
+const toUserSummary = (dto: UserSummaryResponse): UserSummary => ({
+  total: dto.total_akun,
+  totalTutor: dto.total_tutor,
+  totalAktif: dto.total_akun_aktif,
 })
 
 const optional = (value?: string) => value?.trim() || undefined
@@ -51,20 +58,10 @@ const toQuery = ({ search, role, status, page, pageSize }: UserListParams) => {
 const listUsers = (params: UserListParams) =>
   api.get<UserListResponse>(`/users?${toQuery(params)}`)
 
-const countUsers = async (filter: Pick<UserListParams, 'role' | 'status'> = {}) =>
-  (await listUsers({ search: '', page: 1, pageSize: 1, ...filter })).total
-
 export const usersApi = {
   me: async () => toUser(await api.get<MeResponse>('/me')),
   list: async (params: UserListParams) => toUserList(await listUsers(params)),
   create: async (input: NewUser) =>
     toUserListItem(await api.post<CreateUserResponse>('/users', toCreateUserRequest(input))),
-  summary: async (): Promise<UserSummary> => {
-    const [total, totalTutor, totalAktif] = await Promise.all([
-      countUsers(),
-      countUsers({ role: 'tutor' }),
-      countUsers({ status: 'aktif' }),
-    ])
-    return { total, totalTutor, totalAktif }
-  },
+  summary: async () => toUserSummary(await api.get<UserSummaryResponse>('/users/ringkasan')),
 }

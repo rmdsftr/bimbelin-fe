@@ -96,6 +96,8 @@ export function useSaveJenjang(editing: Jenjang | null, { onSuccess, onError }: 
       jenjang: input.jenjang,
       defaultTarif: input.defaultTarif ? Number(input.defaultTarif) : null,
       defaultDurasi: input.defaultDurasi ? Number(input.defaultDurasi) : null,
+      kelasMin: input.kelasMin ? Number(input.kelasMin) : null,
+      kelasMax: input.kelasMax ? Number(input.kelasMax) : null,
     })
   }
 

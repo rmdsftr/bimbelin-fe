@@ -32,3 +32,9 @@ export type UserListResponse = {
   page: number
   page_size: number
 }
+
+export type UserSummaryResponse = {
+  total_akun: number
+  total_tutor: number
+  total_akun_aktif: number
+}

@@ -176,12 +176,13 @@
 
   .jenjang .row > .handleCell {
     grid-column: 1;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
 
   .jenjang .row > .levelCell,
   .jenjang .row > .tarifCell,
-  .jenjang .row > .durasiCell {
+  .jenjang .row > .durasiCell,
+  .jenjang .row > .kelasCell {
     display: flex;
     align-items: center;
   }
@@ -201,9 +202,14 @@
     grid-row: 3;
   }
 
+  .jenjang .row > .kelasCell {
+    grid-column: 2;
+    grid-row: 4;
+  }
+
   .jenjang .row > .actionsCell {
     grid-column: 3;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
 
   .mapel .row {

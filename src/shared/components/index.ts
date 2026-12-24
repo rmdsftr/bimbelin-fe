@@ -1,4 +1,6 @@
+export { ActionMenu } from './ActionMenu'
 export { Brand } from './Brand'
+export { Breadcrumbs } from './Breadcrumbs'
 export { ConfirmDialog } from './ConfirmDialog'
 export { FilterDropdown } from './FilterDropdown'
 export { FormField } from './FormField'

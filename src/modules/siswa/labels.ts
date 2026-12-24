@@ -16,13 +16,6 @@ export const statusLabel: Record<SiswaStatus, string> = {
   nonaktif: 'Nonaktif',
 }
 
-export const jenjangFilterOptions: { value: JenjangFilter; label: string }[] = [
-  { value: 'semua', label: 'Semua' },
-  { value: 'SD', label: 'SD' },
-  { value: 'SMP', label: 'SMP' },
-  { value: 'SMA', label: 'SMA' },
-]
-
 export const statusFilterOptions: { value: StatusFilter; label: string }[] = [
   { value: 'semua', label: 'Semua' },
   { value: 'aktif', label: statusLabel.aktif },

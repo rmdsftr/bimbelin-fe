@@ -4,12 +4,16 @@ export type JenjangResponse = {
   urutan: number
   default_tarif: string | null
   default_durasi_menit: number | null
+  kelas_min: number | null
+  kelas_max: number | null
 }
 
 export type PatchJenjangRequest = {
   nama_jenjang?: string
   default_tarif?: string | null
   default_durasi_menit?: number | null
+  kelas_min?: number | null
+  kelas_max?: number | null
 }
 
 export type ReorderJenjangRequest = {
@@ -27,6 +31,8 @@ export type CreateJenjangRequest = {
   nama_jenjang: string
   default_tarif?: string | null
   default_durasi_menit?: number | null
+  kelas_min?: number | null
+  kelas_max?: number | null
 }
 
 export type MapelResponse = {

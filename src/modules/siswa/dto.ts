@@ -1,29 +1,54 @@
-export type SiswaResponse = {
-  siswa_id: string
-  nama: string
-  jenjang: string
-  kelas: string
+export type SiswaListItemResponse = {
+  id: string
+  nama_siswa: string
+  nama_jenjang: string
+  kelas: number
   sekolah: string
   status: 'aktif' | 'nonaktif'
 }
 
-export type ListSiswaParams = {
-  search?: string
-  jenjang?: string
-  status?: 'aktif' | 'nonaktif'
-  page: number
-  page_size: number
-}
-
 export type SiswaListResponse = {
-  items: SiswaResponse[]
+  items: SiswaListItemResponse[]
   total: number
   page: number
   page_size: number
 }
 
 export type SiswaSummaryResponse = {
-  total: number
-  total_aktif: number
+  total_siswa: number
+  total_siswa_aktif: number
   total_sekolah: number
 }
+
+export type CreateSiswaRequest = {
+  nama_siswa: string
+  jenjang_id: number
+  kelas: number
+  sekolah: string
+  nisn?: string
+  nama_wali?: string
+  no_hp_wali?: string
+  email_wali?: string
+  alamat?: string
+  catatan?: string
+}
+
+export type SiswaDetailResponse = {
+  id: string
+  nisn: string | null
+  nama_siswa: string
+  jenjang_id: number
+  nama_jenjang: string
+  kelas: number
+  sekolah: string
+  nama_wali: string | null
+  no_hp_wali: string | null
+  email_wali: string | null
+  alamat: string | null
+  catatan: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type CreateSiswaResponse = SiswaDetailResponse

@@ -4,6 +4,8 @@ export type Jenjang = {
   jenjang: string
   defaultTarif: number | null
   defaultDurasi: number | null
+  kelasMin: number | null
+  kelasMax: number | null
 }
 
 export type JenjangListParams = {
@@ -20,12 +22,16 @@ export type JenjangInput = {
   jenjang: string
   defaultTarif: string
   defaultDurasi: string
+  kelasMin: string
+  kelasMax: string
 }
 
 export type JenjangPayload = {
   jenjang: string
   defaultTarif: number | null
   defaultDurasi: number | null
+  kelasMin: number | null
+  kelasMax: number | null
 }
 
 export type MapelStatus = 'aktif' | 'nonaktif'

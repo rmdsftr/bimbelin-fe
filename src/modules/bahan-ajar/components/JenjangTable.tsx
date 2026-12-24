@@ -15,7 +15,12 @@ type JenjangTableProps = {
   onReorder: (items: Jenjang[]) => void
 }
 
-const COLUMN_COUNT = 6
+const COLUMN_COUNT = 7
+
+const formatKelas = ({ kelasMin, kelasMax }: Jenjang) => {
+  if (kelasMin === null || kelasMax === null) return '-'
+  return kelasMin === kelasMax ? String(kelasMin) : `${kelasMin}–${kelasMax}`
+}
 
 export function JenjangTable({ items, isPending, onEdit, onDelete, onReorder }: JenjangTableProps) {
   const { getRowProps, getHandleProps, isDragging } = useSortable(items, {
@@ -35,6 +40,7 @@ export function JenjangTable({ items, isPending, onEdit, onDelete, onReorder }: 
           <Th>Jenjang</Th>
           <Th>Default Tarif</Th>
           <Th>Default Durasi</Th>
+          <Th>Kelas</Th>
           <Th className={styles.actionsCell}>Aksi</Th>
         </Tr>
       </THead>
@@ -56,6 +62,9 @@ export function JenjangTable({ items, isPending, onEdit, onDelete, onReorder }: 
               </Td>
               <Td className={styles.durasiCell}>
                 <Skeleton width={64} />
+              </Td>
+              <Td className={styles.kelasCell}>
+                <Skeleton width={40} />
               </Td>
               <Td className={styles.actionsCell}>
                 <Skeleton width={72} height={32} className={styles.alignEnd} />
@@ -88,6 +97,10 @@ export function JenjangTable({ items, isPending, onEdit, onDelete, onReorder }: 
               <Td className={styles.durasiCell}>
                 <span className={styles.mobileLabel}>Durasi</span>
                 {item.defaultDurasi === null ? '-' : `${item.defaultDurasi} menit`}
+              </Td>
+              <Td className={styles.kelasCell}>
+                <span className={styles.mobileLabel}>Kelas</span>
+                {formatKelas(item)}
               </Td>
               <Td className={styles.actionsCell}>
                 <span className={styles.actions}>

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { Clock, Layers, Wallet } from 'lucide-react'
+import { Clock, Layers, Presentation, Wallet } from 'lucide-react'
 import { FormField } from '@/shared/components'
 import { formatThousands, parseDigits } from '@/shared/lib/format'
 import { fieldErrorId } from '@/shared/lib/form'
-import { Button, Input } from '@/shared/ui'
+import { Button, Input, Select } from '@/shared/ui'
 import { useSaveJenjang } from '../hooks'
 import type { Jenjang } from '../types'
 import styles from './ModalForm.module.css'
@@ -14,6 +14,11 @@ type JenjangFormProps = {
   onSuccess: (jenjang: string) => void
   onError: (message: string) => void
 }
+
+const kelasOptions = [
+  { value: '', label: 'Tidak ada' },
+  ...Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `Kelas ${i + 1}` })),
+]
 
 const invalidProps = (id: string, error?: string) => ({
   'aria-invalid': error ? true : undefined,
@@ -28,10 +33,12 @@ export function JenjangForm({ editing, onCancel, onSuccess, onError }: JenjangFo
   const [jenjang, setJenjang] = useState(editing?.jenjang ?? '')
   const [tarif, setTarif] = useState(editing?.defaultTarif != null ? String(editing.defaultTarif) : '')
   const [durasi, setDurasi] = useState(editing?.defaultDurasi != null ? String(editing.defaultDurasi) : '')
+  const [kelasMin, setKelasMin] = useState(editing?.kelasMin != null ? String(editing.kelasMin) : '')
+  const [kelasMax, setKelasMax] = useState(editing?.kelasMax != null ? String(editing.kelasMax) : '')
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    submit({ jenjang, defaultTarif: tarif, defaultDurasi: durasi })
+    submit({ jenjang, defaultTarif: tarif, defaultDurasi: durasi, kelasMin, kelasMax })
   }
 
   return (
@@ -91,6 +98,42 @@ export function JenjangForm({ editing, onCancel, onSuccess, onError }: JenjangFo
             {...invalidProps('default_durasi', fieldErrors.defaultDurasi)}
           />
         </FormField>
+
+        <div className={styles.row}>
+          <FormField label="Kelas Minimal (opsional)" htmlFor="kelas_min" error={fieldErrors.kelasMin}>
+            <Select
+              id="kelas_min"
+              prefix={<Presentation />}
+              placeholder="Tidak ada"
+              options={kelasOptions}
+              value={kelasMin}
+              onChange={(value) => {
+                setKelasMin(value)
+                clearFieldError('kelasMin')
+                clearFieldError('kelasMax')
+              }}
+              invalid={Boolean(fieldErrors.kelasMin)}
+              aria-describedby={fieldErrors.kelasMin ? fieldErrorId('kelas_min') : undefined}
+            />
+          </FormField>
+
+          <FormField label="Kelas Maksimal (opsional)" htmlFor="kelas_max" error={fieldErrors.kelasMax}>
+            <Select
+              id="kelas_max"
+              prefix={<Presentation />}
+              placeholder="Tidak ada"
+              options={kelasOptions}
+              value={kelasMax}
+              onChange={(value) => {
+                setKelasMax(value)
+                clearFieldError('kelasMin')
+                clearFieldError('kelasMax')
+              }}
+              invalid={Boolean(fieldErrors.kelasMax)}
+              aria-describedby={fieldErrors.kelasMax ? fieldErrorId('kelas_max') : undefined}
+            />
+          </FormField>
+        </div>
       </div>
 
       <footer className={styles.footer}>

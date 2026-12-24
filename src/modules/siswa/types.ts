@@ -9,6 +9,17 @@ export type Siswa = {
   status: SiswaStatus
 }
 
+export type SiswaDetail = Siswa & {
+  nisn: string
+  catatan: string
+  wali: {
+    nama: string
+    noHp: string
+    email: string
+    alamat: string
+  }
+}
+
 export type SiswaListParams = {
   search: string
   jenjang?: string
@@ -26,4 +37,22 @@ export type SiswaSummary = {
   total: number
   totalAktif: number
   totalSekolah: number
+}
+
+export type SiswaInput = {
+  nama: string
+  jenjangId: string
+  kelas: string
+  sekolah: string
+  nisn: string
+  namaWali: string
+  noHpWali: string
+  emailWali: string
+  alamat: string
+  catatan: string
+}
+
+export type CreatedSiswa = {
+  id: string
+  nama: string
 }

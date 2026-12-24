@@ -43,6 +43,8 @@ const toJenjang = (dto: JenjangResponse): Jenjang => ({
   jenjang: dto.nama_jenjang,
   defaultTarif: dto.default_tarif === null ? null : Number(dto.default_tarif),
   defaultDurasi: dto.default_durasi_menit,
+  kelasMin: dto.kelas_min,
+  kelasMax: dto.kelas_max,
 })
 
 const toMapel = (dto: MapelResponse): Mapel => ({
@@ -176,6 +178,7 @@ const toCreateJenjangRequest = (input: JenjangPayload): CreateJenjangRequest => 
   nama_jenjang: input.jenjang.trim(),
   ...(input.defaultTarif !== null && { default_tarif: toTarifRequest(input.defaultTarif) }),
   ...(input.defaultDurasi !== null && { default_durasi_menit: input.defaultDurasi }),
+  ...(input.kelasMin !== null && input.kelasMax !== null && { kelas_min: input.kelasMin, kelas_max: input.kelasMax }),
 })
 
 const toPatchJenjangRequest = (original: Jenjang, input: JenjangPayload): PatchJenjangRequest => {
@@ -184,6 +187,10 @@ const toPatchJenjangRequest = (original: Jenjang, input: JenjangPayload): PatchJ
     ...(nama !== original.jenjang && { nama_jenjang: nama }),
     ...(input.defaultTarif !== original.defaultTarif && { default_tarif: toTarifRequest(input.defaultTarif) }),
     ...(input.defaultDurasi !== original.defaultDurasi && { default_durasi_menit: input.defaultDurasi }),
+    ...((input.kelasMin !== original.kelasMin || input.kelasMax !== original.kelasMax) && {
+      kelas_min: input.kelasMin,
+      kelas_max: input.kelasMax,
+    }),
   }
 }
 

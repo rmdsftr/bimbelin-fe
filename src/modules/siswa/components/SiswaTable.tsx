@@ -8,6 +8,7 @@ type SiswaTableProps = {
   siswa: Siswa[]
   isPending: boolean
   skeletonRows: number
+  onDetail: (siswa: Siswa) => void
 }
 
 const COLUMN_COUNT = 6
@@ -40,7 +41,7 @@ function SkeletonRow() {
   )
 }
 
-export function SiswaTable({ siswa, isPending, skeletonRows }: SiswaTableProps) {
+export function SiswaTable({ siswa, isPending, skeletonRows, onDetail }: SiswaTableProps) {
   return (
     <Table className={styles.table} aria-busy={isPending || undefined}>
       <THead className={styles.head}>
@@ -85,7 +86,12 @@ export function SiswaTable({ siswa, isPending, skeletonRows }: SiswaTableProps) 
                 </Badge>
               </Td>
               <Td className={styles.actionCell}>
-                <Button variant="ghost" className={styles.detail} aria-label={`Lihat detail ${item.nama}`}>
+                <Button
+                  variant="ghost"
+                  className={styles.detail}
+                  aria-label={`Lihat detail ${item.nama}`}
+                  onClick={() => onDetail(item)}
+                >
                   <Eye />
                   <span className={styles.detailLabel}>Lihat detail</span>
                 </Button>

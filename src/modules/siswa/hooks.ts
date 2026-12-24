@@ -1,13 +1,61 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toErrorMessage } from '@/shared/api'
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { siswaApi } from './api'
-import type { SiswaListParams } from './types'
+import type { CreatedSiswa, SiswaInput, SiswaListParams } from './types'
+import { hasErrors, validateSiswa, type SiswaErrors } from './validation'
 
 export const siswaKeys = {
   all: ['siswa'] as const,
   lists: () => [...siswaKeys.all, 'list'] as const,
   list: (params: SiswaListParams) => [...siswaKeys.lists(), params] as const,
   summary: () => [...siswaKeys.all, 'summary'] as const,
+  detail: (id: string) => [...siswaKeys.all, 'detail', id] as const,
+  sekolah: (search: string) => [...siswaKeys.all, 'sekolah', search] as const,
+}
+
+type Callbacks<T> = {
+  onSuccess: (value: T) => void
+  onError: (message: string) => void
+}
+
+export function useCreateSiswa({ onSuccess, onError }: Callbacks<CreatedSiswa>) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<SiswaErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: siswaApi.create,
+    onSuccess: (siswa) => {
+      onSuccess(siswa)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.all })
+    },
+    onError: (error) => onError(toErrorMessage(error)),
+  })
+
+  const submit = (input: SiswaInput) => {
+    const errors = validateSiswa(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof SiswaInput) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useSekolahSuggestions(search: string, enabled: boolean) {
+  const keyword = useDebouncedValue(search.trim(), 300)
+  const { data } = useQuery({
+    queryKey: siswaKeys.sekolah(keyword),
+    queryFn: () => siswaApi.sekolah(keyword),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+
+  return { sekolah: data ?? [] }
 }
 
 export function useSiswaSummary() {
@@ -35,6 +83,19 @@ export function useSiswaList(params: SiswaListParams) {
     total: data?.total ?? 0,
     isPending,
     isFetching,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useSiswaDetail(id: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: siswaKeys.detail(id),
+    queryFn: () => siswaApi.detail(id),
+  })
+
+  return {
+    siswa: data,
+    isPending,
     errorMessage: error ? toErrorMessage(error) : null,
   }
 }
