@@ -1,0 +1,42 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.search {
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+
+.dropdowns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdownSkeleton {
+  display: block;
+  width: 130px;
+}
+
+.pill {
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .search {
+    max-width: none;
+  }
+
+  .dropdowns {
+    width: 100%;
+  }
+
+  .dropdowns > * {
+    flex: 1;
+  }
+}

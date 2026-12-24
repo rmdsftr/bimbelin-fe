@@ -52,3 +52,32 @@ export type SiswaDetailResponse = {
 }
 
 export type CreateSiswaResponse = SiswaDetailResponse
+
+export type SiswaTarifResponse = {
+  id: string
+  jenjang_id: number
+  nama_jenjang: string
+  mapel_id: number
+  nama_mapel: string
+  tarif: string
+  catatan: string | null
+}
+
+export type CreateSiswaTarifResponse = SiswaTarifResponse & {
+  siswa_id: string
+}
+
+export type CreateSiswaTarifRequest = {
+  siswa_id: string
+  jenjang_id: number
+  mapel_id: number
+  tarif: number
+  catatan?: string
+}
+
+export type UpdateSiswaTarifRequest = {
+  tarif: number
+  catatan: string | null
+}
+
+export type UpdateSiswaTarifResponse = CreateSiswaTarifResponse

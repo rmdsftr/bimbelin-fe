@@ -1,2 +1,2 @@
 export { BahanAjarPage } from './pages/BahanAjarPage'
-export { useJenjangList } from './hooks'
+export { useJenjangList, useMapelList } from './hooks'

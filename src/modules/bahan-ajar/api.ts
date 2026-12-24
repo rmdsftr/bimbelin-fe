@@ -16,6 +16,9 @@ import type {
   ReorderMateriRequest,
   ReorderTujuanRequest,
   MateriResponse,
+  MapelTutorListResponse,
+  CreateTutorMapelRequest,
+  CreateTutorMapelResponse,
 } from './dto'
 import { api, isApiError } from '@/shared/api'
 import type {
@@ -35,6 +38,10 @@ import type {
   MateriPayload,
   MateriTujuanInput,
   MateriUpdate,
+  MapelTutorList,
+  MapelTutorParams,
+  TutorMapelInput,
+  TutorMapelResult,
 } from './types'
 
 const toJenjang = (dto: JenjangResponse): Jenjang => ({
@@ -52,6 +59,7 @@ const toMapel = (dto: MapelResponse): Mapel => ({
   nama: dto.nama_mapel,
   status: dto.is_active ? 'aktif' : 'nonaktif',
   totalMateri: dto.total_materi,
+  totalTutor: dto.total_tutor,
 })
 
 const MAX_PAGE_SIZE = 100
@@ -263,4 +271,39 @@ export const materiApi: {
     api.put<void>(`/master/materi/${materiId}/tujuan/urutan`, {
       ids: ids.map(Number),
     } satisfies ReorderTujuanRequest),
+}
+
+const toMapelTutorList = (dto: MapelTutorListResponse): MapelTutorList => ({
+  items: dto.items.map((mapel) => ({
+    id: String(mapel.id),
+    nama: mapel.nama_mapel,
+    totalTutor: mapel.total_tutor,
+    tutor: mapel.tutors.map((tutor) => ({ id: tutor.id, nama: tutor.nama_tutor })),
+  })),
+  total: dto.total,
+})
+
+const toMapelTutorQuery = ({ search, mapelId, status, page, pageSize }: MapelTutorParams) => {
+  const query = new URLSearchParams()
+  const keyword = search.trim()
+  if (status) query.set('status', status)
+  if (keyword) query.set('search', keyword)
+  if (mapelId) query.set('mapel_id', mapelId)
+  query.set('page', String(page))
+  query.set('page_size', String(pageSize))
+  return query.toString()
+}
+
+export const tutorApi = {
+  create: async ({ mapelId, tutorIds }: TutorMapelInput): Promise<TutorMapelResult> => {
+    const data = await api.post<CreateTutorMapelResponse>('/tutoring/tutor-mapel', {
+      mapel_id: Number(mapelId),
+      user_ids: tutorIds,
+    } satisfies CreateTutorMapelRequest)
+    return { ditambahkan: data.ditambahkan, sudahTerdaftar: data.sudah_terdaftar }
+  },
+  remove: (mapelId: string, tutorId: string) =>
+    api.delete<void>(`/tutoring/tutor-mapel/${encodeURIComponent(mapelId)}/${encodeURIComponent(tutorId)}`),
+  list: async (params: MapelTutorParams) =>
+    toMapelTutorList(await api.get<MapelTutorListResponse>(`/tutoring/tutor-mapel?${toMapelTutorQuery(params)}`)),
 }

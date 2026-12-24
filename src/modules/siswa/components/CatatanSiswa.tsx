@@ -13,7 +13,7 @@ export function CatatanSiswa({ catatan, isPending }: CatatanSiswaProps) {
       <header className={styles.header}>
         <StickyNote aria-hidden="true" />
         <h2 id="catatan-siswa-title" className={styles.title}>
-          Catatan
+          Catatan Tentang Siswa
         </h2>
       </header>
       {isPending ? (

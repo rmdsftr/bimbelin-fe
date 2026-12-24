@@ -1,0 +1,20 @@
+.option {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nama {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.email {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { BookOpen, FileText } from 'lucide-react'
+import { BookOpen, FileText, GraduationCap } from 'lucide-react'
 import { FormField } from '@/shared/components'
 import { fieldErrorId } from '@/shared/lib/form'
-import { Button, Input, SegmentedControl, Select, Skeleton, Textarea } from '@/shared/ui'
+import { Button, Input, Select, Skeleton, Textarea } from '@/shared/ui'
 import { useSaveMateri } from '../hooks'
 import type { Jenjang, Mapel, Materi } from '../types'
 import { tujuanInputId, type TujuanItem } from './tujuan'
@@ -76,6 +76,31 @@ export function MateriForm({
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.body}>
+        {!editing && (
+          <FormField label="Mata Pelajaran" htmlFor="mapel_materi" error={fieldErrors.mapelId}>
+            {mapelLoading ? (
+              <Skeleton height="var(--control-height)" className={styles.controlSkeleton} />
+            ) : (
+              <Select
+                id="mapel_materi"
+                prefix={<BookOpen />}
+                options={mapelOptions}
+                value={mapelId}
+                onChange={(value) => {
+                  setMapelId(value)
+                  clearFieldError('mapelId')
+                }}
+                placeholder="Pilih mata pelajaran"
+                searchable
+                searchPlaceholder="Cari mata pelajaran…"
+                emptyText="Mata pelajaran tidak ditemukan"
+                invalid={Boolean(fieldErrors.mapelId)}
+                aria-describedby={describedBy('mapel_materi', fieldErrors.mapelId)}
+              />
+            )}
+          </FormField>
+        )}
+
         <FormField label="Topik" htmlFor="topik_materi" error={fieldErrors.topik}>
           <Input
             id="topik_materi"
@@ -104,49 +129,28 @@ export function MateriForm({
         </FormField>
 
         {!editing && (
-          <>
-            <FormField label="Jenjang" htmlFor="jenjang_materi" error={fieldErrors.jenjang}>
-              {jenjangLoading ? (
-                <Skeleton height="var(--control-height)" className={styles.controlSkeleton} />
-              ) : (
-                <SegmentedControl
-                  id="jenjang_materi"
-                  aria-label="Jenjang"
-                  options={jenjangOptions}
-                  value={jenjang}
-                  onChange={(value) => {
-                    setJenjang(value)
-                    clearFieldError('jenjang')
-                  }}
-                  invalid={Boolean(fieldErrors.jenjang)}
-                  aria-describedby={describedBy('jenjang_materi', fieldErrors.jenjang)}
-                />
-              )}
-            </FormField>
-
-            <FormField label="Mata Pelajaran" htmlFor="mapel_materi" error={fieldErrors.mapelId}>
-              {mapelLoading ? (
-                <Skeleton height="var(--control-height)" className={styles.controlSkeleton} />
-              ) : (
-                <Select
-                  id="mapel_materi"
-                  prefix={<BookOpen />}
-                  options={mapelOptions}
-                  value={mapelId}
-                  onChange={(value) => {
-                    setMapelId(value)
-                    clearFieldError('mapelId')
-                  }}
-                  placeholder="Pilih mata pelajaran"
-                  searchable
-                  searchPlaceholder="Cari mata pelajaran…"
-                  emptyText="Mata pelajaran tidak ditemukan"
-                  invalid={Boolean(fieldErrors.mapelId)}
-                  aria-describedby={describedBy('mapel_materi', fieldErrors.mapelId)}
-                />
-              )}
-            </FormField>
-          </>
+          <FormField label="Jenjang" htmlFor="jenjang_materi" error={fieldErrors.jenjang}>
+            {jenjangLoading ? (
+              <Skeleton height="var(--control-height)" className={styles.controlSkeleton} />
+            ) : (
+              <Select
+                id="jenjang_materi"
+                prefix={<GraduationCap />}
+                options={jenjangOptions}
+                value={jenjang ?? ''}
+                onChange={(value) => {
+                  setJenjang(value)
+                  clearFieldError('jenjang')
+                }}
+                placeholder={jenjangOptions.length ? 'Pilih jenjang' : 'Belum ada jenjang'}
+                searchable
+                searchPlaceholder="Cari jenjang…"
+                emptyText="Jenjang tidak ditemukan"
+                invalid={Boolean(fieldErrors.jenjang)}
+                aria-describedby={describedBy('jenjang_materi', fieldErrors.jenjang)}
+              />
+            )}
+          </FormField>
         )}
 
         <FormField label="Tujuan Materi (opsional)" htmlFor={tujuanFieldId} error={fieldErrors.tujuan}>

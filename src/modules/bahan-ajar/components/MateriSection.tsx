@@ -25,14 +25,15 @@ type FormState = { editing: Materi | null } | null
 
 type MateriSectionProps = {
   mapelId?: string
+  status: MateriStatus
   onMapelChange: (mapelId: string | undefined) => void
+  onStatusChange: (status: MateriStatus) => void
 }
 
-export function MateriSection({ mapelId: mapelParam, onMapelChange }: MateriSectionProps) {
+export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onStatusChange }: MateriSectionProps) {
   const [search, setSearch] = useState('')
   const [jenjang, setJenjang] = useState<string>(SEMUA)
   const mapelId = mapelParam ?? SEMUA
-  const [status, setStatus] = useState<MateriStatus>('aktif')
   const [page, setPage] = useState(1)
   const debouncedSearch = useDebouncedValue(search, 300)
   const [form, setForm] = useState<FormState>(null)
@@ -130,7 +131,7 @@ export function MateriSection({ mapelId: mapelParam, onMapelChange }: MateriSect
           setPage(1)
         }}
         onStatusChange={(value) => {
-          setStatus(value)
+          onStatusChange(value)
           setPage(1)
         }}
       />

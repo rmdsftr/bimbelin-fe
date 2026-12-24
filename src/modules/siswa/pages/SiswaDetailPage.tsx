@@ -19,14 +19,16 @@ import { ActionMenu, Breadcrumbs, SectionCard } from '@/shared/components'
 import { Alert, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { CatatanSiswa } from '../components/CatatanSiswa'
 import { InfoList, type InfoItem } from '../components/InfoList'
+import { TarifSiswa } from '../components/TarifSiswa'
 import { useSiswaDetail } from '../hooks'
 import { statusLabel } from '../labels'
 import styles from './SiswaDetailPage.module.css'
 
-type TabValue = 'profil' | 'pertemuan' | 'penilaian'
+type TabValue = 'profil' | 'tarif' | 'pertemuan' | 'penilaian'
 
 const TABS: { value: TabValue; label: string }[] = [
   { value: 'profil', label: 'Profil Siswa' },
+  { value: 'tarif', label: 'Tarif' },
   { value: 'pertemuan', label: 'Pertemuan' },
   { value: 'penilaian', label: 'Penilaian' },
 ]
@@ -102,6 +104,11 @@ export function SiswaDetailPage() {
                 <InfoList items={dataWali} isPending={isPending} />
               </SectionCard>
               <CatatanSiswa catatan={siswa?.catatan} isPending={isPending} />
+            </TabPanel>
+          )}
+          {tab === 'tarif' && (
+            <TabPanel id={TABS_ID} value="tarif" className={styles.panel}>
+              <TarifSiswa siswaId={id} siswa={siswa} />
             </TabPanel>
           )}
           {tab === 'pertemuan' && (

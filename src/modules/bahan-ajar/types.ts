@@ -41,6 +41,7 @@ export type Mapel = {
   nama: string
   status: MapelStatus
   totalMateri: number
+  totalTutor: number
 }
 
 export type MapelRef = Pick<Mapel, 'id' | 'nama'>
@@ -120,5 +121,45 @@ export type MateriFilter = {
 
 export type MateriList = {
   items: Materi[]
+  total: number
+}
+
+export type MapelTutorItem = {
+  id: string
+  nama: string
+}
+
+export type MapelTutor = {
+  id: string
+  nama: string
+  totalTutor: number
+  tutor: MapelTutorItem[]
+}
+
+export type TutorMapelRemoval = {
+  mapel: MapelTutor
+  tutor: MapelTutorItem
+}
+
+export type TutorMapelInput = {
+  mapelId: string
+  tutorIds: string[]
+}
+
+export type TutorMapelResult = {
+  ditambahkan: number
+  sudahTerdaftar: number
+}
+
+export type MapelTutorParams = {
+  search: string
+  mapelId?: string
+  status: MapelStatus
+  page: number
+  pageSize: number
+}
+
+export type MapelTutorList = {
+  items: MapelTutor[]
   total: number
 }

@@ -10,6 +10,8 @@ export type User = {
   foto: string | null
 }
 
+export type UserOption = Pick<User, 'id' | 'nama' | 'email'>
+
 export type UserListItem = User & {
   status: UserStatus
 }

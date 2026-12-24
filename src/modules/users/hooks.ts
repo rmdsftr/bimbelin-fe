@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { isUnauthenticated, toErrorMessage } from '@/shared/api'
+import { isUnauthenticated, notifyError, toErrorMessage } from '@/shared/api'
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { usersApi } from './api'
-import type { CreateUserInput, UserListItem, UserListParams } from './types'
+import type { CreateUserInput, UserListItem, UserListParams, UserOption } from './types'
 import { hasErrors, validateCreateUser, type CreateUserErrors } from './validation'
 
 export const usersKeys = {
@@ -56,6 +57,26 @@ export function useUsers(params: UserListParams) {
   }
 }
 
+const USER_OPTION_LIMIT = 20
+
+export function useUserOptions(search: string) {
+  const term = search.trim()
+  const keyword = useDebouncedValue(term, 300)
+  const { data, error, isLoading } = useQuery({
+    queryKey: [...usersKeys.lists(), 'options', keyword],
+    queryFn: () => usersApi.list({ search: keyword, status: 'aktif', page: 1, pageSize: USER_OPTION_LIMIT }),
+    placeholderData: keepPreviousData,
+    enabled: keyword !== '',
+  })
+
+  const users: UserOption[] = keyword ? (data?.items ?? []).map(({ id, nama, email }) => ({ id, nama, email })) : []
+  return {
+    users,
+    isLoading: isLoading || term !== keyword,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
 type CreateUserOptions = {
   onSuccess: (user: UserListItem) => void
   onError: (message: string) => void
@@ -72,7 +93,7 @@ export function useCreateUser({ onSuccess, onError }: CreateUserOptions) {
       void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: usersKeys.summary() })
     },
-    onError: (error) => onError(toErrorMessage(error)),
+    onError: (error) => notifyError(onError, error),
   })
 
   const submit = (input: CreateUserInput) => {

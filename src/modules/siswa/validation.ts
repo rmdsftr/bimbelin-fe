@@ -1,5 +1,5 @@
 import { EMAIL_PATTERN } from '@/shared/lib/form'
-import type { SiswaInput } from './types'
+import type { SiswaInput, SiswaTarifInput } from './types'
 
 export type SiswaErrors = Partial<Record<keyof SiswaInput, string>>
 
@@ -21,4 +21,16 @@ export function validateSiswa(input: SiswaInput): SiswaErrors {
   return errors
 }
 
-export const hasErrors = (errors: SiswaErrors) => Object.values(errors).some(Boolean)
+export type SiswaTarifErrors = Partial<Record<'mapelId' | 'tarif' | 'catatan', string>>
+
+export const CATATAN_TARIF_MAX = 255
+
+export function validateSiswaTarif(input: SiswaTarifInput): SiswaTarifErrors {
+  const errors: SiswaTarifErrors = {}
+  if (!input.mapelId) errors.mapelId = 'Mapel wajib dipilih'
+  if (!input.tarif) errors.tarif = 'Tarif wajib diisi'
+  if (input.catatan.trim().length > CATATAN_TARIF_MAX) errors.catatan = 'Catatan maksimal 255 karakter'
+  return errors
+}
+
+export const hasErrors = (errors: Record<string, string | undefined>) => Object.values(errors).some(Boolean)

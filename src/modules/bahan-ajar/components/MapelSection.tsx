@@ -16,9 +16,10 @@ const PAGE_SIZE = 5
 
 type MapelSectionProps = {
   onOpenMateri: (mapel: Mapel) => void
+  onOpenTutor: (mapel: Mapel) => void
 }
 
-export function MapelSection({ onOpenMateri }: MapelSectionProps) {
+export function MapelSection({ onOpenMateri, onOpenTutor }: MapelSectionProps) {
   const [statusFilter, setStatusFilter] = useState<MapelStatus>('aktif')
   const [page, setPage] = useState(1)
   const { mapel, total, isPending, errorMessage } = useMapelPage({
@@ -90,6 +91,7 @@ export function MapelSection({ onOpenMateri }: MapelSectionProps) {
           onDelete={setDeleting}
           onActivate={activate}
           onOpenMateri={onOpenMateri}
+          onOpenTutor={onOpenTutor}
         />
       )}
 

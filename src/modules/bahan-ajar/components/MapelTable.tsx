@@ -12,9 +12,10 @@ type MapelTableProps = {
   onDelete: (mapel: Mapel) => void
   onActivate: (mapel: Mapel) => void
   onOpenMateri: (mapel: Mapel) => void
+  onOpenTutor: (mapel: Mapel) => void
 }
 
-const COLUMN_COUNT = 4
+const COLUMN_COUNT = 5
 
 export function MapelTable({
   items,
@@ -24,6 +25,7 @@ export function MapelTable({
   onDelete,
   onActivate,
   onOpenMateri,
+  onOpenTutor,
 }: MapelTableProps) {
   return (
     <Table className={cx(styles.table, styles.mapel)}>
@@ -32,6 +34,7 @@ export function MapelTable({
           <Th className={styles.noCell}>No.</Th>
           <Th>Nama Mapel</Th>
           <Th>Total Materi</Th>
+          <Th>Total Tutor</Th>
           <Th className={styles.actionsCell}>Aksi</Th>
         </Tr>
       </THead>
@@ -47,6 +50,9 @@ export function MapelTable({
               </Td>
               <Td className={styles.totalCell}>
                 <Skeleton width={56} />
+              </Td>
+              <Td className={styles.tutorCell}>
+                <Skeleton width={48} />
               </Td>
               <Td className={styles.actionsCell}>
                 <Skeleton width={72} height={32} className={styles.alignEnd} />
@@ -72,6 +78,17 @@ export function MapelTable({
                   onClick={() => onOpenMateri(item)}
                 >
                   {item.totalMateri} materi
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </Td>
+              <Td className={styles.tutorCell}>
+                <button
+                  type="button"
+                  className={styles.materiLink}
+                  aria-label={`Lihat ${item.totalTutor} tutor ${item.nama}`}
+                  onClick={() => onOpenTutor(item)}
+                >
+                  {item.totalTutor} tutor
                   <ChevronRight aria-hidden="true" />
                 </button>
               </Td>

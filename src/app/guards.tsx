@@ -1,9 +1,47 @@
+import { useEffect, useRef } from 'react'
 import { Navigate, Outlet, useLocation, type Location } from 'react-router'
-import { useSession, type Role } from '@/modules/users'
+import { useQueryClient } from '@tanstack/react-query'
+import { useLogout } from '@/modules/akun'
+import { usersKeys, useSession, type Role } from '@/modules/users'
+import { isUnauthenticated } from '@/shared/api'
+import { toast } from '@/shared/lib/toast'
 
 const homePath = (role: Role) => `/${role}`
 
+function useLogoutOnUnauthenticated() {
+  const queryClient = useQueryClient()
+  const { logout } = useLogout()
+  const logoutRef = useRef(logout)
+  const handled = useRef(false)
+
+  useEffect(() => {
+    logoutRef.current = logout
+  })
+
+  useEffect(() => {
+    const handle = (error: unknown) => {
+      if (handled.current || !isUnauthenticated(error) || !queryClient.getQueryData(usersKeys.me())) return
+      handled.current = true
+      toast.error('Sesi kamu telah berakhir. Silakan login kembali.')
+      logoutRef.current()
+    }
+
+    const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === 'updated' && event.action.type === 'error') handle(event.action.error)
+    })
+    const unsubscribeMutations = queryClient.getMutationCache().subscribe((event) => {
+      if (event.type === 'updated' && event.action.type === 'error') handle(event.action.error)
+    })
+
+    return () => {
+      unsubscribeQueries()
+      unsubscribeMutations()
+    }
+  }, [queryClient])
+}
+
 export function RequireRole({ role }: { role: Role }) {
+  useLogoutOnUnauthenticated()
   const { user, isPending } = useSession()
   const location = useLocation()
 

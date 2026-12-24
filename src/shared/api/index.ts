@@ -3,6 +3,7 @@ export {
   ApiError,
   isApiError,
   isUnauthenticated,
+  notifyError,
   toErrorMessage,
   type ErrStatus,
   type ErrorEnvelope,

@@ -6,6 +6,11 @@ import type {
   SiswaListItemResponse,
   SiswaListResponse,
   SiswaSummaryResponse,
+  CreateSiswaTarifRequest,
+  CreateSiswaTarifResponse,
+  UpdateSiswaTarifRequest,
+  UpdateSiswaTarifResponse,
+  SiswaTarifResponse,
 } from './dto'
 import type {
   CreatedSiswa,
@@ -15,6 +20,8 @@ import type {
   SiswaList,
   SiswaListParams,
   SiswaSummary,
+  SiswaTarif,
+  SiswaTarifInput,
 } from './types'
 
 const toSiswaListItem = (dto: SiswaListItemResponse): Siswa => ({
@@ -33,6 +40,7 @@ const toSiswaDetail = (dto: SiswaDetailResponse): SiswaDetail => ({
   kelas: String(dto.kelas),
   sekolah: dto.sekolah,
   status: dto.is_active ? 'aktif' : 'nonaktif',
+  jenjangId: String(dto.jenjang_id),
   nisn: dto.nisn ?? '',
   catatan: dto.catatan ?? '',
   wali: {
@@ -81,6 +89,32 @@ const toSiswaSummary = (dto: SiswaSummaryResponse): SiswaSummary => ({
   totalSekolah: dto.total_sekolah,
 })
 
+const toSiswaTarif = (dto: SiswaTarifResponse): SiswaTarif => ({
+  id: dto.id,
+  jenjangId: String(dto.jenjang_id),
+  jenjang: dto.nama_jenjang,
+  mapelId: String(dto.mapel_id),
+  mapel: dto.nama_mapel,
+  tarif: Number(dto.tarif),
+  catatan: dto.catatan ?? '',
+})
+
+const toCreateTarifRequest = (siswaId: string, input: SiswaTarifInput): CreateSiswaTarifRequest => {
+  const catatan = input.catatan.trim()
+  return {
+    siswa_id: siswaId,
+    jenjang_id: Number(input.jenjangId),
+    mapel_id: Number(input.mapelId),
+    tarif: Number(input.tarif),
+    ...(catatan && { catatan }),
+  }
+}
+
+const toUpdateTarifRequest = (input: SiswaTarifInput): UpdateSiswaTarifRequest => ({
+  tarif: Number(input.tarif),
+  catatan: input.catatan.trim() || null,
+})
+
 export const siswaApi = {
   list: async (params: SiswaListParams) =>
     toSiswaList(await api.get<SiswaListResponse>(`/siswa?${toSiswaQuery(params)}`)),
@@ -91,6 +125,15 @@ export const siswaApi = {
     const created = await api.post<CreateSiswaResponse>('/siswa', toCreateSiswaRequest(input))
     return { id: created.id, nama: created.nama_siswa }
   },
+  tarif: async (id: string) =>
+    (await api.get<SiswaTarifResponse[]>(`/siswa/tarif/${encodeURIComponent(id)}`)).map(toSiswaTarif),
+  createTarif: async (id: string, input: SiswaTarifInput) =>
+    toSiswaTarif(await api.post<CreateSiswaTarifResponse>('/siswa/tarif', toCreateTarifRequest(id, input))),
+  updateTarif: async (id: string, input: SiswaTarifInput) =>
+    toSiswaTarif(
+      await api.patch<UpdateSiswaTarifResponse>(`/siswa/tarif/${encodeURIComponent(id)}`, toUpdateTarifRequest(input)),
+    ),
+  removeTarif: (id: string) => api.delete<void>(`/siswa/tarif/${encodeURIComponent(id)}`),
   sekolah: (search: string) => {
     const keyword = search.trim()
     return api.get<string[]>(keyword ? `/siswa/sekolah?${new URLSearchParams({ search: keyword })}` : '/siswa/sekolah')

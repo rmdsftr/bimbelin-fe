@@ -1,8 +1,9 @@
-import type { JenjangInput, MapelInput, MateriInput } from './types'
+import type { JenjangInput, MapelInput, MateriInput, TutorMapelInput } from './types'
 
 export type JenjangErrors = Partial<Record<keyof JenjangInput, string>>
 export type MapelErrors = Partial<Record<keyof MapelInput, string>>
 export type MateriErrors = Partial<Record<'topik' | 'jenjang' | 'mapelId' | 'tujuan', string>>
+export type TutorMapelErrors = Partial<Record<'mapelId' | 'tutor', string>>
 
 export function validateJenjang(input: JenjangInput): JenjangErrors {
   const errors: JenjangErrors = {}
@@ -27,6 +28,16 @@ export function validateMateri(input: MateriInput): MateriErrors {
   if (!input.topik.trim()) errors.topik = 'Topik wajib diisi'
   if (!input.jenjang) errors.jenjang = 'Jenjang wajib dipilih'
   if (!input.mapelId) errors.mapelId = 'Mata pelajaran wajib dipilih'
+  return errors
+}
+
+const MAX_TUTOR_PER_SUBMIT = 100
+
+export function validateTutorMapel(input: TutorMapelInput): TutorMapelErrors {
+  const errors: TutorMapelErrors = {}
+  if (!input.mapelId) errors.mapelId = 'Mapel wajib dipilih'
+  if (input.tutorIds.length === 0) errors.tutor = 'Daftar pengajar tidak boleh kosong'
+  else if (input.tutorIds.length > MAX_TUTOR_PER_SUBMIT) errors.tutor = 'Maksimal 100 pengajar sekali tambah'
   return errors
 }
 

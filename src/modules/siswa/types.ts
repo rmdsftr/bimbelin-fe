@@ -10,6 +10,7 @@ export type Siswa = {
 }
 
 export type SiswaDetail = Siswa & {
+  jenjangId: string
   nisn: string
   catatan: string
   wali: {
@@ -55,4 +56,22 @@ export type SiswaInput = {
 export type CreatedSiswa = {
   id: string
   nama: string
+}
+
+export type SiswaTarif = {
+  id: string
+  jenjangId: string
+  jenjang: string
+  mapelId: string
+  mapel: string
+  tarif: number
+  catatan: string
+}
+
+export type SiswaTarifInput = {
+  jenjangId: string
+  mapelId: string
+  mapel: string
+  tarif: string
+  catatan: string
 }

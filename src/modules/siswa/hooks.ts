@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { toErrorMessage } from '@/shared/api'
+import { notifyError, toErrorMessage } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { siswaApi } from './api'
-import type { CreatedSiswa, SiswaInput, SiswaListParams } from './types'
-import { hasErrors, validateSiswa, type SiswaErrors } from './validation'
+import type { CreatedSiswa, SiswaInput, SiswaListParams, SiswaTarif, SiswaTarifInput } from './types'
+import {
+  hasErrors,
+  validateSiswa,
+  validateSiswaTarif,
+  type SiswaErrors,
+  type SiswaTarifErrors,
+} from './validation'
 
 export const siswaKeys = {
   all: ['siswa'] as const,
@@ -12,6 +18,7 @@ export const siswaKeys = {
   list: (params: SiswaListParams) => [...siswaKeys.lists(), params] as const,
   summary: () => [...siswaKeys.all, 'summary'] as const,
   detail: (id: string) => [...siswaKeys.all, 'detail', id] as const,
+  tarif: (id: string) => [...siswaKeys.all, 'tarif', id] as const,
   sekolah: (search: string) => [...siswaKeys.all, 'sekolah', search] as const,
 }
 
@@ -30,7 +37,7 @@ export function useCreateSiswa({ onSuccess, onError }: Callbacks<CreatedSiswa>) 
       onSuccess(siswa)
       void queryClient.invalidateQueries({ queryKey: siswaKeys.all })
     },
-    onError: (error) => onError(toErrorMessage(error)),
+    onError: (error) => notifyError(onError, error),
   })
 
   const submit = (input: SiswaInput) => {
@@ -85,6 +92,70 @@ export function useSiswaList(params: SiswaListParams) {
     isFetching,
     errorMessage: error ? toErrorMessage(error) : null,
   }
+}
+
+export function useSiswaTarif(id: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: siswaKeys.tarif(id),
+    queryFn: () => siswaApi.tarif(id),
+  })
+
+  return {
+    tarif: data ?? [],
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useSaveSiswaTarif(
+  siswaId: string,
+  editing: SiswaTarif | null,
+  { onSuccess, onError }: Callbacks<string>,
+) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<SiswaTarifErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: async (input: SiswaTarifInput) => {
+      await (editing ? siswaApi.updateTarif(editing.id, input) : siswaApi.createTarif(siswaId, input))
+      return input.mapel
+    },
+    onSuccess: (mapel) => {
+      onSuccess(mapel)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: SiswaTarifInput) => {
+    const errors = validateSiswaTarif(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof SiswaTarifErrors) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useRemoveSiswaTarif(siswaId: string, { onSuccess, onError }: Callbacks<SiswaTarif>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: async (tarif: SiswaTarif) => {
+      await siswaApi.removeTarif(tarif.id)
+      return tarif
+    },
+    onSuccess: (tarif) => {
+      onSuccess(tarif)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { remove: (tarif: SiswaTarif) => mutation.mutate(tarif), isPending: mutation.isPending }
 }
 
 export function useSiswaDetail(id: string) {

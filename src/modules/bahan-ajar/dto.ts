@@ -40,6 +40,7 @@ export type MapelResponse = {
   nama_mapel: string
   is_active: boolean
   total_materi: number
+  total_tutor: number
 }
 
 export type CreateMapelRequest = {
@@ -115,4 +116,34 @@ export type CreateMateriRequest = {
   topik: string
   deskripsi: string | null
   tujuan: string[]
+}
+
+export type CreateTutorMapelRequest = {
+  mapel_id: number
+  user_ids: string[]
+}
+
+export type CreateTutorMapelResponse = {
+  ditambahkan: number
+  sudah_terdaftar: number
+}
+
+export type MapelTutorItemResponse = {
+  id: string
+  nama_tutor: string
+}
+
+export type MapelTutorResponse = {
+  id: number
+  nama_mapel: string
+  is_active: boolean
+  total_tutor: number
+  tutors: MapelTutorItemResponse[]
+}
+
+export type MapelTutorListResponse = {
+  items: MapelTutorResponse[]
+  total: number
+  page: number
+  page_size: number
 }

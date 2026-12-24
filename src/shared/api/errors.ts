@@ -53,3 +53,7 @@ export const isUnauthenticated = (err: unknown) =>
   isApiError(err) && (err.status === 'UNAUTHORIZED' || err.status === 'TOKEN_EXPIRED')
 
 export const toErrorMessage = (err: unknown) => (isApiError(err) ? err.message : MESSAGE.unknown)
+
+export const notifyError = (onError: (message: string) => void, error: unknown) => {
+  if (!isUnauthenticated(error)) onError(toErrorMessage(error))
+}
