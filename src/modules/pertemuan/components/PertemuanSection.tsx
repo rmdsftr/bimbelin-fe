@@ -16,6 +16,7 @@ type PertemuanSectionProps = {
   isPending: boolean
   errorMessage: string | null
   emptyText: string
+  getHref?: (item: Pertemuan) => string
   onPageChange: (page: number) => void
 }
 
@@ -30,6 +31,7 @@ export function PertemuanSection({
   isPending,
   errorMessage,
   emptyText,
+  getHref,
   onPageChange,
 }: PertemuanSectionProps) {
   return (
@@ -56,7 +58,7 @@ export function PertemuanSection({
         <>
           <div className={styles.grid}>
             {items.map((item) => (
-              <PertemuanCard key={item.id} pertemuan={item} />
+              <PertemuanCard key={item.id} pertemuan={item} href={getHref?.(item)} />
             ))}
           </div>
           <Pagination page={page} pageSize={pageSize} total={total} onPageChange={onPageChange} />

@@ -2,14 +2,19 @@ import { useState } from 'react'
 import { CalendarPlus } from 'lucide-react'
 import { FilterDropdown } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
-import { Button } from '@/shared/ui'
+import { toast } from '@/shared/lib/toast'
+import { Button, Modal } from '@/shared/ui'
 import { PertemuanFilters } from '../components/PertemuanFilters'
 import { PertemuanSection } from '../components/PertemuanSection'
+import { TambahPertemuanForm } from '../components/TambahPertemuanForm'
 import { usePertemuanList } from '../hooks'
 import { riwayatStatusOptions, toPeriodeRange, type PeriodeFilter, type RiwayatStatusFilter } from '../labels'
+import type { Pertemuan } from '../types'
 import styles from './PertemuanPage.module.css'
 
 const PAGE_SIZE = 6
+
+const toDetail = (item: Pertemuan) => `/owner/pertemuan/${item.id}`
 
 export function PertemuanPage() {
   const [search, setSearch] = useState('')
@@ -18,12 +23,13 @@ export function PertemuanPage() {
   const [riwayatStatus, setRiwayatStatus] = useState<RiwayatStatusFilter>('semua')
   const [mendatangPage, setMendatangPage] = useState(1)
   const [riwayatPage, setRiwayatPage] = useState(1)
+  const [formOpen, setFormOpen] = useState(false)
   const range = toPeriodeRange(periode)
   const debouncedSearch = useDebouncedValue(search, 300)
 
   const shared = {
     search: debouncedSearch,
-    mapel: mapel || undefined,
+    mapelId: mapel || undefined,
     tanggalDari: range.dari,
     tanggalSampai: range.sampai,
     pageSize: PAGE_SIZE,
@@ -48,7 +54,7 @@ export function PertemuanPage() {
           <h1 className={styles.title}>Pertemuan</h1>
           <p className={styles.subtitle}>Kelola jadwal pertemuan tutor dan siswa di Bimbel.in.</p>
         </div>
-        <Button className={styles.addButton}>
+        <Button className={styles.addButton} onClick={() => setFormOpen(true)}>
           <CalendarPlus />
           Tambah Pertemuan
         </Button>
@@ -82,6 +88,7 @@ export function PertemuanPage() {
         isPending={mendatang.isPending}
         errorMessage={mendatang.errorMessage}
         emptyText="Tidak ada pertemuan mendatang."
+        getHref={toDetail}
         onPageChange={setMendatangPage}
       />
 
@@ -108,8 +115,25 @@ export function PertemuanPage() {
         isPending={riwayat.isPending}
         errorMessage={riwayat.errorMessage}
         emptyText="Belum ada riwayat pertemuan."
+        getHref={toDetail}
         onPageChange={setRiwayatPage}
       />
+
+      <Modal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Tambah Pertemuan"
+        description="Atur jadwal pertemuan siswa dengan tutor."
+      >
+        <TambahPertemuanForm
+          onCancel={() => setFormOpen(false)}
+          onSuccess={() => {
+            setFormOpen(false)
+            toast.success('Pertemuan berhasil dibuat')
+          }}
+          onError={toast.error}
+        />
+      </Modal>
     </div>
   )
 }

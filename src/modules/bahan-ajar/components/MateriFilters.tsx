@@ -19,7 +19,7 @@ type MateriFiltersProps = {
   onSearchChange: (search: string) => void
   onJenjangChange: (jenjang: string) => void
   onMapelChange: (mapelId: string) => void
-  onStatusChange: (status: MateriStatus) => void
+  onStatusChange?: (status: MateriStatus) => void
 }
 
 export function MateriFilters({
@@ -62,12 +62,14 @@ export function MateriFilters({
         ) : (
           <FilterDropdown label="Mapel" options={mapelOptions} value={mapelId} onChange={onMapelChange} />
         )}
-        <FilterDropdown
-          label="Status"
-          options={mapelStatusOptions}
-          value={status}
-          onChange={onStatusChange}
-        />
+        {onStatusChange && (
+          <FilterDropdown
+            label="Status"
+            options={mapelStatusOptions}
+            value={status}
+            onChange={onStatusChange}
+          />
+        )}
       </div>
     </div>
   )

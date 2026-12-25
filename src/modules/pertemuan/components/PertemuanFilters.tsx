@@ -9,10 +9,26 @@ import styles from './PertemuanFilters.module.css'
 type PertemuanFiltersProps = {
   search: string
   periode: Periode
-  mapel: string
+  mapel?: string
   onSearchChange: (search: string) => void
   onPeriodeChange: (periode: Periode) => void
-  onMapelChange: (mapel: string) => void
+  onMapelChange?: (mapel: string) => void
+}
+
+function MapelFilter({ value, onChange }: { value: string; onChange: (mapel: string) => void }) {
+  const { mapel: mapelList, isPending: mapelLoading } = useMapelList()
+  const mapelOptions = [
+    { value: '', label: 'Semua' },
+    ...mapelList.map((item) => ({ value: item.id, label: item.nama })),
+  ]
+
+  return mapelLoading ? (
+    <span className={styles.dropdownSkeleton}>
+      <Skeleton height="var(--control-height)" className={styles.pill} />
+    </span>
+  ) : (
+    <FilterDropdown label="Mapel" options={mapelOptions} value={value} onChange={onChange} />
+  )
 }
 
 export function PertemuanFilters({
@@ -23,12 +39,6 @@ export function PertemuanFilters({
   onPeriodeChange,
   onMapelChange,
 }: PertemuanFiltersProps) {
-  const { mapel: mapelList, isPending: mapelLoading } = useMapelList()
-  const mapelOptions = [
-    { value: '', label: 'Semua' },
-    ...mapelList.map((item) => ({ value: item.nama, label: item.nama })),
-  ]
-
   return (
     <div className={styles.filters}>
       <Input
@@ -42,13 +52,7 @@ export function PertemuanFilters({
       />
       <div className={styles.dropdowns}>
         <PeriodeFilter value={periode} onChange={onPeriodeChange} />
-        {mapelLoading ? (
-          <span className={styles.dropdownSkeleton}>
-            <Skeleton height="var(--control-height)" className={styles.pill} />
-          </span>
-        ) : (
-          <FilterDropdown label="Mapel" options={mapelOptions} value={mapel} onChange={onMapelChange} />
-        )}
+        {onMapelChange && <MapelFilter value={mapel ?? ''} onChange={onMapelChange} />}
       </div>
     </div>
   )

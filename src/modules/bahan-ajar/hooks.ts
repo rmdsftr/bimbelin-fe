@@ -454,6 +454,16 @@ export function useRemoveTutorMapel({ onSuccess, onError }: Callbacks<TutorMapel
   return { remove: (removal: TutorMapelRemoval) => mutation.mutate(removal), isPending: mutation.isPending }
 }
 
+export function useTutorOptions(mapelId: string) {
+  const { data, isLoading } = useQuery({
+    queryKey: [...bahanAjarKeys.tutor(), 'options', mapelId],
+    queryFn: () => tutorApi.list({ search: '', mapelId, status: 'aktif', page: 1, pageSize: 1 }),
+    enabled: mapelId !== '',
+  })
+
+  return { tutor: mapelId ? (data?.items[0]?.tutor ?? []) : [], isLoading }
+}
+
 export function useMapelTutorList(params: MapelTutorParams) {
   const { data, error, isPending } = useQuery({
     queryKey: [...bahanAjarKeys.tutor(), params],

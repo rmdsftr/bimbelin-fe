@@ -1,3 +1,4 @@
+import { formatThousands, parseDigits } from '@/shared/lib/format'
 import type { PertemuanStatus } from './types'
 
 export type RiwayatStatusFilter = 'semua' | 'selesai' | 'batal'
@@ -34,11 +35,18 @@ export const formatTanggal = (tanggal: string) => {
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-export const formatJam = (jamMulai: string, durasi: number) => {
-  const [hour, minute] = jamMulai.split(':').map(Number)
-  const end = (hour * 60 + minute + durasi) % (24 * 60)
-  return `${pad(hour)}:${pad(minute)} – ${pad(Math.floor(end / 60))}:${pad(end % 60)} · ${durasi} menit`
-}
+const tanggalWaktuFormat = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+export const formatTanggalWaktu = (iso: string) => tanggalWaktuFormat.format(new Date(iso))
+
+export const formatJam = (jamMulai: string, jamSelesai: string, durasi: number) =>
+  `${jamMulai} – ${jamSelesai} · ${durasi} menit`
 
 export type PeriodePreset = 'semua' | 'hari-ini' | 'minggu-ini' | 'bulan-ini'
 
@@ -91,3 +99,19 @@ export function periodeLabel(periode: PeriodeFilter) {
   }
   return periode.dari ? `Sejak ${formatShort(periode.dari)}` : `Sampai ${formatShort(periode.sampai)}`
 }
+
+export const parseBiaya = (text: string) => {
+  const minus = text.trim().startsWith('-') ? '-' : ''
+  const [whole = '', ...rest] = text.split(',')
+  const bulat = parseDigits(whole)
+  if (!rest.length) return `${minus}${bulat}`
+  return `${minus}${bulat || '0'}.${rest.join('').replace(/\D/g, '').slice(0, 2)}`
+}
+
+export const formatBiaya = (value: string) => {
+  const minus = value.startsWith('-') ? '-' : ''
+  const [whole = '', decimal] = value.replace('-', '').split('.')
+  return `${minus}${formatThousands(whole)}${decimal === undefined ? '' : `,${decimal}`}`
+}
+
+export const parseHonor = (text: string) => parseBiaya(text.replace(/-/g, ''))

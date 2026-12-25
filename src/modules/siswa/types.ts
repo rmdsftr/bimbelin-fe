@@ -58,6 +58,13 @@ export type CreatedSiswa = {
   nama: string
 }
 
+export type SiswaTarifJenjang = {
+  id: string
+  jenjangId: string
+  jenjang: string
+  tarif: SiswaTarif[]
+}
+
 export type SiswaTarif = {
   id: string
   jenjangId: string

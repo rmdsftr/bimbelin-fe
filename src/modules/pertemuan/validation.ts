@@ -1,0 +1,122 @@
+import type { EditSiswaPertemuanInput, EditTutorPertemuanInput, PertemuanInput, TutorHonorInput } from './types'
+
+export const CATATAN_PERTEMUAN_MAX = 255
+export const LOKASI_PERTEMUAN_MAX = 255
+export const SISWA_PERTEMUAN_MAX = 50
+export const TUTOR_PERTEMUAN_MAX = 10
+
+const MENIT_SEHARI = 24 * 60
+
+const toMenit = (jam: string) => {
+  const [h, m] = jam.split(':').map(Number)
+  return h * 60 + m
+}
+
+export type PertemuanErrors = Partial<
+  Record<
+    'siswa' | 'mapelId' | 'tutor' | 'honor' | 'tanggal' | 'jamMulai' | 'durasi' | 'lokasi' | 'catatan',
+    string
+  >
+>
+
+const toSen = (value: number) => Math.round(value * 100)
+
+const TOTAL_HONOR_MELEBIHI = 'Total honor tutor melebihi total tarif siswa'
+
+const TOTAL_HONOR_MELEBIHI_PERTEMUAN = 'Total honor tutor melebihi total pertemuan'
+
+const HONOR_WAJIB = 'Honor setiap tutor wajib diisi'
+
+const sumHonor = (tutor: TutorHonorInput[], start = 0) => tutor.reduce((sum, item) => sum + Number(item.honor), start)
+
+const validateHonor = (tutor: TutorHonorInput[], totalTarif: number) => {
+  if (tutor.some((item) => item.honor === '')) return HONOR_WAJIB
+  if (toSen(sumHonor(tutor)) > toSen(totalTarif)) return TOTAL_HONOR_MELEBIHI
+  return undefined
+}
+
+export const validatePertemuan = (input: PertemuanInput, totalTarif: number): PertemuanErrors => {
+  const errors: PertemuanErrors = {}
+  if (!input.siswaIds.length) errors.siswa = 'Siswa wajib dipilih'
+  else if (input.siswaIds.length > SISWA_PERTEMUAN_MAX) errors.siswa = 'Maksimal 50 siswa per pertemuan'
+  if (!input.mapelId) errors.mapelId = 'Mapel wajib dipilih'
+  if (!input.tutor.length) errors.tutor = 'Tutor wajib dipilih'
+  else if (input.tutor.length > TUTOR_PERTEMUAN_MAX) errors.tutor = 'Maksimal 10 tutor per pertemuan'
+  else errors.honor = validateHonor(input.tutor, totalTarif)
+  if (!input.tanggal) errors.tanggal = 'Tanggal wajib diisi'
+  if (!input.jamMulai) errors.jamMulai = 'Jam mulai wajib diisi'
+  if (!input.durasi) errors.durasi = 'Durasi wajib diisi'
+  else if (Number(input.durasi) < 1) errors.durasi = 'Durasi minimal 1 menit'
+  else if (input.jamMulai && toMenit(input.jamMulai) + Number(input.durasi) > MENIT_SEHARI)
+    errors.durasi = 'Pertemuan tidak boleh melewati tengah malam'
+  if (!input.lokasi.trim()) errors.lokasi = 'Lokasi wajib diisi'
+  else if (input.lokasi.trim().length > LOKASI_PERTEMUAN_MAX) errors.lokasi = 'Lokasi maksimal 255 karakter'
+  if (input.catatan.trim().length > CATATAN_PERTEMUAN_MAX) errors.catatan = 'Catatan maksimal 255 karakter'
+  return errors
+}
+
+export type MateriPertemuanErrors = { materi?: string }
+
+export const MATERI_PERTEMUAN_MAX = 20
+
+export const validateMateriPertemuan = (baru: string[], total: number): MateriPertemuanErrors => {
+  if (!baru.length) return { materi: 'Materi wajib dipilih' }
+  if (total > MATERI_PERTEMUAN_MAX) return { materi: 'Maksimal 20 materi per pertemuan' }
+  return {}
+}
+
+export const hasErrors = (errors: Record<string, string | undefined>) => Object.values(errors).some(Boolean)
+
+export type TambahSiswaPertemuanErrors = { siswa?: string }
+
+export function validateTambahSiswaPertemuan(baru: number, total: number): TambahSiswaPertemuanErrors {
+  if (baru === 0) return { siswa: 'Siswa wajib dipilih' }
+  if (total > SISWA_PERTEMUAN_MAX) return { siswa: 'Maksimal 50 siswa per pertemuan' }
+  return {}
+}
+
+export type TambahTutorPertemuanErrors = { tutor?: string; honor?: string }
+
+export function validateTambahTutorPertemuan(
+  tutor: TutorHonorInput[],
+  existingCount: number,
+  bagiHasilTutor: number,
+  totalPertemuan: number,
+): TambahTutorPertemuanErrors {
+  if (!tutor.length) return { tutor: 'Tutor wajib dipilih' }
+  if (existingCount + tutor.length > TUTOR_PERTEMUAN_MAX) return { tutor: 'Maksimal 10 tutor per pertemuan' }
+  if (tutor.some((item) => item.honor === '')) return { honor: HONOR_WAJIB }
+  if (toSen(sumHonor(tutor, bagiHasilTutor)) > toSen(totalPertemuan)) return { honor: TOTAL_HONOR_MELEBIHI_PERTEMUAN }
+  return {}
+}
+
+export type EditSiswaPertemuanErrors = { biayaTambahan?: string; catatan?: string }
+
+export function validateEditSiswaPertemuan(input: EditSiswaPertemuanInput, tarif: number): EditSiswaPertemuanErrors {
+  const { biayaTambahan, catatan } = input
+  const errors: EditSiswaPertemuanErrors = {}
+  if (input.kehadiran) {
+    if (biayaTambahan === '' || biayaTambahan === '-') errors.biayaTambahan = 'Biaya tambahan wajib diisi'
+    else if (tarif + Number(biayaTambahan) < 0) errors.biayaTambahan = 'Potongan biaya melebihi tarif siswa'
+  }
+  if (catatan.trim().length > CATATAN_PERTEMUAN_MAX) errors.catatan = 'Catatan maksimal 255 karakter'
+  return errors
+}
+
+export type EditTutorPertemuanErrors = { honor?: string; honorTambahan?: string }
+
+export function validateEditTutorPertemuan(
+  { honor, honorTambahan }: EditTutorPertemuanInput,
+  otherTotalHonor: number,
+  totalPertemuan: number,
+): EditTutorPertemuanErrors {
+  const errors: EditTutorPertemuanErrors = {}
+  if (!honor) errors.honor = 'Honor wajib diisi'
+  if (honorTambahan === '' || honorTambahan === '-') errors.honorTambahan = 'Honor tambahan wajib diisi'
+  if (hasErrors(errors)) return errors
+  const totalHonor = Number(honor) + Number(honorTambahan)
+  if (toSen(totalHonor) < 0) errors.honorTambahan = 'Total honor tidak boleh minus'
+  else if (toSen(otherTotalHonor + totalHonor) > toSen(totalPertemuan))
+    errors.honor = TOTAL_HONOR_MELEBIHI_PERTEMUAN
+  return errors
+}

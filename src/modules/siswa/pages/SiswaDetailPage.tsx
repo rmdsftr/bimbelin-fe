@@ -15,10 +15,9 @@ import {
   User,
   UserRound,
 } from 'lucide-react'
-import { ActionMenu, Breadcrumbs, SectionCard } from '@/shared/components'
+import { ActionMenu, Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
 import { Alert, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { CatatanSiswa } from '../components/CatatanSiswa'
-import { InfoList, type InfoItem } from '../components/InfoList'
 import { TarifSiswa } from '../components/TarifSiswa'
 import { useSiswaDetail } from '../hooks'
 import { statusLabel } from '../labels'

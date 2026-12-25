@@ -1,9 +1,16 @@
 import { useState } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { notifyError, toErrorMessage } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { siswaApi } from './api'
-import type { CreatedSiswa, SiswaInput, SiswaListParams, SiswaTarif, SiswaTarifInput } from './types'
+import type {
+  CreatedSiswa,
+  SiswaInput,
+  SiswaListParams,
+  SiswaTarif,
+  SiswaTarifInput,
+  SiswaTarifJenjang,
+} from './types'
 import {
   hasErrors,
   validateSiswa,
@@ -94,6 +101,25 @@ export function useSiswaList(params: SiswaListParams) {
   }
 }
 
+const SISWA_OPTION_LIMIT = 20
+
+export function useSiswaOptions(search: string) {
+  const term = search.trim()
+  const keyword = useDebouncedValue(term, 300)
+  const { data, error, isLoading } = useQuery({
+    queryKey: [...siswaKeys.lists(), 'options', keyword],
+    queryFn: () => siswaApi.list({ search: keyword, status: 'aktif', page: 1, pageSize: SISWA_OPTION_LIMIT }),
+    placeholderData: keepPreviousData,
+    enabled: keyword !== '',
+  })
+
+  return {
+    siswa: keyword ? (data?.items ?? []) : [],
+    isLoading: isLoading || term !== keyword,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
 export function useSiswaTarif(id: string) {
   const { data, error, isPending } = useQuery({
     queryKey: siswaKeys.tarif(id),
@@ -104,6 +130,31 @@ export function useSiswaTarif(id: string) {
     tarif: data ?? [],
     isPending,
     errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useSiswaTarifJenjang(ids: string[]) {
+  const details = useQueries({
+    queries: ids.map((id) => ({ queryKey: siswaKeys.detail(id), queryFn: () => siswaApi.detail(id) })),
+  })
+  const tarif = useQueries({
+    queries: ids.map((id) => ({ queryKey: siswaKeys.tarif(id), queryFn: () => siswaApi.tarif(id) })),
+  })
+
+  const siswa: SiswaTarifJenjang[] = ids.map((id, index) => {
+    const detail = details[index]?.data
+    const jenjangId = detail?.jenjangId ?? ''
+    return {
+      id,
+      jenjangId,
+      jenjang: detail?.jenjang ?? '',
+      tarif: (tarif[index]?.data ?? []).filter((item) => item.jenjangId === jenjangId),
+    }
+  })
+
+  return {
+    siswa,
+    isPending: details.some((query) => query.isPending) || tarif.some((query) => query.isPending),
   }
 }
 

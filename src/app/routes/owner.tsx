@@ -1,7 +1,8 @@
 import type { RouteObject } from 'react-router'
 import { BahanAjarPage } from '@/modules/bahan-ajar'
 import { OwnerDashboardPage } from '@/modules/dashboard'
-import { PertemuanPage } from '@/modules/pertemuan'
+import { LogAktivitasPage } from '@/modules/log-aktivitas'
+import { PertemuanDetailPage, PertemuanPage } from '@/modules/pertemuan'
 import { DataSiswaPage, SiswaDetailPage } from '@/modules/siswa'
 import { TagihanPage } from '@/modules/tagihan'
 import { KelolaAkunPage } from '@/modules/users'
@@ -21,7 +22,9 @@ export const ownerRoutes: RouteObject = {
         { path: 'siswa/:id', element: <SiswaDetailPage /> },
         { path: 'bahan-ajar', element: <BahanAjarPage /> },
         { path: 'pertemuan', element: <PertemuanPage /> },
+        { path: 'pertemuan/:id', element: <PertemuanDetailPage /> },
         { path: 'tagihan', element: <TagihanPage /> },
+        { path: 'log-aktivitas', element: <LogAktivitasPage /> },
       ],
     },
   ],

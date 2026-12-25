@@ -27,7 +27,7 @@ type MateriSectionProps = {
   mapelId?: string
   status: MateriStatus
   onMapelChange: (mapelId: string | undefined) => void
-  onStatusChange: (status: MateriStatus) => void
+  onStatusChange?: (status: MateriStatus) => void
 }
 
 export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onStatusChange }: MateriSectionProps) {
@@ -130,10 +130,13 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
           onMapelChange(value === SEMUA ? undefined : value)
           setPage(1)
         }}
-        onStatusChange={(value) => {
-          onStatusChange(value)
-          setPage(1)
-        }}
+        onStatusChange={
+          onStatusChange &&
+          ((value) => {
+            onStatusChange(value)
+            setPage(1)
+          })
+        }
       />
 
       {!sortable && materi.length > 1 && (

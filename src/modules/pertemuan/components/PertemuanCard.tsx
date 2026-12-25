@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { CalendarDays, Clock, GraduationCap, MapPin, StickyNote, UserRound, type LucideIcon } from 'lucide-react'
 import { Badge, Skeleton } from '@/shared/ui'
 import { formatJam, formatTanggal, statusLabel, statusTone } from '../labels'
@@ -24,12 +25,20 @@ function Info({ icon: Icon, label, value }: InfoProps) {
   )
 }
 
-export function PertemuanCard({ pertemuan }: { pertemuan: Pertemuan }) {
+export function PertemuanCard({ pertemuan, href }: { pertemuan: Pertemuan; href?: string }) {
   return (
     <article className={styles.card}>
       <header className={styles.header}>
         <div className={styles.heading}>
-          <h3 className={styles.title}>{pertemuan.mapel}</h3>
+          <h3 className={styles.title}>
+            {href ? (
+              <Link to={href} className={styles.link}>
+                {pertemuan.mapel}
+              </Link>
+            ) : (
+              pertemuan.mapel
+            )}
+          </h3>
           <p className={styles.location}>
             <MapPin aria-hidden="true" />
             <span>{pertemuan.lokasi}</span>
@@ -42,7 +51,7 @@ export function PertemuanCard({ pertemuan }: { pertemuan: Pertemuan }) {
 
       <dl className={styles.infoList}>
         <Info icon={CalendarDays} label="Tanggal" value={formatTanggal(pertemuan.tanggal)} />
-        <Info icon={Clock} label="Waktu" value={formatJam(pertemuan.jamMulai, pertemuan.durasi)} />
+        <Info icon={Clock} label="Waktu" value={formatJam(pertemuan.jamMulai, pertemuan.jamSelesai, pertemuan.durasi)} />
         <Info icon={UserRound} label="Tutor" value={pertemuan.tutor} />
         <Info icon={GraduationCap} label="Siswa" value={pertemuan.siswa} />
       </dl>
