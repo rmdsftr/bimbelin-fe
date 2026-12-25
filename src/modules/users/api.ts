@@ -1,4 +1,4 @@
-import { api } from '@/shared/api'
+import { api, mapResult } from '@/shared/api'
 import type {
   CreateUserRequest,
   CreateUserResponse,
@@ -62,6 +62,6 @@ export const usersApi = {
   me: async () => toUser(await api.get<MeResponse>('/me')),
   list: async (params: UserListParams) => toUserList(await listUsers(params)),
   create: async (input: NewUser) =>
-    toUserListItem(await api.post<CreateUserResponse>('/users', toCreateUserRequest(input))),
+    mapResult(await api.post<CreateUserResponse>('/users', toCreateUserRequest(input)), toUserListItem),
   summary: async () => toUserSummary(await api.get<UserSummaryResponse>('/users/ringkasan')),
 }

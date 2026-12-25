@@ -55,3 +55,41 @@ textarea {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: var(--color-secondary-hover);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--color-secondary);
+  background: var(--color-secondary)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324361a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+
+input[type='checkbox']:checked:hover:not(:disabled) {
+  border-color: var(--color-secondary-hover);
+  background-color: var(--color-secondary-hover);
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

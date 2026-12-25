@@ -16,7 +16,7 @@ type TutorOption = { id: string; nama: string }
 
 type TambahPertemuanFormProps = {
   onCancel: () => void
-  onSuccess: (created: CreatedPertemuan) => void
+  onSuccess: (message: string, created: CreatedPertemuan) => void
   onError: (message: string) => void
 }
 

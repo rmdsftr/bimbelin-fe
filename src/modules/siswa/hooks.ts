@@ -30,7 +30,7 @@ export const siswaKeys = {
 }
 
 type Callbacks<T> = {
-  onSuccess: (value: T) => void
+  onSuccess: (message: string, value: T) => void
   onError: (message: string) => void
 }
 
@@ -40,8 +40,8 @@ export function useCreateSiswa({ onSuccess, onError }: Callbacks<CreatedSiswa>) 
 
   const mutation = useMutation({
     mutationFn: siswaApi.create,
-    onSuccess: (siswa) => {
-      onSuccess(siswa)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
       void queryClient.invalidateQueries({ queryKey: siswaKeys.all })
     },
     onError: (error) => notifyError(onError, error),
@@ -168,11 +168,11 @@ export function useSaveSiswaTarif(
 
   const mutation = useMutation({
     mutationFn: async (input: SiswaTarifInput) => {
-      await (editing ? siswaApi.updateTarif(editing.id, input) : siswaApi.createTarif(siswaId, input))
-      return input.mapel
+      const { message } = await (editing ? siswaApi.updateTarif(editing.id, input) : siswaApi.createTarif(siswaId, input))
+      return { message, value: input.mapel }
     },
-    onSuccess: (mapel) => {
-      onSuccess(mapel)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
     },
     onError: (error) => notifyError(onError, error),
@@ -196,11 +196,11 @@ export function useRemoveSiswaTarif(siswaId: string, { onSuccess, onError }: Cal
 
   const mutation = useMutation({
     mutationFn: async (tarif: SiswaTarif) => {
-      await siswaApi.removeTarif(tarif.id)
-      return tarif
+      const { message } = await siswaApi.removeTarif(tarif.id)
+      return { message, value: tarif }
     },
-    onSuccess: (tarif) => {
-      onSuccess(tarif)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
     },
     onError: (error) => notifyError(onError, error),

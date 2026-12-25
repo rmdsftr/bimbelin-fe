@@ -25,14 +25,14 @@ export function JenjangSection() {
   const closeDelete = () => setDeleting(null)
 
   const { reorder } = useReorderJenjang(pageParams, {
-    onSuccess: () => toast.success('Urutan jenjang diperbarui'),
+    onSuccess: (message) => toast.success(message),
     onError: toast.error,
   })
 
   const { remove, isPending: isDeleting } = useDeleteJenjang({
-    onSuccess: (item) => {
+    onSuccess: (message) => {
       closeDelete()
-      toast.success(`Jenjang ${item.jenjang} berhasil dihapus`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -80,11 +80,9 @@ export function JenjangSection() {
           key={editing?.id ?? 'new'}
           editing={editing}
           onCancel={closeForm}
-          onSuccess={(item) => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success(
-              editing ? `Jenjang ${item} berhasil diperbarui` : `Jenjang ${item} berhasil ditambahkan`,
-            )
+            toast.success(message)
           }}
           onError={toast.error}
         />

@@ -18,7 +18,7 @@ type TambahTutorPertemuanFormProps = {
   existingIds: string[]
   bagiHasilTutor: number
   onCancel: () => void
-  onSuccess: () => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

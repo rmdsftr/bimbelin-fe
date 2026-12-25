@@ -1,10 +1,11 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { Button, IconButton, Input } from '@/shared/ui'
-import { tujuanInputId, type TujuanItem } from './tujuan'
-import styles from './TujuanFields.module.css'
+import { KOMPONEN_PENILAIAN_MAX } from '../validation'
+import { komponenInputId, type KomponenManualItem } from './komponen'
+import styles from './KomponenManualFields.module.css'
 
-type TujuanFieldsProps = {
-  items: TujuanItem[]
+type KomponenManualFieldsProps = {
+  items: KomponenManualItem[]
   autoFocusId: string | null
   invalid: boolean
   describedBy?: string
@@ -13,7 +14,7 @@ type TujuanFieldsProps = {
   onRemove: (id: string) => void
 }
 
-export function TujuanFields({
+export function KomponenManualFields({
   items,
   autoFocusId,
   invalid,
@@ -21,7 +22,7 @@ export function TujuanFields({
   onChange,
   onAdd,
   onRemove,
-}: TujuanFieldsProps) {
+}: KomponenManualFieldsProps) {
   return (
     <div className={styles.fields}>
       <ol className={styles.list}>
@@ -31,20 +32,20 @@ export function TujuanFields({
               {index + 1}
             </span>
             <Input
-              id={tujuanInputId(item.id)}
+              id={komponenInputId(item.id)}
               className={styles.input}
-              placeholder={`Tujuan ${index + 1}`}
+              placeholder={`Komponen ${index + 1}`}
               autoComplete="off"
               autoFocus={item.id === autoFocusId}
-              maxLength={255}
+              maxLength={KOMPONEN_PENILAIAN_MAX}
               value={item.text}
               onChange={(e) => onChange(item.id, e.target.value)}
-              aria-label={`Tujuan ${index + 1}`}
+              aria-label={`Komponen ${index + 1}`}
               aria-invalid={invalid || undefined}
               aria-describedby={describedBy}
             />
             <IconButton
-              aria-label={`Hapus tujuan ${index + 1}`}
+              aria-label={`Hapus komponen ${index + 1}`}
               className={styles.remove}
               disabled={items.length === 1}
               onClick={() => onRemove(item.id)}
@@ -56,7 +57,7 @@ export function TujuanFields({
       </ol>
       <Button variant="ghost" className={styles.add} onClick={onAdd}>
         <Plus />
-        Tambah tujuan
+        Tambah komponen
       </Button>
     </div>
   )

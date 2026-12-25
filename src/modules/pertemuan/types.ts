@@ -85,7 +85,26 @@ export type PertemuanMateri = {
   id: string
   topik: string
   deskripsi: string
-  tujuan: { id: string; teks: string }[]
+}
+
+export type TutorPertemuanSiswa = Pick<PertemuanSiswa, 'id' | 'siswaId' | 'nama' | 'hadir' | 'catatan'>
+
+export type TutorPertemuanTutor = {
+  id: string
+  tutorId: string
+  nama: string
+  honor: number | null
+  honorTambahan: number | null
+  totalHonor: number | null
+}
+
+export type PertemuanProgres = {
+  materi: boolean
+  komponenPenilaian: { sudah: number; total: number }
+  absensi: boolean
+  absensiAt: string | null
+  penilaianSiswa: { sudah: number; total: number }
+  dokumentasi: number
 }
 
 export type PertemuanDetail = {
@@ -107,4 +126,62 @@ export type PertemuanDetail = {
   siswa: PertemuanSiswa[]
   tutor: PertemuanTutor[]
   materi: PertemuanMateri[]
+  progres: PertemuanProgres
+}
+
+export type TutorPertemuanDetail = Omit<
+  PertemuanDetail,
+  'totalPertemuan' | 'bagiHasilTutor' | 'bagiHasilOwner' | 'siswa' | 'tutor'
+> & {
+  siswa: TutorPertemuanSiswa[]
+  tutor: TutorPertemuanTutor[]
+}
+
+export type KomponenPenilaianInput = {
+  materiId: string
+  komponen: string[]
+}
+
+export type PenilaianKomponen = {
+  id: string
+  urutan: number
+  materiId: string
+  topikMateri: string
+  komponen: string
+  capaianSiswa: string | null
+  nilai: string | null
+}
+
+export type PenilaianTutor = {
+  id: string
+  tutorId: string
+  namaTutor: string
+  catatanTutor: string
+  status: string
+  komponen: PenilaianKomponen[]
+}
+
+export type CreatedPenilaian = Omit<PenilaianTutor, 'namaTutor'>
+
+export type PenilaianSiswa = {
+  pertemuanSiswaId: string
+  siswaId: string
+  nama: string
+  hadir: boolean
+  penilaian: PenilaianTutor[]
+}
+
+export type FotoDokumentasi = {
+  id: number
+  file: File
+}
+
+export type KehadiranInput = {
+  siswaId: string
+  hadir: boolean
+}
+
+export type IsiPenilaianInput = {
+  catatan: string
+  komponen: { id: string; capaianSiswa: string; nilai: string }[]
 }

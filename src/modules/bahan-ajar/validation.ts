@@ -2,7 +2,7 @@ import type { JenjangInput, MapelInput, MateriInput, TutorMapelInput } from './t
 
 export type JenjangErrors = Partial<Record<keyof JenjangInput, string>>
 export type MapelErrors = Partial<Record<keyof MapelInput, string>>
-export type MateriErrors = Partial<Record<'topik' | 'jenjang' | 'mapelId' | 'tujuan', string>>
+export type MateriErrors = Partial<Record<'topik' | 'jenjang' | 'mapelId', string>>
 export type TutorMapelErrors = Partial<Record<'mapelId' | 'tutor', string>>
 
 export function validateJenjang(input: JenjangInput): JenjangErrors {

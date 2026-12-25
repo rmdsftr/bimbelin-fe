@@ -26,9 +26,9 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
   const [deleting, setDeleting] = useState<PertemuanSiswa | null>(null)
   const closeDelete = () => setDeleting(null)
   const { remove, isPending: removing } = useHapusSiswaPertemuan(pertemuanId, {
-    onSuccess: (target) => {
+    onSuccess: (message) => {
       closeDelete()
-      toast.success(`Siswa ${target.nama} berhasil dihapus`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -117,9 +117,9 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
           mapel={mapel}
           existingIds={siswa.map((item) => item.siswaId)}
           onCancel={closeForm}
-          onSuccess={() => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success('Siswa berhasil ditambahkan')
+            toast.success(message)
           }}
           onError={toast.error}
         />
@@ -132,9 +132,9 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
             pertemuanId={pertemuanId}
             siswa={editing}
             onCancel={closeEdit}
-            onSuccess={() => {
+            onSuccess={(message) => {
               closeEdit()
-              toast.success('Data siswa berhasil diubah')
+              toast.success(message)
             }}
             onError={toast.error}
           />

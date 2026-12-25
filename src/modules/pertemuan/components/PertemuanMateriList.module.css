@@ -113,8 +113,7 @@
     box-shadow 0.15s;
 }
 
-.card:hover,
-.expanded {
+.card:hover {
   border-color: var(--color-border-strong);
 }
 
@@ -137,27 +136,6 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 600;
-}
-
-.toggle {
-  display: flex;
-  flex: 1;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.toggle:focus-visible {
-  border-radius: var(--radius-sm);
-  outline: 2px solid var(--color-primary);
-  outline-offset: 4px;
 }
 
 .main {
@@ -183,78 +161,6 @@
   line-clamp: 2;
 }
 
-.count {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-
-.count svg {
-  width: 14px;
-  height: 14px;
-}
-
-.chevron {
-  flex-shrink: 0;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  margin-top: 6px;
-  color: var(--color-text-muted);
-  transition: transform 0.15s;
-}
-
-.expanded .chevron {
-  transform: rotate(180deg);
-}
-
-.body {
-  padding: 14px 16px 16px 56px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
-}
-
-.bodyTitle {
-  margin-bottom: 10px;
-  color: var(--color-text-subtle);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.tujuanEmpty {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.tujuan {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tujuanItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px 0;
-  font-size: var(--text-sm);
-}
-
-.check {
-  flex-shrink: 0;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  margin-top: 2px;
-  color: var(--color-success);
-}
-
 .empty {
   padding: 48px 16px;
   border: 1px dashed var(--color-border);
@@ -270,10 +176,6 @@
   }
 
   .cardHeader {
-    padding: 14px;
-  }
-
-  .body {
     padding: 14px;
   }
 }

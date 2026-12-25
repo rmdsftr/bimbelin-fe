@@ -1,0 +1,140 @@
+import { useParams, useSearchParams } from 'react-router'
+import { useSession } from '@/modules/users'
+import { BookOpen, CalendarDays, CircleCheck, Clock, History, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
+import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import { Alert, Badge, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { PertemuanMateriList } from '../components/PertemuanMateriList'
+import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
+import { SelesaikanPertemuan } from '../components/SelesaikanPertemuan'
+import { TutorPertemuanSiswaTable } from '../components/TutorPertemuanSiswaTable'
+import { TutorPertemuanTutorTable } from '../components/TutorPertemuanTutorTable'
+import { useTutorPertemuanDetail } from '../hooks'
+import { formatTanggal, formatTanggalWaktu, statusLabel, statusTone } from '../labels'
+import { lockedTabs, toUnlockedTab } from '../progres'
+import styles from './PertemuanDetailPage.module.css'
+
+type TabValue = 'info' | 'materi' | 'penilaian' | 'selesai'
+
+const TAB_VALUES: TabValue[] = ['info', 'materi', 'penilaian', 'selesai']
+
+const TABS_ID = 'pertemuan-detail'
+
+const toTab = (value: string | null): TabValue => TAB_VALUES.find((tab) => tab === value) ?? 'info'
+
+export function TutorPertemuanDetailPage() {
+  const { id = '' } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requestedTab = toTab(searchParams.get('tab'))
+  const changeTab = (value: TabValue) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', value)
+        return next
+      },
+      { replace: true },
+    )
+  const { pertemuan, isPending, errorMessage } = useTutorPertemuanDetail(id)
+  const { user } = useSession()
+  const locked = lockedTabs(pertemuan?.progres)
+  const tab = toUnlockedTab(requestedTab, locked)
+
+  const currentLabel = errorMessage ? 'Detail Pertemuan' : (pertemuan?.mapel ?? <Skeleton width={120} height={14} />)
+
+  const tabs: { value: TabValue; label: string; disabled?: boolean }[] = [
+    { value: 'info', label: 'Info Pertemuan' },
+    { value: 'materi', label: 'Materi Pertemuan' },
+    { value: 'penilaian', label: 'Komponen Penilaian', disabled: locked.penilaian },
+    { value: 'selesai', label: 'Selesaikan Pertemuan', disabled: locked.selesai },
+  ]
+
+  const info: InfoItem[] = [
+    { label: 'Mata Pelajaran', icon: BookOpen, value: pertemuan?.mapel },
+    {
+      label: 'Status',
+      icon: CircleCheck,
+      value: pertemuan && (
+        <Badge tone={statusTone[pertemuan.status]} dot>
+          {statusLabel[pertemuan.status]}
+        </Badge>
+      ),
+    },
+    { label: 'Tanggal', icon: CalendarDays, value: pertemuan && formatTanggal(pertemuan.tanggal) },
+    { label: 'Waktu', icon: Clock, value: pertemuan && `${pertemuan.jamMulai} – ${pertemuan.jamSelesai}` },
+    { label: 'Durasi', icon: Timer, value: pertemuan && `${pertemuan.durasi} menit` },
+    { label: 'Lokasi', icon: MapPin, value: pertemuan?.lokasi },
+    { label: 'Dibuat oleh', icon: UserRound, value: pertemuan?.dibuatOleh },
+    { label: 'Diperbarui pada', icon: History, value: pertemuan && formatTanggalWaktu(pertemuan.diperbaruiPada) },
+    { label: 'Catatan', icon: StickyNote, value: pertemuan?.catatan, wide: true },
+  ]
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.topBar}>
+        <Breadcrumbs items={[{ label: 'Pertemuan', to: '/tutor/pertemuan' }, { label: currentLabel }]} />
+      </div>
+
+      {errorMessage ? (
+        <Alert tone="danger">{errorMessage}</Alert>
+      ) : (
+        <>
+          <Tabs id={TABS_ID} tabs={tabs} value={tab} onChange={changeTab} aria-label="Bagian detail pertemuan" />
+
+          {tab === 'info' && (
+            <TabPanel id={TABS_ID} value="info" className={styles.panel}>
+              <SectionCard title="Info Pertemuan">
+                <InfoList items={info} isPending={isPending} />
+              </SectionCard>
+              {pertemuan ? (
+                <>
+                  <TutorPertemuanSiswaTable siswa={pertemuan.siswa} />
+                  <TutorPertemuanTutorTable tutor={pertemuan.tutor} />
+                </>
+              ) : (
+                <>
+                  <Skeleton height={200} />
+                  <Skeleton height={200} />
+                </>
+              )}
+            </TabPanel>
+          )}
+          {tab === 'materi' && (
+            <TabPanel id={TABS_ID} value="materi" className={styles.panel}>
+              {pertemuan ? (
+                <PertemuanMateriList pertemuanId={pertemuan.id} mapel={pertemuan.mapel} materi={pertemuan.materi} />
+              ) : (
+                <Skeleton height={240} />
+              )}
+            </TabPanel>
+          )}
+          {tab === 'penilaian' && (
+            <TabPanel id={TABS_ID} value="penilaian" className={styles.panel}>
+              {pertemuan ? (
+                <PertemuanPenilaian
+                  pertemuanId={pertemuan.id}
+                  materi={pertemuan.materi}
+                  tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                />
+              ) : (
+                <Skeleton height={240} />
+              )}
+            </TabPanel>
+          )}
+          {tab === 'selesai' && (
+            <TabPanel id={TABS_ID} value="selesai" className={styles.panel}>
+              {pertemuan ? (
+                <SelesaikanPertemuan
+                  pertemuanId={pertemuan.id}
+                  tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  progres={pertemuan.progres}
+                />
+              ) : (
+                <Skeleton height={240} />
+              )}
+            </TabPanel>
+          )}
+        </>
+      )}
+    </div>
+  )
+}

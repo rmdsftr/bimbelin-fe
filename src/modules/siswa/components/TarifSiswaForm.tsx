@@ -18,7 +18,7 @@ type TarifSiswaFormProps = {
   editing: SiswaTarif | null
   takenMapelIds: string[]
   onCancel: () => void
-  onSuccess: (mapel: string) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

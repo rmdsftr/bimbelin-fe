@@ -25,11 +25,11 @@ const toLoginResult = (dto: LoginEmailResponse | LoginGoogleResponse): LoginResu
 export const akunApi = {
   loginEmail: async (input: LoginEmailInput) =>
     toLoginResult(
-      await api.post<LoginEmailResponse>('/auth/login/email', toLoginEmailRequest(input)),
+      (await api.post<LoginEmailResponse>('/auth/login/email', toLoginEmailRequest(input))).data,
     ),
   loginGoogle: async (input: LoginGoogleInput) =>
     toLoginResult(
-      await api.post<LoginGoogleResponse>('/auth/login/google', toLoginGoogleRequest(input)),
+      (await api.post<LoginGoogleResponse>('/auth/login/google', toLoginGoogleRequest(input))).data,
     ),
   logout: () => api.post<void>('/auth/logout'),
 }

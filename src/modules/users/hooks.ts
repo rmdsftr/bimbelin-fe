@@ -78,7 +78,7 @@ export function useUserOptions(search: string) {
 }
 
 type CreateUserOptions = {
-  onSuccess: (user: UserListItem) => void
+  onSuccess: (message: string, user: UserListItem) => void
   onError: (message: string) => void
 }
 
@@ -88,8 +88,8 @@ export function useCreateUser({ onSuccess, onError }: CreateUserOptions) {
 
   const mutation = useMutation({
     mutationFn: usersApi.create,
-    onSuccess: (user) => {
-      onSuccess(user)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
       void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
       void queryClient.invalidateQueries({ queryKey: usersKeys.summary() })
     },

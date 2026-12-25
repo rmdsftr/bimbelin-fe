@@ -1,13 +1,17 @@
 import { useParams, useSearchParams } from 'react-router'
+import { useSession } from '@/modules/users'
 import { BookOpen, CalendarDays, CircleCheck, Clock, History, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
 import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
 import { Alert, Badge, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { PertemuanMateriList } from '../components/PertemuanMateriList'
+import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
 import { PertemuanRingkasan } from '../components/PertemuanRingkasan'
 import { PertemuanSiswaTable } from '../components/PertemuanSiswaTable'
 import { PertemuanTutorTable } from '../components/PertemuanTutorTable'
+import { SelesaikanPertemuan } from '../components/SelesaikanPertemuan'
 import { usePertemuanDetail } from '../hooks'
 import { formatTanggal, formatTanggalWaktu, statusLabel, statusTone } from '../labels'
+import { lockedTabs, toUnlockedTab } from '../progres'
 import styles from './PertemuanDetailPage.module.css'
 
 type TabValue = 'info' | 'materi' | 'penilaian' | 'selesai'
@@ -21,7 +25,7 @@ const toTab = (value: string | null): TabValue => TAB_VALUES.find((tab) => tab =
 export function PertemuanDetailPage() {
   const { id = '' } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  const tab = toTab(searchParams.get('tab'))
+  const requestedTab = toTab(searchParams.get('tab'))
   const changeTab = (value: TabValue) =>
     setSearchParams(
       (prev) => {
@@ -32,14 +36,17 @@ export function PertemuanDetailPage() {
       { replace: true },
     )
   const { pertemuan, isPending, errorMessage } = usePertemuanDetail(id)
+  const { user } = useSession()
+  const locked = lockedTabs(pertemuan?.progres)
+  const tab = toUnlockedTab(requestedTab, locked)
 
   const currentLabel = errorMessage ? 'Detail Pertemuan' : (pertemuan?.mapel ?? <Skeleton width={120} height={14} />)
 
-  const tabs: { value: TabValue; label: string }[] = [
+  const tabs: { value: TabValue; label: string; disabled?: boolean }[] = [
     { value: 'info', label: 'Info Pertemuan' },
     { value: 'materi', label: 'Materi Pertemuan' },
-    { value: 'penilaian', label: 'Penilaian' },
-    { value: 'selesai', label: 'Selesaikan Pertemuan' },
+    { value: 'penilaian', label: 'Komponen Penilaian', disabled: locked.penilaian },
+    { value: 'selesai', label: 'Selesaikan Pertemuan', disabled: locked.selesai },
   ]
 
   const info: InfoItem[] = [
@@ -110,12 +117,28 @@ export function PertemuanDetailPage() {
           )}
           {tab === 'penilaian' && (
             <TabPanel id={TABS_ID} value="penilaian" className={styles.panel}>
-              <p className={styles.empty}>Penilaian pertemuan akan segera tersedia.</p>
+              {pertemuan ? (
+                <PertemuanPenilaian
+                  pertemuanId={pertemuan.id}
+                  materi={pertemuan.materi}
+                  tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                />
+              ) : (
+                <Skeleton height={240} />
+              )}
             </TabPanel>
           )}
           {tab === 'selesai' && (
             <TabPanel id={TABS_ID} value="selesai" className={styles.panel}>
-              <p className={styles.empty}>Selesaikan pertemuan akan segera tersedia.</p>
+              {pertemuan ? (
+                <SelesaikanPertemuan
+                  pertemuanId={pertemuan.id}
+                  tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  progres={pertemuan.progres}
+                />
+              ) : (
+                <Skeleton height={240} />
+              )}
             </TabPanel>
           )}
         </>

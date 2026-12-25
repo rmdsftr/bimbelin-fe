@@ -31,9 +31,9 @@ export function PertemuanTutorTable({
   const [deleting, setDeleting] = useState<PertemuanTutor | null>(null)
   const closeDelete = () => setDeleting(null)
   const { remove, isPending: removing } = useHapusTutorPertemuan(pertemuanId, {
-    onSuccess: (target) => {
+    onSuccess: (message) => {
       closeDelete()
-      toast.success(`Tutor ${target.nama} berhasil dihapus`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -113,9 +113,9 @@ export function PertemuanTutorTable({
           existingIds={tutor.map((item) => item.tutorId)}
           bagiHasilTutor={sum((item) => item.totalHonor)}
           onCancel={closeForm}
-          onSuccess={() => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success('Tutor berhasil ditambahkan')
+            toast.success(message)
           }}
           onError={toast.error}
         />
@@ -130,9 +130,9 @@ export function PertemuanTutorTable({
             totalPertemuan={totalPertemuan}
             otherTotalHonor={sum((item) => (item.id === editing.id ? 0 : item.totalHonor))}
             onCancel={closeEdit}
-            onSuccess={() => {
+            onSuccess={(message) => {
               closeEdit()
-              toast.success('Honor tutor berhasil diubah')
+              toast.success(message)
             }}
             onError={toast.error}
           />

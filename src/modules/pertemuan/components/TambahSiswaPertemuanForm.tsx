@@ -14,7 +14,7 @@ type TambahSiswaPertemuanFormProps = {
   mapel: string
   existingIds: string[]
   onCancel: () => void
-  onSuccess: () => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

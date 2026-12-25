@@ -37,21 +37,21 @@ export function MapelSection({ onOpenMateri, onOpenTutor }: MapelSectionProps) {
   const closeReactivate = () => setReactivating(null)
 
   const { remove, isPending: isDeleting } = useDeleteMapel({
-    onSuccess: ({ mapel, softDelete }) => {
+    onSuccess: (message, { softDelete }) => {
       closeDelete()
-      if (softDelete) toast.info(`${mapel.nama} dinonaktifkan karena masih digunakan`)
-      else toast.success(`${mapel.nama} berhasil dihapus`)
+      if (softDelete) toast.info(message)
+      else toast.success(message)
     },
     onError: toast.error,
   })
 
   const { activate, isPending: isActivating } = useActivateMapel({
-    onSuccess: (mapel) => {
+    onSuccess: (message) => {
       if (reactivating) {
         closeReactivate()
         closeForm()
       }
-      toast.success(`${mapel.nama} berhasil diaktifkan kembali`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -111,9 +111,9 @@ export function MapelSection({ onOpenMateri, onOpenTutor }: MapelSectionProps) {
           key={editing?.id ?? 'new'}
           editing={editing}
           onCancel={closeForm}
-          onSuccess={(item) => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success(editing ? `${item} berhasil diperbarui` : `${item} berhasil ditambahkan`)
+            toast.success(message)
           }}
           onError={toast.error}
           onInactive={setReactivating}

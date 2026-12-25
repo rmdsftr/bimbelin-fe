@@ -6,24 +6,33 @@ import type {
   CreatedPertemuan,
   EditSiswaPertemuanInput,
   EditTutorPertemuanInput,
-  PertemuanDetail,
+  IsiPenilaianInput,
+  KehadiranInput,
+  KomponenPenilaianInput,
   PertemuanInput,
   PertemuanListParams,
   PertemuanMateri,
   PertemuanSiswa,
   PertemuanTutor,
   TutorHonorInput,
+  PenilaianKomponen,
+  PenilaianSiswa,
+  PenilaianTutor,
 } from './types'
 import {
   hasErrors,
   validateEditSiswaPertemuan,
   validateEditTutorPertemuan,
+  validateIsiPenilaian,
+  validateKomponenPenilaian,
   validateMateriPertemuan,
   validatePertemuan,
   validateTambahSiswaPertemuan,
   validateTambahTutorPertemuan,
   type EditSiswaPertemuanErrors,
   type EditTutorPertemuanErrors,
+  type IsiPenilaianErrors,
+  type KomponenPenilaianErrors,
   type MateriPertemuanErrors,
   type PertemuanErrors,
   type TambahSiswaPertemuanErrors,
@@ -37,6 +46,8 @@ export const pertemuanKeys = {
   tutorList: (tutorId: string, params: PertemuanListParams) =>
     [...pertemuanKeys.lists(), 'tutor', tutorId, params] as const,
   detail: (id: string) => [...pertemuanKeys.all, 'detail', id] as const,
+  tutorDetail: (id: string) => [...pertemuanKeys.all, 'tutor-detail', id] as const,
+  penilaian: (id: string) => [...pertemuanKeys.all, 'penilaian', id] as const,
 }
 
 export function usePertemuanList(params: PertemuanListParams) {
@@ -70,6 +81,19 @@ export function usePertemuanTutorList(tutorId: string, params: PertemuanListPara
   }
 }
 
+export function useTutorPertemuanDetail(id: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: pertemuanKeys.tutorDetail(id),
+    queryFn: () => pertemuanApi.detailTutor(id),
+  })
+
+  return {
+    pertemuan: data,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
 export function usePertemuanDetail(id: string) {
   const { data, error, isPending } = useQuery({
     queryKey: pertemuanKeys.detail(id),
@@ -84,7 +108,7 @@ export function usePertemuanDetail(id: string) {
 }
 
 type Callbacks<T> = {
-  onSuccess: (value: T) => void
+  onSuccess: (message: string, value: T) => void
   onError: (message: string) => void
 }
 
@@ -94,8 +118,8 @@ export function useCreatePertemuan({ onSuccess, onError }: Callbacks<CreatedPert
 
   const mutation = useMutation({
     mutationFn: pertemuanApi.create,
-    onSuccess: (created) => {
-      onSuccess(created)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
       void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
     },
     onError: (error) => notifyError(onError, error),
@@ -114,14 +138,21 @@ export function useCreatePertemuan({ onSuccess, onError }: Callbacks<CreatedPert
   return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
 }
 
+const detailKeys = (pertemuanId: string) => [pertemuanKeys.detail(pertemuanId), pertemuanKeys.tutorDetail(pertemuanId)]
+
+const invalidateDetail = (queryClient: QueryClient, pertemuanId: string) =>
+  detailKeys(pertemuanId).forEach((key) => void queryClient.invalidateQueries({ queryKey: key }))
+
 const setDetailMateri = (queryClient: QueryClient, pertemuanId: string, materi: PertemuanMateri[]) =>
-  queryClient.setQueryData<PertemuanDetail>(pertemuanKeys.detail(pertemuanId), (current) =>
-    current ? { ...current, materi } : current,
+  detailKeys(pertemuanId).forEach((key) =>
+    queryClient.setQueryData<{ materi: PertemuanMateri[] }>(key, (current) =>
+      current ? { ...current, materi } : current,
+    ),
   )
 
 export function useReorderMateriPertemuan(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {
   const queryClient = useQueryClient()
-  const key = pertemuanKeys.detail(pertemuanId)
+  const keys = detailKeys(pertemuanId)
 
   const mutation = useMutation({
     mutationFn: (items: PertemuanMateri[]) =>
@@ -130,18 +161,20 @@ export function useReorderMateriPertemuan(pertemuanId: string, { onSuccess, onEr
         items.map((item) => item.id),
       ),
     onMutate: async (items) => {
-      await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData<PertemuanDetail>(key)
+      await Promise.all(keys.map((key) => queryClient.cancelQueries({ queryKey: key })))
+      const previous = keys.map((key) => [key, queryClient.getQueryData(key)] as const)
       setDetailMateri(queryClient, pertemuanId, items)
       return { previous }
     },
     onError: (error, _items, context) => {
-      if (context?.previous) queryClient.setQueryData(key, context.previous)
+      context?.previous.forEach(([key, data]) => {
+        if (data) queryClient.setQueryData(key, data)
+      })
       notifyError(onError, error)
     },
-    onSuccess: (materi) => {
-      setDetailMateri(queryClient, pertemuanId, materi)
-      onSuccess()
+    onSuccess: ({ message, data }) => {
+      setDetailMateri(queryClient, pertemuanId, data)
+      onSuccess(message)
     },
   })
 
@@ -158,14 +191,15 @@ export function useHapusMateriPertemuan(
   const mutation = useMutation({
     mutationFn: async (target: PertemuanMateri) => ({
       target,
-      materi: await pertemuanApi.updateMateri(
+      result: await pertemuanApi.updateMateri(
         pertemuanId,
         materi.filter((item) => item.id !== target.id).map((item) => item.id),
       ),
     }),
-    onSuccess: ({ target, materi: next }) => {
-      setDetailMateri(queryClient, pertemuanId, next)
-      onSuccess(target)
+    onSuccess: ({ target, result }) => {
+      setDetailMateri(queryClient, pertemuanId, result.data)
+      invalidateDetail(queryClient, pertemuanId)
+      onSuccess(result.message, target)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -183,9 +217,9 @@ export function useTambahSiswaPertemuan(
 
   const mutation = useMutation({
     mutationFn: (siswaIds: string[]) => pertemuanApi.addSiswa(pertemuanId, siswaIds),
-    onSuccess: (detail) => {
-      onSuccess()
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message)
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), data)
       void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
     },
     onError: (error) => notifyError(onError, error),
@@ -213,9 +247,9 @@ export function useEditSiswaPertemuan(
 
   const mutation = useMutation({
     mutationFn: (input: EditSiswaPertemuanInput) => pertemuanApi.updateSiswa(pertemuanId, siswa.siswaId, input),
-    onSuccess: (detail) => {
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
-      onSuccess()
+    onSuccess: ({ message, data }) => {
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), data)
+      onSuccess(message)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -247,9 +281,9 @@ export function useTambahTutorPertemuan(
 
   const mutation = useMutation({
     mutationFn: (tutor: TutorHonorInput[]) => pertemuanApi.addTutor(pertemuanId, tutor),
-    onSuccess: (detail) => {
-      onSuccess()
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message)
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), data)
       void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
     },
     onError: (error) => notifyError(onError, error),
@@ -279,9 +313,9 @@ export function useEditTutorPertemuan(
 
   const mutation = useMutation({
     mutationFn: (input: EditTutorPertemuanInput) => pertemuanApi.updateTutor(pertemuanId, tutor.tutorId, input),
-    onSuccess: (detail) => {
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
-      onSuccess()
+    onSuccess: ({ message, data }) => {
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), data)
+      onSuccess(message)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -305,12 +339,12 @@ export function useHapusTutorPertemuan(pertemuanId: string, { onSuccess, onError
   const mutation = useMutation({
     mutationFn: async (target: PertemuanTutor) => ({
       target,
-      detail: await pertemuanApi.removeTutor(pertemuanId, target.tutorId),
+      result: await pertemuanApi.removeTutor(pertemuanId, target.tutorId),
     }),
-    onSuccess: ({ target, detail }) => {
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
+    onSuccess: ({ target, result }) => {
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), result.data)
       void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
-      onSuccess(target)
+      onSuccess(result.message, target)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -324,12 +358,12 @@ export function useHapusSiswaPertemuan(pertemuanId: string, { onSuccess, onError
   const mutation = useMutation({
     mutationFn: async (target: PertemuanSiswa) => ({
       target,
-      detail: await pertemuanApi.removeSiswa(pertemuanId, target.siswaId),
+      result: await pertemuanApi.removeSiswa(pertemuanId, target.siswaId),
     }),
-    onSuccess: ({ target, detail }) => {
-      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), detail)
+    onSuccess: ({ target, result }) => {
+      queryClient.setQueryData(pertemuanKeys.detail(pertemuanId), result.data)
       void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
-      onSuccess(target)
+      onSuccess(result.message, target)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -347,9 +381,10 @@ export function useTambahMateriPertemuan(
 
   const mutation = useMutation({
     mutationFn: (materiIds: string[]) => pertemuanApi.updateMateri(pertemuanId, materiIds),
-    onSuccess: (materi) => {
-      onSuccess()
-      setDetailMateri(queryClient, pertemuanId, materi)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message)
+      setDetailMateri(queryClient, pertemuanId, data)
+      invalidateDetail(queryClient, pertemuanId)
     },
     onError: (error) => notifyError(onError, error),
   })
@@ -365,4 +400,181 @@ export function useTambahMateriPertemuan(
   const clearFieldError = () => setFieldErrors({})
 
   return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function usePenilaianPertemuan(pertemuanId: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: pertemuanKeys.penilaian(pertemuanId),
+    queryFn: () => pertemuanApi.penilaian(pertemuanId),
+  })
+
+  return {
+    siswa: data ?? [],
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useSimpanKehadiran(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (kehadiran: KehadiranInput[]) => pertemuanApi.updateKehadiran(pertemuanId, kehadiran),
+    onSuccess: ({ message, data }) => {
+      queryClient.setQueryData(pertemuanKeys.penilaian(pertemuanId), data)
+      invalidateDetail(queryClient, pertemuanId)
+      void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { submit: (kehadiran: KehadiranInput[]) => mutation.mutate(kehadiran), isPending: mutation.isPending }
+}
+
+const setPenilaian = (
+  queryClient: QueryClient,
+  pertemuanId: string,
+  penilaianId: string,
+  update: (penilaian: PenilaianTutor) => PenilaianTutor,
+) =>
+  queryClient.setQueryData<PenilaianSiswa[]>(pertemuanKeys.penilaian(pertemuanId), (current) =>
+    current?.map((siswa) => ({
+      ...siswa,
+      penilaian: siswa.penilaian.map((penilaian) => (penilaian.id === penilaianId ? update(penilaian) : penilaian)),
+    })),
+  )
+
+export function useBuatKomponenPenilaian(
+  pertemuanId: string,
+  pertemuanSiswaId: string,
+  tutorId: string,
+  { onSuccess, onError }: Callbacks<void>,
+) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<KomponenPenilaianErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: (input: KomponenPenilaianInput) => pertemuanApi.createPenilaian(pertemuanSiswaId, tutorId, input),
+    onSuccess: async ({ message, data }) => {
+      const exists = queryClient
+        .getQueryData<PenilaianSiswa[]>(pertemuanKeys.penilaian(pertemuanId))
+        ?.some((siswa) => siswa.penilaian.some((penilaian) => penilaian.id === data.id))
+      if (exists) setPenilaian(queryClient, pertemuanId, data.id, (penilaian) => ({ ...penilaian, ...data }))
+      else await queryClient.invalidateQueries({ queryKey: pertemuanKeys.penilaian(pertemuanId) })
+      invalidateDetail(queryClient, pertemuanId)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: KomponenPenilaianInput) => {
+    const errors = validateKomponenPenilaian(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof KomponenPenilaianErrors) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useIsiPenilaian(
+  pertemuanId: string,
+  penilaianId: string | null,
+  { onSuccess, onError }: Callbacks<void>,
+) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<IsiPenilaianErrors>({ nilai: {} })
+
+  const mutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: IsiPenilaianInput }) => pertemuanApi.updatePenilaianSiswa(id, input),
+    onSuccess: async ({ message, data }, { id }) => {
+      const updated = data.penilaian.find((penilaian) => penilaian.id === id)
+      if (updated) setPenilaian(queryClient, pertemuanId, id, () => updated)
+      else await queryClient.invalidateQueries({ queryKey: pertemuanKeys.penilaian(pertemuanId) })
+      invalidateDetail(queryClient, pertemuanId)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: IsiPenilaianInput) => {
+    const errors = validateIsiPenilaian(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors.nilai) || penilaianId === null) return
+    mutation.mutate({ id: penilaianId, input })
+  }
+
+  const clearFieldError = (komponenId: string) =>
+    setFieldErrors((prev) => (prev.nilai[komponenId] ? { nilai: { ...prev.nilai, [komponenId]: undefined } } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useReorderKomponenPenilaian(
+  pertemuanId: string,
+  { onSuccess, onError }: Callbacks<void>,
+) {
+  const queryClient = useQueryClient()
+  const key = pertemuanKeys.penilaian(pertemuanId)
+
+  const mutation = useMutation({
+    mutationFn: ({ penilaianId, komponen }: { penilaianId: string; komponen: PenilaianKomponen[] }) =>
+      pertemuanApi.updateKomponenPenilaian(
+        penilaianId,
+        komponen.map((item) => item.id),
+      ),
+    onMutate: async ({ penilaianId, komponen }) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<PenilaianSiswa[]>(key)
+      setPenilaian(queryClient, pertemuanId, penilaianId, (penilaian) => ({
+        ...penilaian,
+        komponen: komponen.map((item, index) => ({ ...item, urutan: index + 1 })),
+      }))
+      return { previous }
+    },
+    onError: (error, _variables, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous)
+      notifyError(onError, error)
+    },
+    onSuccess: ({ message, data }) => {
+      setPenilaian(queryClient, pertemuanId, data.id, () => data)
+      onSuccess(message)
+    },
+  })
+
+  return {
+    reorder: (penilaianId: string, komponen: PenilaianKomponen[]) => mutation.mutate({ penilaianId, komponen }),
+  }
+}
+
+export function useHapusKomponenPenilaian(
+  pertemuanId: string,
+  { onSuccess, onError }: Callbacks<PenilaianKomponen>,
+) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: async ({ penilaian, target }: { penilaian: PenilaianTutor; target: PenilaianKomponen }) => ({
+      target,
+      result: await pertemuanApi.updateKomponenPenilaian(
+        penilaian.id,
+        penilaian.komponen.filter((item) => item.id !== target.id).map((item) => item.id),
+      ),
+    }),
+    onSuccess: ({ target, result }) => {
+      setPenilaian(queryClient, pertemuanId, result.data.id, () => result.data)
+      invalidateDetail(queryClient, pertemuanId)
+      onSuccess(result.message, target)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return {
+    remove: (penilaian: PenilaianTutor, target: PenilaianKomponen) => mutation.mutate({ penilaian, target }),
+    isPending: mutation.isPending,
+  }
 }

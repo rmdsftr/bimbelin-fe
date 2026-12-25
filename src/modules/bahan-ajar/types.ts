@@ -63,22 +63,11 @@ export type MapelInput = {
 
 export type MateriStatus = MapelStatus
 
-export type MateriTujuan = {
-  id: string
-  deskripsi: string
-}
-
-export type MateriTujuanInput = {
-  id?: string
-  deskripsi: string
-}
-
 export type Materi = {
   id: string
   urutan: number
   topik: string
   deskripsi: string
-  tujuan: MateriTujuan[]
   jenjang: string
   jenjangId: string
   mapelId: string
@@ -89,7 +78,6 @@ export type Materi = {
 export type MateriInput = {
   topik: string
   deskripsi: string
-  tujuan: MateriTujuanInput[]
   jenjang: string | null
   jenjangId: string | null
   mapelId: string
@@ -98,7 +86,6 @@ export type MateriInput = {
 export type MateriPayload = {
   topik: string
   deskripsi: string
-  tujuan: string[]
   jenjangId: string
   mapelId: string
 }
@@ -106,7 +93,6 @@ export type MateriPayload = {
 export type MateriUpdate = {
   topik: string
   deskripsi: string
-  tujuan: MateriTujuanInput[]
 }
 
 export type MateriFilter = {
@@ -155,6 +141,22 @@ export type MapelTutorParams = {
   search: string
   mapelId?: string
   status: MapelStatus
+  page: number
+  pageSize: number
+}
+
+export type TutorMapel = {
+  id: string
+  nama: string
+  totalMateri: number
+}
+
+export type TutorMapelList = {
+  items: TutorMapel[]
+  total: number
+}
+
+export type TutorMapelParams = {
   page: number
   pageSize: number
 }

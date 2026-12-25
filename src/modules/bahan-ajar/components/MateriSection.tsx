@@ -10,9 +10,8 @@ import {
   useMapelList,
   useMateriList,
   useReorderMateri,
-  useReorderTujuan,
 } from '../hooks'
-import type { Materi, MateriFilter, MateriStatus } from '../types'
+import type { MapelRef, Materi, MateriFilter, MateriStatus } from '../types'
 import { MateriFilters } from './MateriFilters'
 import { MateriForm } from './MateriForm'
 import { MateriList } from './MateriList'
@@ -26,11 +25,18 @@ type FormState = { editing: Materi | null } | null
 type MateriSectionProps = {
   mapelId?: string
   status: MateriStatus
+  mapelOptions?: { mapel: MapelRef[]; isPending: boolean }
   onMapelChange: (mapelId: string | undefined) => void
   onStatusChange?: (status: MateriStatus) => void
 }
 
-export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onStatusChange }: MateriSectionProps) {
+export function MateriSection({
+  mapelId: mapelParam,
+  status,
+  mapelOptions,
+  onMapelChange,
+  onStatusChange,
+}: MateriSectionProps) {
   const [search, setSearch] = useState('')
   const [jenjang, setJenjang] = useState<string>(SEMUA)
   const mapelId = mapelParam ?? SEMUA
@@ -43,9 +49,14 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
 
   const { jenjang: jenjangList, isPending: isJenjangPending } = useJenjangList()
   const { mapel: mapelList, isPending: isMapelPending } = useMapelList()
+  const filterMapelList = mapelOptions?.mapel ?? mapelList
+  const isFilterMapelPending = mapelOptions?.isPending ?? isMapelPending
+  const formMapelList = mapelOptions
+    ? mapelOptions.mapel.map((item) => ({ ...item, status: 'aktif' as const }))
+    : mapelList
 
   const filterJenjang = jenjang === SEMUA ? undefined : jenjang
-  const filterMapel = mapelId === SEMUA ? undefined : mapelList.find((item) => item.id === mapelId)?.nama
+  const filterMapel = mapelId === SEMUA ? undefined : filterMapelList.find((item) => item.id === mapelId)?.nama
   const groupSelected = Boolean(filterJenjang && filterMapel)
   const showAll = groupSelected && !debouncedSearch.trim()
 
@@ -58,7 +69,7 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
   }
   const { materi, total, isPending, errorMessage } = useMateriList(
     filter,
-    mapelId === SEMUA || !isMapelPending,
+    mapelId === SEMUA || !isFilterMapelPending,
   )
 
   const searching = Boolean(search.trim() || debouncedSearch.trim())
@@ -66,19 +77,14 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
   const filtered = searching || jenjang !== SEMUA || mapelId !== SEMUA
 
   const { reorder } = useReorderMateri(filter, {
-    onSuccess: () => toast.success('Urutan materi diperbarui'),
-    onError: toast.error,
-  })
-
-  const { reorderTujuan } = useReorderTujuan(filter, {
-    onSuccess: () => toast.success('Urutan tujuan materi diperbarui'),
+    onSuccess: (message) => toast.success(message),
     onError: toast.error,
   })
 
   const { remove, isPending: isDeleting } = useDeleteMateri({
-    onSuccess: (item) => {
+    onSuccess: (message) => {
       closeDelete()
-      toast.success(`Materi ${item.topik} berhasil dihapus`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -94,7 +100,7 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
             Materi Pembelajaran
           </h2>
           <p className={styles.description}>
-            Kelola topik dan tujuan materi untuk tiap jenjang dan mata pelajaran.
+            Kelola topik untuk tiap jenjang dan mata pelajaran.
           </p>
         </div>
         <Button className={styles.addButton} onClick={() => setForm({ editing: null })}>
@@ -114,10 +120,10 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
         ]}
         mapelOptions={[
           { value: SEMUA, label: 'Semua' },
-          ...mapelList.map((item) => ({ value: item.id, label: item.nama })),
+          ...filterMapelList.map((item) => ({ value: item.id, label: item.nama })),
         ]}
         jenjangLoading={isJenjangPending}
-        mapelLoading={isMapelPending}
+        mapelLoading={isFilterMapelPending}
         onSearchChange={(value) => {
           setSearch(value)
           setPage(1)
@@ -158,7 +164,6 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
           emptyText={filtered ? 'Tidak ada materi yang cocok' : 'Belum ada materi'}
           onEdit={(item) => setForm({ editing: item })}
           onDelete={setDeleting}
-          onReorderTujuan={reorderTujuan}
           onReorder={reorder}
         />
       )}
@@ -171,21 +176,19 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
         open={form !== null}
         onClose={closeForm}
         title={editing ? 'Edit Materi' : 'Tambah Materi'}
-        description={
-          editing ? `Perbarui data materi ${editing.topik}.` : 'Isi data materi beserta tujuan pembelajarannya.'
-        }
+        description={editing ? `Perbarui data materi ${editing.topik}.` : 'Isi data materi.'}
       >
         <MateriForm
           key={editing?.id ?? 'new'}
           editing={editing}
           jenjangList={jenjangList}
           jenjangLoading={isJenjangPending}
-          mapelLoading={isMapelPending}
-          mapel={mapelList}
+          mapelLoading={isFilterMapelPending}
+          mapel={formMapelList}
           onCancel={closeForm}
-          onSuccess={(topik) => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success(editing ? `Materi ${topik} berhasil diperbarui` : `Materi ${topik} berhasil ditambahkan`)
+            toast.success(message)
           }}
           onError={toast.error}
         />
@@ -194,7 +197,7 @@ export function MateriSection({ mapelId: mapelParam, status, onMapelChange, onSt
       <ConfirmDialog
         open={deleting !== null}
         title={`Hapus materi ${deleting?.topik ?? ''}?`}
-        description="Materi beserta tujuan materinya akan dihapus dan tidak dapat dikembalikan."
+        description="Materi akan dihapus dan tidak dapat dikembalikan."
         confirmLabel="Hapus"
         tone="danger"
         loading={isDeleting}

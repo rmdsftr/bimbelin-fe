@@ -5,8 +5,6 @@ import { fieldErrorId } from '@/shared/lib/form'
 import { Button, Input, Select, Skeleton, Textarea } from '@/shared/ui'
 import { useSaveMateri } from '../hooks'
 import type { Jenjang, Mapel, Materi } from '../types'
-import { tujuanInputId, type TujuanItem } from './tujuan'
-import { TujuanFields } from './TujuanFields'
 import styles from './ModalForm.module.css'
 
 type MateriFormProps = {
@@ -14,20 +12,13 @@ type MateriFormProps = {
   jenjangList: Jenjang[]
   jenjangLoading: boolean
   mapelLoading: boolean
-  mapel: Mapel[]
+  mapel: Pick<Mapel, 'id' | 'nama' | 'status'>[]
   onCancel: () => void
-  onSuccess: (topik: string) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 
 const describedBy = (id: string, error?: string) => (error ? fieldErrorId(id) : undefined)
-
-let tujuanSequence = 0
-const newItem = (text = '', tujuanId?: string): TujuanItem => ({
-  id: String(tujuanSequence++),
-  text,
-  tujuanId,
-})
 
 export function MateriForm({
   editing,
@@ -47,18 +38,11 @@ export function MateriForm({
   const [deskripsi, setDeskripsi] = useState(editing?.deskripsi ?? '')
   const [jenjang, setJenjang] = useState<string | null>(editing?.jenjang ?? null)
   const [mapelId, setMapelId] = useState(editing?.mapelId ?? '')
-  const [tujuan, setTujuan] = useState<TujuanItem[]>(() =>
-    editing?.tujuan.length
-      ? editing.tujuan.map((item) => newItem(item.deskripsi, item.id))
-      : [newItem()],
-  )
-  const [autoFocusId, setAutoFocusId] = useState<string | null>(null)
 
   const mapelOptions = mapel
     .filter((item) => item.status === 'aktif' || item.id === editing?.mapelId)
     .map((item) => ({ value: item.id, label: item.nama }))
   const jenjangOptions = jenjangList.map((item) => ({ value: item.jenjang, label: item.jenjang }))
-  const tujuanFieldId = tujuanInputId(tujuan[0]?.id ?? '0')
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -69,7 +53,6 @@ export function MateriForm({
       jenjang,
       jenjangId,
       mapelId,
-      tujuan: tujuan.map((item) => ({ id: item.tujuanId, deskripsi: item.text })),
     })
   }
 
@@ -152,25 +135,6 @@ export function MateriForm({
             )}
           </FormField>
         )}
-
-        <FormField label="Tujuan Materi (opsional)" htmlFor={tujuanFieldId} error={fieldErrors.tujuan}>
-          <TujuanFields
-            items={tujuan}
-            autoFocusId={autoFocusId}
-            invalid={Boolean(fieldErrors.tujuan)}
-            describedBy={describedBy(tujuanFieldId, fieldErrors.tujuan)}
-            onChange={(id, text) => {
-              setTujuan((prev) => prev.map((item) => (item.id === id ? { ...item, text } : item)))
-              clearFieldError('tujuan')
-            }}
-            onAdd={() => {
-              const item = newItem()
-              setTujuan((prev) => [...prev, item])
-              setAutoFocusId(item.id)
-            }}
-            onRemove={(id) => setTujuan((prev) => prev.filter((item) => item.id !== id))}
-          />
-        </FormField>
       </div>
 
       <footer className={styles.footer}>

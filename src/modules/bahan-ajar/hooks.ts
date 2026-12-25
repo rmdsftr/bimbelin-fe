@@ -16,9 +16,9 @@ import type {
   MateriFilter,
   MateriInput,
   MateriList,
-  MateriTujuan,
   MapelTutorParams,
   TutorMapelInput,
+  TutorMapelParams,
   TutorMapelRemoval,
   TutorMapelResult,
 } from './types'
@@ -43,7 +43,7 @@ export const bahanAjarKeys = {
 }
 
 type Callbacks<T> = {
-  onSuccess: (value: T) => void
+  onSuccess: (message: string, value: T) => void
   onError: (message: string) => void
 }
 
@@ -84,12 +84,11 @@ export function useSaveJenjang(editing: Jenjang | null, { onSuccess, onError }: 
 
   const mutation = useMutation({
     mutationFn: async (input: Parameters<typeof jenjangApi.create>[0]) => {
-      if (editing) await jenjangApi.update(editing, input)
-      else await jenjangApi.create(input)
-      return input.jenjang.trim()
+      const { message } = editing ? await jenjangApi.update(editing, input) : await jenjangApi.create(input)
+      return { message, value: input.jenjang.trim() }
     },
-    onSuccess: (jenjang) => {
-      onSuccess(jenjang)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.jenjang() })
     },
     onError: (error) => notifyError(onError, error),
@@ -116,11 +115,11 @@ export function useDeleteJenjang({ onSuccess, onError }: Callbacks<Jenjang>) {
 
   const mutation = useMutation({
     mutationFn: async (jenjang: Jenjang) => {
-      await jenjangApi.remove(jenjang.id)
-      return jenjang
+      const { message } = await jenjangApi.remove(jenjang.id)
+      return { message, value: jenjang }
     },
-    onSuccess: (jenjang) => {
-      onSuccess(jenjang)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.jenjang() })
     },
     onError: (error) => notifyError(onError, error),
@@ -139,8 +138,8 @@ export function useReorderJenjang(params: JenjangListParams, { onSuccess, onErro
       const moved = new Set(items.map((item) => item.id))
       let next = 0
       const ids = all.map((item) => (moved.has(item.id) ? (items[next++]?.id ?? item.id) : item.id))
-      await jenjangApi.reorder(ids)
-      return items
+      const { message } = await jenjangApi.reorder(ids)
+      return { message, value: items }
     },
     onMutate: async (items) => {
       await queryClient.cancelQueries({ queryKey: key })
@@ -157,7 +156,7 @@ export function useReorderJenjang(params: JenjangListParams, { onSuccess, onErro
       if (context?.previous) queryClient.setQueryData(key, context.previous)
       notifyError(onError, error)
     },
-    onSuccess: (items) => onSuccess(items),
+    onSuccess: ({ message, value }) => onSuccess(message, value),
     onSettled: () => queryClient.invalidateQueries({ queryKey: bahanAjarKeys.jenjang() }),
   })
 
@@ -196,12 +195,11 @@ export function useSaveMapel(
 
   const mutation = useMutation({
     mutationFn: async (input: MapelInput) => {
-      if (editing) await mapelApi.update(editing.id, input)
-      else await mapelApi.create(input)
-      return input.nama.trim()
+      const { message } = editing ? await mapelApi.update(editing.id, input) : await mapelApi.create(input)
+      return { message, value: input.nama.trim() }
     },
-    onSuccess: (mapel) => {
-      onSuccess(mapel)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
     },
     onError: (error) => {
@@ -229,11 +227,11 @@ export function useDeleteMapel({
 
   const mutation = useMutation({
     mutationFn: async (mapel: Mapel) => {
-      const { softDelete } = await mapelApi.remove(mapel.id)
-      return { mapel, softDelete }
+      const { message, data } = await mapelApi.remove(mapel.id)
+      return { message, value: { mapel, softDelete: data.softDelete } }
     },
-    onSuccess: (result) => {
-      onSuccess(result)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() })
     },
@@ -248,11 +246,11 @@ export function useActivateMapel({ onSuccess, onError }: Callbacks<MapelRef>) {
 
   const mutation = useMutation({
     mutationFn: async (mapel: MapelRef) => {
-      await mapelApi.activate(mapel.id)
-      return mapel
+      const { message } = await mapelApi.activate(mapel.id)
+      return { message, value: mapel }
     },
-    onSuccess: (mapel) => {
-      onSuccess(mapel)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() })
     },
@@ -283,24 +281,18 @@ export function useSaveMateri(editing: Materi | null, { onSuccess, onError }: Ca
 
   const mutation = useMutation({
     mutationFn: async (input: MateriInput) => {
-      const tujuan = input.tujuan
-        .map((item) => ({ ...item, deskripsi: item.deskripsi.trim() }))
-        .filter((item) => item.deskripsi)
-      if (editing) {
-        await materiApi.update(editing, { topik: input.topik, deskripsi: input.deskripsi, tujuan })
-      } else {
-        await materiApi.create({
-          topik: input.topik,
-          deskripsi: input.deskripsi,
-          tujuan: tujuan.map((item) => item.deskripsi),
-          jenjangId: input.jenjangId ?? '',
-          mapelId: input.mapelId,
-        })
-      }
-      return input.topik.trim()
+      const { message } = editing
+        ? await materiApi.update(editing, { topik: input.topik, deskripsi: input.deskripsi })
+        : await materiApi.create({
+            topik: input.topik,
+            deskripsi: input.deskripsi,
+            jenjangId: input.jenjangId ?? '',
+            mapelId: input.mapelId,
+          })
+      return { message, value: input.topik.trim() }
     },
-    onSuccess: (topik) => {
-      onSuccess(topik)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() })
       if (!editing) void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
     },
@@ -322,11 +314,11 @@ export function useDeleteMateri({ onSuccess, onError }: Callbacks<Materi>) {
 
   const mutation = useMutation({
     mutationFn: async (materi: Materi) => {
-      await materiApi.remove(materi.id)
-      return materi
+      const { message } = await materiApi.remove(materi.id)
+      return { message, value: materi }
     },
-    onSuccess: (materi) => {
-      onSuccess(materi)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() })
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
     },
@@ -343,13 +335,13 @@ export function useReorderMateri(filter: MateriFilter, { onSuccess, onError }: C
   const mutation = useMutation({
     mutationFn: async (items: Materi[]) => {
       const first = items[0]
-      if (!first) return items
-      await materiApi.reorder(
+      if (!first) return { message: '', value: items }
+      const { message } = await materiApi.reorder(
         first.mapelId,
         first.jenjangId,
         items.map((item) => item.id),
       )
-      return items
+      return { message, value: items }
     },
     onMutate: async (items) => {
       await queryClient.cancelQueries({ queryKey: key })
@@ -366,49 +358,11 @@ export function useReorderMateri(filter: MateriFilter, { onSuccess, onError }: C
       if (context?.previous) queryClient.setQueryData(key, context.previous)
       notifyError(onError, error)
     },
-    onSuccess: (items) => onSuccess(items),
+    onSuccess: ({ message, value }) => onSuccess(message, value),
     onSettled: () => queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() }),
   })
 
   return { reorder: (items: Materi[]) => mutation.mutate(items) }
-}
-
-export function useReorderTujuan(filter: MateriFilter, { onSuccess, onError }: Callbacks<Materi>) {
-  const queryClient = useQueryClient()
-  const key = [...bahanAjarKeys.materi(), filter]
-
-  const mutation = useMutation({
-    mutationFn: async ({ materi, tujuan }: { materi: Materi; tujuan: MateriTujuan[] }) => {
-      await materiApi.reorderTujuan(
-        materi.id,
-        tujuan.map((item) => item.id),
-      )
-      return materi
-    },
-    onMutate: async ({ materi, tujuan }) => {
-      await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData<MateriList>(key)
-      queryClient.setQueryData<MateriList>(key, (current) =>
-        current
-          ? {
-              ...current,
-              items: current.items.map((item) => (item.id === materi.id ? { ...item, tujuan } : item)),
-            }
-          : current,
-      )
-      return { previous }
-    },
-    onError: (error, _variables, context) => {
-      if (context?.previous) queryClient.setQueryData(key, context.previous)
-      notifyError(onError, error)
-    },
-    onSuccess: (materi) => onSuccess(materi),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() }),
-  })
-
-  return {
-    reorderTujuan: (materi: Materi, tujuan: MateriTujuan[]) => mutation.mutate({ materi, tujuan }),
-  }
 }
 
 export function useCreateTutorMapel({ onSuccess, onError }: Callbacks<TutorMapelResult>) {
@@ -417,8 +371,8 @@ export function useCreateTutorMapel({ onSuccess, onError }: Callbacks<TutorMapel
 
   const mutation = useMutation({
     mutationFn: tutorApi.create,
-    onSuccess: (result) => {
-      onSuccess(result)
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.tutor() })
     },
@@ -440,11 +394,11 @@ export function useRemoveTutorMapel({ onSuccess, onError }: Callbacks<TutorMapel
 
   const mutation = useMutation({
     mutationFn: async (removal: TutorMapelRemoval) => {
-      await tutorApi.remove(removal.mapel.id, removal.tutor.id)
-      return removal
+      const { message } = await tutorApi.remove(removal.mapel.id, removal.tutor.id)
+      return { message, value: removal }
     },
-    onSuccess: (removal) => {
-      onSuccess(removal)
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
       void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.tutor() })
     },
@@ -462,6 +416,30 @@ export function useTutorOptions(mapelId: string) {
   })
 
   return { tutor: mapelId ? (data?.items[0]?.tutor ?? []) : [], isLoading }
+}
+
+export function useTutorMapelList(tutorId: string, params: TutorMapelParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: [...bahanAjarKeys.tutor(), 'mapel', tutorId, params],
+    queryFn: () => tutorApi.listMapel(tutorId, params),
+    enabled: tutorId !== '',
+    placeholderData: keepPreviousData,
+  })
+  return {
+    mapel: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useTutorMapelAll(tutorId: string) {
+  const { data, isPending } = useQuery({
+    queryKey: [...bahanAjarKeys.tutor(), 'mapel', tutorId, 'all'],
+    queryFn: () => tutorApi.listAllMapel(tutorId),
+    enabled: tutorId !== '',
+  })
+  return { mapel: data ?? [], isPending }
 }
 
 export function useMapelTutorList(params: MapelTutorParams) {

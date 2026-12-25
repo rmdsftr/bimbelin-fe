@@ -5,7 +5,7 @@ import { FormField } from '@/shared/components'
 import { fieldErrorId } from '@/shared/lib/form'
 import { Button, MultiCombobox, Select, Skeleton } from '@/shared/ui'
 import { useCreateTutorMapel } from '../hooks'
-import type { Mapel, TutorMapelResult } from '../types'
+import type { Mapel } from '../types'
 import styles from './ModalForm.module.css'
 import tutorStyles from './TutorMapelForm.module.css'
 
@@ -13,7 +13,7 @@ type TutorMapelFormProps = {
   mapel: Mapel[]
   mapelLoading: boolean
   onCancel: () => void
-  onSuccess: (result: TutorMapelResult, mapel: string) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 
@@ -23,10 +23,7 @@ export function TutorMapelForm({ mapel, mapelLoading, onCancel, onSuccess, onErr
   const [mapelId, setMapelId] = useState('')
   const [tutor, setTutor] = useState<UserOption[]>([])
   const [search, setSearch] = useState('')
-  const { submit, fieldErrors, clearFieldError, isPending } = useCreateTutorMapel({
-    onSuccess: (result) => onSuccess(result, mapel.find((item) => item.id === mapelId)?.nama ?? ''),
-    onError,
-  })
+  const { submit, fieldErrors, clearFieldError, isPending } = useCreateTutorMapel({ onSuccess, onError })
   const { users: tutorOptions, isLoading: tutorLoading } = useUserOptions(search)
 
   const mapelOptions = mapel

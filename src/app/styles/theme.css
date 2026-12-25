@@ -50,4 +50,5 @@
   --color-info-text: light-dark(#2d6690, #a3cbe8);
 
   --color-focus-ring: var(--color-primary);
+  --color-overlay: rgb(15 18 30 / 0.5);
 }

@@ -6,19 +6,12 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Input, Modal, Skeleton } from '@/shared/ui'
 import { useMapelList, useMapelTutorList, useRemoveTutorMapel } from '../hooks'
 import { mapelStatusOptions } from '../labels'
-import type { MapelStatus, TutorMapelRemoval, TutorMapelResult } from '../types'
+import type { MapelStatus, TutorMapelRemoval } from '../types'
 import { MapelTutorCard, MapelTutorCardSkeleton } from './MapelTutorCard'
 import { TutorMapelForm } from './TutorMapelForm'
 import styles from './TutorSection.module.css'
 
 const PAGE_SIZE = 9
-
-const notifyTutorAdded = ({ ditambahkan, sudahTerdaftar }: TutorMapelResult, mapel: string) => {
-  if (ditambahkan === 0) toast.info(`Semua tutor yang dipilih sudah terdaftar di mapel ${mapel}`)
-  else if (sudahTerdaftar > 0)
-    toast.success(`${ditambahkan} tutor berhasil ditambahkan ke mapel ${mapel}, ${sudahTerdaftar} sudah terdaftar`)
-  else toast.success(`${ditambahkan} tutor berhasil ditambahkan ke mapel ${mapel}`)
-}
 
 type TutorSectionProps = {
   mapelId?: string
@@ -35,9 +28,9 @@ export function TutorSection({ mapelId, status, onMapelChange, onStatusChange }:
   const [removing, setRemoving] = useState<TutorMapelRemoval | null>(null)
   const closeRemove = () => setRemoving(null)
   const { remove, isPending: isRemoving } = useRemoveTutorMapel({
-    onSuccess: ({ mapel, tutor }) => {
+    onSuccess: (message) => {
       closeRemove()
-      toast.success(`${tutor.nama} berhasil dihapus dari tutor mapel ${mapel.nama}`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -153,9 +146,9 @@ export function TutorSection({ mapelId, status, onMapelChange, onStatusChange }:
           mapel={mapelList}
           mapelLoading={mapelLoading}
           onCancel={closeForm}
-          onSuccess={(result, mapel) => {
+          onSuccess={(message) => {
             closeForm()
-            notifyTutorAdded(result, mapel)
+            toast.success(message)
           }}
           onError={toast.error}
         />

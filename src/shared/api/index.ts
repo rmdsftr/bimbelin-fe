@@ -1,4 +1,4 @@
-export { api } from './client'
+export { api, mapResult, type ApiResult } from './client'
 export {
   ApiError,
   isApiError,

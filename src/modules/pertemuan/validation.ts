@@ -1,4 +1,11 @@
-import type { EditSiswaPertemuanInput, EditTutorPertemuanInput, PertemuanInput, TutorHonorInput } from './types'
+import type {
+  EditSiswaPertemuanInput,
+  EditTutorPertemuanInput,
+  IsiPenilaianInput,
+  KomponenPenilaianInput,
+  PertemuanInput,
+  TutorHonorInput,
+} from './types'
 
 export const CATATAN_PERTEMUAN_MAX = 255
 export const LOKASI_PERTEMUAN_MAX = 255
@@ -119,4 +126,38 @@ export function validateEditTutorPertemuan(
   else if (toSen(otherTotalHonor + totalHonor) > toSen(totalPertemuan))
     errors.honor = TOTAL_HONOR_MELEBIHI_PERTEMUAN
   return errors
+}
+
+export const KOMPONEN_PENILAIAN_MAX = 255
+
+export type KomponenPenilaianErrors = { materi?: string; komponen?: string }
+
+export const KOMPONEN_PENILAIAN_COUNT_MAX = 50
+
+export const validateKomponenPenilaian = ({
+  materiId,
+  komponen,
+}: KomponenPenilaianInput): KomponenPenilaianErrors => {
+  const errors: KomponenPenilaianErrors = {}
+  if (!materiId) errors.materi = 'Materi wajib dipilih'
+  if (!komponen.length) errors.komponen = 'Komponen penilaian wajib diisi'
+  else if (komponen.length > KOMPONEN_PENILAIAN_COUNT_MAX)
+    errors.komponen = `Komponen penilaian maksimal ${KOMPONEN_PENILAIAN_COUNT_MAX}`
+  return errors
+}
+
+export const NILAI_MIN = 0
+export const NILAI_MAX = 100
+
+export type IsiPenilaianErrors = { nilai: Partial<Record<string, string>> }
+
+export const validateIsiPenilaian = ({ komponen }: IsiPenilaianInput): IsiPenilaianErrors => {
+  const nilai: IsiPenilaianErrors['nilai'] = {}
+  for (const item of komponen) {
+    const value = item.nilai.trim()
+    if (!value) continue
+    if (!/^\d+$/.test(value) || Number(value) < NILAI_MIN || Number(value) > NILAI_MAX)
+      nilai[item.id] = `Nilai harus antara ${NILAI_MIN} sampai ${NILAI_MAX}`
+  }
+  return { nilai }
 }

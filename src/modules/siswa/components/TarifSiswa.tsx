@@ -25,9 +25,9 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
   const closeDelete = () => setDeleting(null)
   const editing = form?.editing ?? null
   const { remove, isPending: removing } = useRemoveSiswaTarif(siswaId, {
-    onSuccess: (item) => {
+    onSuccess: (message) => {
       closeDelete()
-      toast.success(`Tarif ${item.mapel} berhasil dihapus`)
+      toast.success(message)
     },
     onError: toast.error,
   })
@@ -123,9 +123,9 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
           editing={editing}
           takenMapelIds={tarif.filter((item) => item.jenjangId === siswa?.jenjangId).map((item) => item.mapelId)}
           onCancel={closeForm}
-          onSuccess={(mapel) => {
+          onSuccess={(message) => {
             closeForm()
-            toast.success(editing ? `Tarif ${mapel} berhasil diperbarui` : `Tarif ${mapel} berhasil ditambahkan`)
+            toast.success(message)
           }}
           onError={toast.error}
         />

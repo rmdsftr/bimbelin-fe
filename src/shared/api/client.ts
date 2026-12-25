@@ -7,7 +7,17 @@ type Envelope<T> = {
   data: T
 }
 
-let refreshing: Promise<void> | null = null
+export type ApiResult<T> = {
+  data: T
+  message: string
+}
+
+export const mapResult = <T, U>({ data, message }: ApiResult<T>, fn: (data: T) => U): ApiResult<U> => ({
+  data: fn(data),
+  message,
+})
+
+let refreshing: Promise<unknown> | null = null
 
 async function send(path: string, init: RequestInit) {
   try {
@@ -21,13 +31,13 @@ async function send(path: string, init: RequestInit) {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<ApiResult<T>> {
   const res = await send(path, init)
 
   if (res.ok) {
-    if (res.status === 204) return undefined as T
+    if (res.status === 204) return { data: undefined as T, message: '' }
     const body = (await res.json()) as Envelope<T>
-    return body.data
+    return { data: body.data, message: body.message }
   }
 
   const body = (await res.json().catch(() => null)) as ErrorEnvelope | null
@@ -49,7 +59,7 @@ const withBody = (method: string, body: unknown): RequestInit => ({
 })
 
 export const api = {
-  get: <T>(path: string) => request<T>(path),
+  get: async <T>(path: string) => (await request<T>(path)).data,
   post: <T>(path: string, body?: unknown) => request<T>(path, withBody('POST', body)),
   put: <T>(path: string, body?: unknown) => request<T>(path, withBody('PUT', body)),
   patch: <T>(path: string, body?: unknown) => request<T>(path, withBody('PATCH', body)),

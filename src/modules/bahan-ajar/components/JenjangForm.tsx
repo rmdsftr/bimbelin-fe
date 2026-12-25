@@ -11,7 +11,7 @@ import styles from './ModalForm.module.css'
 type JenjangFormProps = {
   editing: Jenjang | null
   onCancel: () => void
-  onSuccess: (jenjang: string) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

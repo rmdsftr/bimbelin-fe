@@ -19,7 +19,7 @@ type EditSiswaPertemuanFormProps = {
   pertemuanId: string
   siswa: PertemuanSiswa
   onCancel: () => void
-  onSuccess: () => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

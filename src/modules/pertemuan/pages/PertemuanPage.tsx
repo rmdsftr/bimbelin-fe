@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { CalendarPlus } from 'lucide-react'
 import { FilterDropdown } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
@@ -17,6 +18,7 @@ const PAGE_SIZE = 6
 const toDetail = (item: Pertemuan) => `/owner/pertemuan/${item.id}`
 
 export function PertemuanPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [periode, setPeriode] = useState<PeriodeFilter>({ preset: 'semua' })
   const [mapel, setMapel] = useState('')
@@ -127,9 +129,10 @@ export function PertemuanPage() {
       >
         <TambahPertemuanForm
           onCancel={() => setFormOpen(false)}
-          onSuccess={() => {
+          onSuccess={(message, created) => {
             setFormOpen(false)
-            toast.success('Pertemuan berhasil dibuat')
+            toast.success(message)
+            void navigate(`/owner/pertemuan/${created.id}`)
           }}
           onError={toast.error}
         />

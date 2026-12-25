@@ -1,0 +1,28 @@
+.header {
+  margin: 8px 0 16px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.prev,
+.next {
+  min-width: 160px;
+}
+
+.prev {
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .prev,
+  .next {
+    width: 100%;
+  }
+}

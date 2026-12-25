@@ -10,7 +10,7 @@ import styles from './ModalForm.module.css'
 type MapelFormProps = {
   editing: Mapel | null
   onCancel: () => void
-  onSuccess: (nama: string) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
   onInactive: (mapel: MapelRef) => void
 }

@@ -42,7 +42,7 @@
     width: auto;
   }
 
-  .dropdowns > :last-child {
+  .dropdowns > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }

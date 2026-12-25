@@ -53,9 +53,9 @@ export function KelolaAkunPage() {
       >
         <DaftarAkunForm
           onCancel={closeDaftar}
-          onSuccess={(user) => {
+          onSuccess={(message) => {
             closeDaftar()
-            toast.success(`Akun ${user.nama} berhasil didaftarkan`)
+            toast.success(message)
           }}
           onError={toast.error}
         />

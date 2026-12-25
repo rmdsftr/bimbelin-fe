@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ListChecks, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMateriList } from '@/modules/bahan-ajar'
 import { fieldErrorId } from '@/shared/lib/form'
 import { Badge, Button, Input, Skeleton } from '@/shared/ui'
@@ -12,7 +12,7 @@ type TambahMateriPertemuanFormProps = {
   mapel: string
   existingIds: string[]
   onCancel: () => void
-  onSuccess: () => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 
@@ -45,9 +45,7 @@ export function TambahMateriPertemuanForm({
   const available = materi.filter((item) => !existingIds.includes(item.id))
   const keyword = search.trim().toLowerCase()
   const visible = available.filter((item) =>
-    [item.topik, item.deskripsi, ...item.tujuan.map((tujuan) => tujuan.deskripsi)].some((text) =>
-      text.toLowerCase().includes(keyword),
-    ),
+    [item.topik, item.deskripsi].some((text) => text.toLowerCase().includes(keyword)),
   )
 
   const toggle = (id: string) => {
@@ -77,7 +75,7 @@ export function TambahMateriPertemuanForm({
           <Input
             type="search"
             prefix={<Search />}
-            placeholder="Cari topik, deskripsi, atau tujuan materi…"
+            placeholder="Cari topik atau deskripsi…"
             aria-label="Cari materi"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -110,10 +108,6 @@ export function TambahMateriPertemuanForm({
                       {item.deskripsi && <span className={styles.deskripsi}>{item.deskripsi}</span>}
                       <span className={styles.meta}>
                         <Badge>{item.jenjang}</Badge>
-                        <span className={styles.count}>
-                          <ListChecks aria-hidden="true" />
-                          {item.tujuan.length} tujuan
-                        </span>
                       </span>
                     </span>
                   </label>

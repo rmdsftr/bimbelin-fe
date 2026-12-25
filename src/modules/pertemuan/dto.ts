@@ -57,7 +57,6 @@ export type PertemuanMateriResponse = {
   topik: string
   deskripsi: string | null
   urutan: number
-  tujuan: { tujuan_id: number; tujuan_materi: string; urutan: number }[]
 }
 
 export type TambahTutorPertemuanRequest = {
@@ -83,6 +82,15 @@ export type UpdateMateriPertemuanRequest = {
   materi_ids: number[]
 }
 
+export type PertemuanProgresResponse = {
+  materi: boolean
+  komponen_penilaian: { sudah: number; total: number }
+  absensi: boolean
+  absensi_at: string | null
+  penilaian_siswa: { sudah: number; total: number }
+  dokumentasi: number
+}
+
 export type PertemuanDetailResponse = {
   pertemuan: {
     pertemuan_id: string
@@ -95,28 +103,93 @@ export type PertemuanDetailResponse = {
     status: PertemuanStatusResponse
     lokasi: string
     catatan: string | null
-    total_pertemuan: string
-    bagi_hasil_tutor: string
-    bagi_hasil_owner: string
+    total_pertemuan?: string
+    bagi_hasil_tutor?: string
+    bagi_hasil_owner?: string
     dibuat_oleh: { user_id: string; nama: string } | null
     diperbarui_pada: string
   }
+  progres: PertemuanProgresResponse
   siswa: {
     pertemuan_siswa_id: string
     siswa_id: string
     nama_siswa: string
     kehadiran: boolean
-    tarif: string
-    biaya_tambahan: string
+    tarif?: string
+    biaya_tambahan?: string
     catatan: string | null
   }[]
   tutor: {
     pertemuan_tutor_id: string
     tutor_id: string
     nama_tutor: string
-    honor: string
-    honor_tambahan: string
-    total_honor: string
+    honor?: string
+    honor_tambahan?: string
+    total_honor?: string
   }[]
   materi: PertemuanMateriResponse[]
+}
+
+export type CreatePenilaianRequest = {
+  pertemuan_siswa_id: string
+  tutor_id: string
+  komponen: { materi_id: number; komponen: string }[]
+}
+
+export type PenilaianResponse = {
+  penilaian_id: string
+  pertemuan_siswa_id: string
+  tutor_id: string
+  catatan_tutor: string | null
+  status: string
+  created_at: string
+  updated_at: string
+  komponen: {
+    komponen_id: string
+    urutan: number
+    materi_id: number
+    topik_materi: string
+    komponen: string
+    capaian_siswa: string | null
+    nilai: string | null
+  }[]
+}
+
+export type PenilaianTutorResponse = {
+  penilaian_id: string
+  tutor_id: string
+  nama_tutor: string
+  catatan_tutor: string | null
+  status: string
+  komponen: {
+    id: string
+    penilaian_id: string
+    urutan: number
+    materi_id: number
+    topik_materi: string
+    komponen: string
+    capaian_siswa: string | null
+    nilai: string | null
+  }[]
+}
+
+export type PenilaianPertemuanResponse = {
+  pertemuan_siswa_id: string
+  siswa_id: string
+  nama_siswa: string
+  kehadiran: boolean
+  penilaian: PenilaianTutorResponse[]
+}[]
+
+export type UpdateKehadiranRequest = {
+  kehadiran: { siswa_id: string; status_hadir: boolean }[]
+}
+
+export type UpdatePenilaianSiswaRequest = {
+  catatan_tutor: string | null
+  komponen: { komponen_id: string; capaian_siswa: string | null; nilai: number | null }[]
+}
+
+export type UpdateKomponenPenilaianRequest = {
+  komponen_ids: string[]
 }

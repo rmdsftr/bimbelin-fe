@@ -1,9 +1,15 @@
 import { useState } from 'react'
+import { useSession } from '@/modules/users'
 import { MateriSection } from '../components/MateriSection'
+import { TutorMapelSection } from '../components/TutorMapelSection'
+import { useTutorMapelAll } from '../hooks'
 import styles from './BahanAjarPage.module.css'
 
 export function TutorBahanAjarPage() {
   const [mapelId, setMapelId] = useState<string | undefined>()
+  const { user } = useSession()
+  const tutorId = user?.id ?? ''
+  const mapelOptions = useTutorMapelAll(tutorId)
 
   return (
     <div className={styles.page}>
@@ -12,7 +18,11 @@ export function TutorBahanAjarPage() {
         <p className={styles.subtitle}>Materi pembelajaran untuk tiap jenjang dan mata pelajaran.</p>
       </header>
 
-      <MateriSection mapelId={mapelId} status="aktif" onMapelChange={setMapelId} />
+      <TutorMapelSection tutorId={tutorId} onOpenMateri={(mapel) => setMapelId(mapel.id)} />
+
+      <hr className={styles.divider} />
+
+      <MateriSection mapelId={mapelId} status="aktif" mapelOptions={mapelOptions} onMapelChange={setMapelId} />
     </div>
   )
 }

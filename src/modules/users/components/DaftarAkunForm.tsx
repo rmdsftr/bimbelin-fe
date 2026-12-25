@@ -6,12 +6,12 @@ import { Button, Input, SegmentedControl, Select } from '@/shared/ui'
 import { BANK_LAINNYA, bankOptions } from '../banks'
 import { useCreateUser } from '../hooks'
 import { roleLabel } from '../labels'
-import type { Role, UserListItem } from '../types'
+import type { Role } from '../types'
 import styles from './DaftarAkunForm.module.css'
 
 type DaftarAkunFormProps = {
   onCancel: () => void
-  onSuccess: (user: UserListItem) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

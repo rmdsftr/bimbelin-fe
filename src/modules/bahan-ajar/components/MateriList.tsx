@@ -1,9 +1,8 @@
-import { useState } from 'react'
 import { GripVertical } from 'lucide-react'
 import { useSortable } from '@/shared/hooks/useSortable'
 import { cx } from '@/shared/lib/cx'
 import { Skeleton } from '@/shared/ui'
-import type { Materi, MateriTujuan } from '../types'
+import type { Materi } from '../types'
 import { MateriCard } from './MateriCard'
 import styles from './MateriList.module.css'
 
@@ -14,7 +13,6 @@ type MateriListProps = {
   emptyText: string
   onEdit: (materi: Materi) => void
   onDelete: (materi: Materi) => void
-  onReorderTujuan: (materi: Materi, tujuan: MateriTujuan[]) => void
   onReorder: (items: Materi[]) => void
 }
 
@@ -25,23 +23,13 @@ export function MateriList({
   emptyText,
   onEdit,
   onDelete,
-  onReorderTujuan,
   onReorder,
 }: MateriListProps) {
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const { getRowProps, getHandleProps, isDragging } = useSortable(items, {
     getId: (item) => item.id,
     getLabel: (item) => item.topik,
     onReorder,
   })
-
-  const toggle = (id: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
 
   if (isPending) {
     return (
@@ -70,11 +58,8 @@ export function MateriList({
         <li key={item.id} className={styles.item} {...(sortable ? getRowProps(item, index) : {})}>
           <MateriCard
             materi={item}
-            expanded={expanded.has(item.id)}
-            onToggle={() => toggle(item.id)}
             onEdit={() => onEdit(item)}
             onDelete={() => onDelete(item)}
-            onReorderTujuan={(tujuan) => onReorderTujuan(item, tujuan)}
             handle={
               sortable && (
                 <button type="button" className={styles.handle} {...getHandleProps(item, index)}>

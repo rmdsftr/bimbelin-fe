@@ -32,8 +32,13 @@
   transition: background-color 0.15s;
 }
 
-.tab:hover:not(.selected) {
+.tab:hover:not(.selected, :disabled) {
   color: var(--color-text);
+}
+
+.tab:disabled {
+  color: var(--color-text-subtle);
+  cursor: not-allowed;
 }
 
 .tab:focus-visible {

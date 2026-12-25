@@ -61,16 +61,11 @@ export type DeleteMapelResponse = {
 export type PatchMateriRequest = {
   topik?: string
   deskripsi?: string | null
-  tujuan?: { id?: number; deskripsi: string }[]
 }
 
 export type ReorderMateriRequest = {
   mapel_id: number
   jenjang_id: number
-  ids: number[]
-}
-
-export type ReorderTujuanRequest = {
   ids: number[]
 }
 
@@ -84,12 +79,6 @@ export type PatchMapelRequest = {
   nama_mapel: string
 }
 
-export type TujuanResponse = {
-  id: number
-  urutan: number
-  deskripsi: string
-}
-
 export type MateriResponse = {
   id: number
   mapel_id: number
@@ -100,7 +89,6 @@ export type MateriResponse = {
   deskripsi: string | null
   urutan: number
   is_active: boolean
-  tujuan: TujuanResponse[]
 }
 
 export type MateriListResponse = {
@@ -115,7 +103,6 @@ export type CreateMateriRequest = {
   jenjang_id: number
   topik: string
   deskripsi: string | null
-  tujuan: string[]
 }
 
 export type CreateTutorMapelRequest = {
@@ -139,6 +126,19 @@ export type MapelTutorResponse = {
   is_active: boolean
   total_tutor: number
   tutors: MapelTutorItemResponse[]
+}
+
+export type TutorMapelResponse = {
+  id: number
+  nama_mapel: string
+  total_materi: number
+}
+
+export type TutorMapelListResponse = {
+  items: TutorMapelResponse[]
+  total: number
+  page: number
+  page_size: number
 }
 
 export type MapelTutorListResponse = {

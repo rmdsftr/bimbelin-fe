@@ -1,28 +1,45 @@
-import { api } from '@/shared/api'
+import { api, mapResult, type ApiResult } from '@/shared/api'
 import type {
   CreatePertemuanRequest,
   CreatePertemuanResponse,
   PertemuanDetailResponse,
   PertemuanListResponse,
   PertemuanMateriResponse,
+  PertemuanProgresResponse,
   PertemuanResponse,
   TambahSiswaPertemuanRequest,
   TambahTutorPertemuanRequest,
   UpdateMateriPertemuanRequest,
   UpdateSiswaPertemuanRequest,
   UpdateTutorPertemuanRequest,
+  CreatePenilaianRequest,
+  PenilaianResponse,
+  PenilaianPertemuanResponse,
+  PenilaianTutorResponse,
+  UpdateKomponenPenilaianRequest,
+  UpdateKehadiranRequest,
+  UpdatePenilaianSiswaRequest,
 } from './dto'
 import type {
+  CreatedPenilaian,
   CreatedPertemuan,
   EditSiswaPertemuanInput,
   EditTutorPertemuanInput,
+  IsiPenilaianInput,
   Pertemuan,
   PertemuanDetail,
   PertemuanInput,
   PertemuanList,
   PertemuanListParams,
   PertemuanMateri,
+  PertemuanProgres,
   TutorHonorInput,
+  TutorPertemuanDetail,
+  KomponenPenilaianInput,
+  KehadiranInput,
+  PenilaianKomponen,
+  PenilaianSiswa,
+  PenilaianTutor,
 } from './types'
 
 const toPertemuan = (dto: PertemuanResponse): Pertemuan => ({
@@ -48,10 +65,18 @@ const toPertemuanMateri = (item: PertemuanMateriResponse): PertemuanMateri => ({
   id: String(item.materi_id),
   topik: item.topik,
   deskripsi: item.deskripsi ?? '',
-  tujuan: item.tujuan.map((tujuan) => ({ id: String(tujuan.tujuan_id), teks: tujuan.tujuan_materi })),
 })
 
-const toPertemuanDetail = ({ pertemuan, siswa, tutor, materi }: PertemuanDetailResponse): PertemuanDetail => ({
+const toProgres = (progres: PertemuanProgresResponse): PertemuanProgres => ({
+  materi: progres.materi,
+  komponenPenilaian: progres.komponen_penilaian,
+  absensi: progres.absensi,
+  absensiAt: progres.absensi_at,
+  penilaianSiswa: progres.penilaian_siswa,
+  dokumentasi: progres.dokumentasi,
+})
+
+const toPertemuanDetail = ({ pertemuan, siswa, tutor, materi, progres }: PertemuanDetailResponse): PertemuanDetail => ({
   id: pertemuan.pertemuan_id,
   mapelId: String(pertemuan.mapel_id),
   mapel: pertemuan.nama_mapel,
@@ -85,6 +110,47 @@ const toPertemuanDetail = ({ pertemuan, siswa, tutor, materi }: PertemuanDetailR
     totalHonor: Number(item.total_honor),
   })),
   materi: materi.map(toPertemuanMateri),
+  progres: toProgres(progres),
+})
+
+const toNominal = (value: string | undefined) => (value === undefined ? null : Number(value))
+
+const toTutorPertemuanDetail = ({
+  pertemuan,
+  siswa,
+  tutor,
+  materi,
+  progres,
+}: PertemuanDetailResponse): TutorPertemuanDetail => ({
+  id: pertemuan.pertemuan_id,
+  mapelId: String(pertemuan.mapel_id),
+  mapel: pertemuan.nama_mapel,
+  tanggal: pertemuan.tanggal,
+  jamMulai: pertemuan.jam_mulai,
+  jamSelesai: pertemuan.jam_selesai,
+  durasi: pertemuan.durasi_menit,
+  status: pertemuan.status,
+  lokasi: pertemuan.lokasi,
+  catatan: pertemuan.catatan ?? '',
+  dibuatOleh: pertemuan.dibuat_oleh?.nama ?? '',
+  diperbaruiPada: pertemuan.diperbarui_pada,
+  siswa: siswa.map((item) => ({
+    id: item.pertemuan_siswa_id,
+    siswaId: item.siswa_id,
+    nama: item.nama_siswa,
+    hadir: item.kehadiran,
+    catatan: item.catatan ?? '',
+  })),
+  tutor: tutor.map((item) => ({
+    id: item.pertemuan_tutor_id,
+    tutorId: item.tutor_id,
+    nama: item.nama_tutor,
+    honor: toNominal(item.honor),
+    honorTambahan: toNominal(item.honor_tambahan),
+    totalHonor: toNominal(item.total_honor),
+  })),
+  materi: materi.map(toPertemuanMateri),
+  progres: toProgres(progres),
 })
 
 const toPertemuanQuery = ({
@@ -124,15 +190,95 @@ const toCreatePertemuanRequest = (input: PertemuanInput): CreatePertemuanRequest
   }
 }
 
+const toPenilaianKomponen = (
+  id: string,
+  komponen: Omit<PenilaianTutorResponse['komponen'][number], 'id' | 'penilaian_id'>,
+): PenilaianKomponen => ({
+  id,
+  urutan: komponen.urutan,
+  materiId: String(komponen.materi_id),
+  topikMateri: komponen.topik_materi,
+  komponen: komponen.komponen,
+  capaianSiswa: komponen.capaian_siswa,
+  nilai: komponen.nilai,
+})
+
+const toPenilaianTutor = (penilaian: PenilaianTutorResponse): PenilaianTutor => ({
+  id: penilaian.penilaian_id,
+  tutorId: penilaian.tutor_id,
+  namaTutor: penilaian.nama_tutor,
+  catatanTutor: penilaian.catatan_tutor ?? '',
+  status: penilaian.status,
+  komponen: penilaian.komponen.map((komponen) => toPenilaianKomponen(komponen.id, komponen)),
+})
+
+const toCreatedPenilaian = (penilaian: PenilaianResponse): CreatedPenilaian => ({
+  id: penilaian.penilaian_id,
+  tutorId: penilaian.tutor_id,
+  catatanTutor: penilaian.catatan_tutor ?? '',
+  status: penilaian.status,
+  komponen: penilaian.komponen.map((komponen) => toPenilaianKomponen(komponen.komponen_id, komponen)),
+})
+
+const toPenilaianSiswaItem = (siswa: PenilaianPertemuanResponse[number]): PenilaianSiswa => ({
+  pertemuanSiswaId: siswa.pertemuan_siswa_id,
+  siswaId: siswa.siswa_id,
+  nama: siswa.nama_siswa,
+  hadir: siswa.kehadiran,
+  penilaian: siswa.penilaian.map(toPenilaianTutor),
+})
+
+const toPenilaianSiswa = (dto: PenilaianPertemuanResponse): PenilaianSiswa[] => dto.map(toPenilaianSiswaItem)
+
 export const pertemuanApi = {
+  updateKomponenPenilaian: async (penilaianId: string, komponenIds: string[]) =>
+    mapResult(
+      await api.put<PenilaianTutorResponse>(`/penilaian/komponen/${encodeURIComponent(penilaianId)}`, {
+        komponen_ids: komponenIds,
+      } satisfies UpdateKomponenPenilaianRequest),
+      toPenilaianTutor,
+    ),
+  penilaian: async (pertemuanId: string) =>
+    toPenilaianSiswa(
+      await api.get<PenilaianPertemuanResponse>(`/penilaian/pertemuan/${encodeURIComponent(pertemuanId)}`),
+    ),
+  updateKehadiran: async (pertemuanId: string, kehadiran: KehadiranInput[]) =>
+    mapResult(
+      await api.put<PenilaianPertemuanResponse>(`/penilaian/kehadiran/${encodeURIComponent(pertemuanId)}`, {
+        kehadiran: kehadiran.map(({ siswaId, hadir }) => ({ siswa_id: siswaId, status_hadir: hadir })),
+      } satisfies UpdateKehadiranRequest),
+      toPenilaianSiswa,
+    ),
+  updatePenilaianSiswa: async (penilaianId: string, { catatan, komponen }: IsiPenilaianInput) =>
+    mapResult(
+      await api.put<PenilaianPertemuanResponse[number]>(`/penilaian/siswa/${encodeURIComponent(penilaianId)}`, {
+        catatan_tutor: catatan.trim() || null,
+        komponen: komponen.map((item) => ({
+          komponen_id: item.id,
+          capaian_siswa: item.capaianSiswa.trim() || null,
+          nilai: item.nilai.trim() === '' ? null : Number(item.nilai),
+        })),
+      } satisfies UpdatePenilaianSiswaRequest),
+      toPenilaianSiswaItem,
+    ),
+  createPenilaian: async (pertemuanSiswaId: string, tutorId: string, { materiId, komponen }: KomponenPenilaianInput) =>
+    mapResult(
+      await api.post<PenilaianResponse>('/penilaian/komponen', {
+        pertemuan_siswa_id: pertemuanSiswaId,
+        tutor_id: tutorId,
+        komponen: komponen.map((teks) => ({ materi_id: Number(materiId), komponen: teks.trim() })),
+      } satisfies CreatePenilaianRequest),
+      toCreatedPenilaian,
+    ),
   addSiswa: async (id: string, siswaIds: string[]) =>
-    toPertemuanDetail(
+    mapResult(
       await api.post<PertemuanDetailResponse>(`/pertemuan/${encodeURIComponent(id)}/siswa`, {
         siswa: siswaIds.map((siswaId) => ({ siswa_id: siswaId })),
       } satisfies TambahSiswaPertemuanRequest),
+      toPertemuanDetail,
     ),
   updateSiswa: async (id: string, siswaId: string, input: EditSiswaPertemuanInput) =>
-    toPertemuanDetail(
+    mapResult(
       await api.patch<PertemuanDetailResponse>(
         `/pertemuan/${encodeURIComponent(id)}/siswa/${encodeURIComponent(siswaId)}`,
         {
@@ -141,9 +287,10 @@ export const pertemuanApi = {
           catatan: input.catatan.trim() || null,
         } satisfies UpdateSiswaPertemuanRequest,
       ),
+      toPertemuanDetail,
     ),
   updateTutor: async (id: string, tutorId: string, input: EditTutorPertemuanInput) =>
-    toPertemuanDetail(
+    mapResult(
       await api.patch<PertemuanDetailResponse>(
         `/pertemuan/${encodeURIComponent(id)}/tutor/${encodeURIComponent(tutorId)}`,
         {
@@ -151,37 +298,45 @@ export const pertemuanApi = {
           honor_tambahan: Number(input.honorTambahan),
         } satisfies UpdateTutorPertemuanRequest,
       ),
+      toPertemuanDetail,
     ),
   addTutor: async (id: string, tutor: TutorHonorInput[]) =>
-    toPertemuanDetail(
+    mapResult(
       await api.post<PertemuanDetailResponse>(`/pertemuan/${encodeURIComponent(id)}/tutor`, {
         tutor: tutor.map((item) => ({ tutor_id: item.tutorId, honor: Number(item.honor) })),
       } satisfies TambahTutorPertemuanRequest),
+      toPertemuanDetail,
     ),
   removeTutor: async (id: string, tutorId: string) =>
-    toPertemuanDetail(
+    mapResult(
       await api.delete<PertemuanDetailResponse>(
         `/pertemuan/${encodeURIComponent(id)}/tutor/${encodeURIComponent(tutorId)}`,
       ),
+      toPertemuanDetail,
     ),
   removeSiswa: async (id: string, siswaId: string) =>
-    toPertemuanDetail(
+    mapResult(
       await api.delete<PertemuanDetailResponse>(
         `/pertemuan/${encodeURIComponent(id)}/siswa/${encodeURIComponent(siswaId)}`,
       ),
+      toPertemuanDetail,
     ),
   updateMateri: async (id: string, materiIds: string[]) =>
-    (
+    mapResult(
       await api.put<PertemuanMateriResponse[]>(`/pertemuan/${encodeURIComponent(id)}/materi`, {
         materi_ids: materiIds.map(Number),
-      } satisfies UpdateMateriPertemuanRequest)
-    ).map(toPertemuanMateri),
+      } satisfies UpdateMateriPertemuanRequest),
+      (materi) => materi.map(toPertemuanMateri),
+    ),
   detail: async (id: string) =>
     toPertemuanDetail(await api.get<PertemuanDetailResponse>(`/pertemuan/${encodeURIComponent(id)}`)),
-  create: async (input: PertemuanInput): Promise<CreatedPertemuan> => {
-    const created = await api.post<CreatePertemuanResponse>('/pertemuan', toCreatePertemuanRequest(input))
-    return { id: created.id, mapel: created.nama_mapel }
-  },
+  detailTutor: async (id: string) =>
+    toTutorPertemuanDetail(await api.get<PertemuanDetailResponse>(`/pertemuan/${encodeURIComponent(id)}`)),
+  create: async (input: PertemuanInput): Promise<ApiResult<CreatedPertemuan>> =>
+    mapResult(await api.post<CreatePertemuanResponse>('/pertemuan', toCreatePertemuanRequest(input)), (created) => ({
+      id: created.id,
+      mapel: created.nama_mapel,
+    })),
   list: async (params: PertemuanListParams) =>
     toPertemuanList(await api.get<PertemuanListResponse>(`/pertemuan?${toPertemuanQuery(params)}`)),
   listByTutor: async (tutorId: string, params: PertemuanListParams) =>

@@ -1,4 +1,4 @@
-import { api } from '@/shared/api'
+import { api, mapResult, type ApiResult } from '@/shared/api'
 import type {
   CreateSiswaRequest,
   CreateSiswaResponse,
@@ -121,17 +121,19 @@ export const siswaApi = {
   summary: async () => toSiswaSummary(await api.get<SiswaSummaryResponse>('/siswa/ringkasan')),
   detail: async (id: string) =>
     toSiswaDetail(await api.get<SiswaDetailResponse>(`/siswa/${encodeURIComponent(id)}`)),
-  create: async (input: SiswaInput): Promise<CreatedSiswa> => {
-    const created = await api.post<CreateSiswaResponse>('/siswa', toCreateSiswaRequest(input))
-    return { id: created.id, nama: created.nama_siswa }
-  },
+  create: async (input: SiswaInput): Promise<ApiResult<CreatedSiswa>> =>
+    mapResult(await api.post<CreateSiswaResponse>('/siswa', toCreateSiswaRequest(input)), (created) => ({
+      id: created.id,
+      nama: created.nama_siswa,
+    })),
   tarif: async (id: string) =>
     (await api.get<SiswaTarifResponse[]>(`/siswa/tarif/${encodeURIComponent(id)}`)).map(toSiswaTarif),
   createTarif: async (id: string, input: SiswaTarifInput) =>
-    toSiswaTarif(await api.post<CreateSiswaTarifResponse>('/siswa/tarif', toCreateTarifRequest(id, input))),
+    mapResult(await api.post<CreateSiswaTarifResponse>('/siswa/tarif', toCreateTarifRequest(id, input)), toSiswaTarif),
   updateTarif: async (id: string, input: SiswaTarifInput) =>
-    toSiswaTarif(
+    mapResult(
       await api.patch<UpdateSiswaTarifResponse>(`/siswa/tarif/${encodeURIComponent(id)}`, toUpdateTarifRequest(input)),
+      toSiswaTarif,
     ),
   removeTarif: (id: string) => api.delete<void>(`/siswa/tarif/${encodeURIComponent(id)}`),
   sekolah: (search: string) => {

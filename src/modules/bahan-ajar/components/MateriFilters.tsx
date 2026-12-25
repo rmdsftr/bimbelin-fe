@@ -42,7 +42,7 @@ export function MateriFilters({
         type="search"
         className={styles.search}
         prefix={<Search />}
-        placeholder="Cari topik, deskripsi, atau tujuan…"
+        placeholder="Cari topik atau deskripsi…"
         aria-label="Cari materi"
         value={search}
         onChange={(e) => onSearchChange(e.target.value)}

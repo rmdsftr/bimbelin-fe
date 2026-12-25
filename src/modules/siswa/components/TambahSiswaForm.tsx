@@ -5,12 +5,11 @@ import { FormField, FormSection } from '@/shared/components'
 import { fieldErrorId } from '@/shared/lib/form'
 import { Button, Combobox, Input, Select, Skeleton, Textarea } from '@/shared/ui'
 import { useCreateSiswa, useSekolahSuggestions } from '../hooks'
-import type { CreatedSiswa } from '../types'
 import styles from './TambahSiswaForm.module.css'
 
 type TambahSiswaFormProps = {
   onCancel: () => void
-  onSuccess: (siswa: CreatedSiswa) => void
+  onSuccess: (message: string) => void
   onError: (message: string) => void
 }
 

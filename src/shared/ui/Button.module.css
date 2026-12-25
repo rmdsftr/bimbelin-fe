@@ -67,6 +67,16 @@
   background: var(--color-surface-muted);
 }
 
+.outline-primary {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.outline-primary:hover:not(:disabled) {
+  background: var(--color-primary-subtle);
+}
+
 .ghost {
   background: transparent;
   color: var(--color-primary-text);

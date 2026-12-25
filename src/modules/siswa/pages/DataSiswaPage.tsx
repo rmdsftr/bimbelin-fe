@@ -55,9 +55,9 @@ export function DataSiswaPage() {
       >
         <TambahSiswaForm
           onCancel={closeTambah}
-          onSuccess={(created) => {
+          onSuccess={(message) => {
             closeTambah()
-            toast.success(`Siswa ${created.nama} berhasil didaftarkan`)
+            toast.success(message)
           }}
           onError={toast.error}
         />

@@ -5,10 +5,13 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { PertemuanFilters } from '../components/PertemuanFilters'
 import { PertemuanSection } from '../components/PertemuanSection'
 import { usePertemuanTutorList } from '../hooks'
+import type { Pertemuan } from '../types'
 import { riwayatStatusOptions, toPeriodeRange, type PeriodeFilter, type RiwayatStatusFilter } from '../labels'
 import styles from './PertemuanPage.module.css'
 
 const PAGE_SIZE = 6
+
+const toDetail = (item: Pertemuan) => `/tutor/pertemuan/${item.id}`
 
 export function TutorPertemuanPage() {
   const [search, setSearch] = useState('')
@@ -77,6 +80,7 @@ export function TutorPertemuanPage() {
         isPending={mendatang.isPending}
         errorMessage={mendatang.errorMessage}
         emptyText="Tidak ada pertemuan mendatang."
+        getHref={toDetail}
         onPageChange={setMendatangPage}
       />
 
@@ -103,6 +107,7 @@ export function TutorPertemuanPage() {
         isPending={riwayat.isPending}
         errorMessage={riwayat.errorMessage}
         emptyText="Belum ada riwayat pertemuan."
+        getHref={toDetail}
         onPageChange={setRiwayatPage}
       />
     </div>

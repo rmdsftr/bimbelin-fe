@@ -5,6 +5,7 @@ import styles from './Tabs.module.css'
 type TabItem<T> = {
   value: T
   label: string
+  disabled?: boolean
 }
 
 type TabsProps<T> = {
@@ -26,8 +27,10 @@ export function Tabs<T extends string>({
   'aria-label': ariaLabel,
 }: TabsProps<T>) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
+  const enabled = tabs.flatMap((tab, index) => (tab.disabled ? [] : [index]))
 
-  const select = (index: number) => {
+  const select = (index: number | undefined) => {
+    if (index === undefined) return
     const tab = tabs[index]
     if (!tab) return
     onChange(tab.value)
@@ -35,11 +38,12 @@ export function Tabs<T extends string>({
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const last = tabs.length - 1
-    if (e.key === 'ArrowRight') select(index === last ? 0 : index + 1)
-    else if (e.key === 'ArrowLeft') select(index === 0 ? last : index - 1)
-    else if (e.key === 'Home') select(0)
-    else if (e.key === 'End') select(last)
+    const position = enabled.indexOf(index)
+    const last = enabled.length - 1
+    if (e.key === 'ArrowRight') select(enabled[position === last ? 0 : position + 1])
+    else if (e.key === 'ArrowLeft') select(enabled[position <= 0 ? last : position - 1])
+    else if (e.key === 'Home') select(enabled[0])
+    else if (e.key === 'End') select(enabled[last])
     else return
     e.preventDefault()
   }
@@ -60,6 +64,7 @@ export function Tabs<T extends string>({
             aria-selected={selected}
             aria-controls={panelId(id, tab.value)}
             tabIndex={selected ? 0 : -1}
+            disabled={tab.disabled}
             className={cx(styles.tab, selected && styles.selected)}
             onClick={() => onChange(tab.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}

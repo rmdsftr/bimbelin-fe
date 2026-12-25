@@ -14,13 +14,13 @@ import type {
   MateriListResponse,
   PatchMateriRequest,
   ReorderMateriRequest,
-  ReorderTujuanRequest,
   MateriResponse,
   MapelTutorListResponse,
   CreateTutorMapelRequest,
   CreateTutorMapelResponse,
+  TutorMapelListResponse,
 } from './dto'
-import { api, isApiError } from '@/shared/api'
+import { api, isApiError, mapResult, type ApiResult } from '@/shared/api'
 import type {
   Jenjang,
   JenjangList,
@@ -36,11 +36,13 @@ import type {
   MateriFilter,
   MateriList,
   MateriPayload,
-  MateriTujuanInput,
   MateriUpdate,
   MapelTutorList,
   MapelTutorParams,
+  TutorMapel,
   TutorMapelInput,
+  TutorMapelList,
+  TutorMapelParams,
   TutorMapelResult,
 } from './types'
 
@@ -112,9 +114,6 @@ const toMateri = (dto: MateriResponse): Materi => ({
   urutan: dto.urutan,
   topik: dto.topik,
   deskripsi: dto.deskripsi ?? '',
-  tujuan: [...dto.tujuan]
-    .sort((a, b) => a.urutan - b.urutan)
-    .map((item) => ({ id: String(item.id), deskripsi: item.deskripsi })),
   jenjang: dto.nama_jenjang,
   jenjangId: String(dto.jenjang_id),
   mapelId: String(dto.mapel_id),
@@ -144,12 +143,7 @@ const toCreateMateriRequest = (input: MateriPayload): CreateMateriRequest => ({
   jenjang_id: Number(input.jenjangId),
   topik: input.topik.trim(),
   deskripsi: input.deskripsi.trim() || null,
-  tujuan: input.tujuan,
 })
-
-const sameTujuan = (original: Materi['tujuan'], next: MateriTujuanInput[]) =>
-  original.length === next.length &&
-  original.every((item, i) => item.id === next[i]?.id && item.deskripsi === next[i]?.deskripsi)
 
 const fetchMateriPage = async (filter: MateriFilter) =>
   toMateriList(await api.get<MateriListResponse>(`/master/materi?${toMateriQuery(filter)}`))
@@ -171,12 +165,6 @@ const toPatchMateriRequest = (original: Materi, input: MateriUpdate): PatchMater
   return {
     ...(topik !== original.topik && { topik }),
     ...(deskripsi !== original.deskripsi && { deskripsi: deskripsi || null }),
-    ...(!sameTujuan(original.tujuan, input.tujuan) && {
-      tujuan: input.tujuan.map((item) => ({
-        ...(item.id && { id: Number(item.id) }),
-        deskripsi: item.deskripsi,
-      })),
-    }),
   }
 }
 
@@ -205,10 +193,10 @@ const toPatchJenjangRequest = (original: Jenjang, input: JenjangPayload): PatchJ
 export const jenjangApi: {
   list: (params: JenjangListParams) => Promise<JenjangList>
   listAll: () => Promise<Jenjang[]>
-  create: (input: JenjangPayload) => Promise<void>
-  update: (original: Jenjang, input: JenjangPayload) => Promise<void>
-  remove: (id: string) => Promise<void>
-  reorder: (ids: string[]) => Promise<void>
+  create: (input: JenjangPayload) => Promise<ApiResult<void>>
+  update: (original: Jenjang, input: JenjangPayload) => Promise<ApiResult<void>>
+  remove: (id: string) => Promise<ApiResult<void>>
+  reorder: (ids: string[]) => Promise<ApiResult<void>>
 } = {
   list: fetchJenjangPage,
   listAll: fetchAllJenjang,
@@ -223,10 +211,10 @@ export const jenjangApi: {
 export const mapelApi: {
   list: (params: MapelListParams) => Promise<MapelList>
   listAll: (status?: MapelStatus) => Promise<Mapel[]>
-  create: (input: MapelInput) => Promise<void>
-  update: (id: string, input: MapelInput) => Promise<void>
-  remove: (id: string) => Promise<{ softDelete: boolean }>
-  activate: (id: string) => Promise<void>
+  create: (input: MapelInput) => Promise<ApiResult<void>>
+  update: (id: string, input: MapelInput) => Promise<ApiResult<void>>
+  remove: (id: string) => Promise<ApiResult<{ softDelete: boolean }>>
+  activate: (id: string) => Promise<ApiResult<void>>
 } = {
   list: fetchMapelPage,
   listAll: fetchAllMapel,
@@ -234,10 +222,10 @@ export const mapelApi: {
     api.post<void>('/master/mapel', { nama_mapel: input.nama.trim() } satisfies CreateMapelRequest),
   update: (id, input) =>
     api.patch<void>(`/master/mapel/${id}`, { nama_mapel: input.nama.trim() } satisfies PatchMapelRequest),
-  remove: async (id) => {
-    const result = await api.delete<DeleteMapelResponse>(`/master/mapel/${id}`)
-    return { softDelete: result.soft_delete }
-  },
+  remove: async (id) =>
+    mapResult(await api.delete<DeleteMapelResponse>(`/master/mapel/${id}`), (data) => ({
+      softDelete: data.soft_delete,
+    })),
   activate: (id) => api.post<void>(`/master/mapel/${id}/aktifkan`),
 }
 
@@ -250,11 +238,10 @@ export const toInactiveMapel = (error: unknown): MapelRef | null => {
 
 export const materiApi: {
   list: (filter: MateriFilter) => Promise<MateriList>
-  create: (input: MateriPayload) => Promise<void>
-  update: (original: Materi, input: MateriUpdate) => Promise<void>
-  remove: (id: string) => Promise<void>
-  reorder: (mapelId: string, jenjangId: string, ids: string[]) => Promise<void>
-  reorderTujuan: (materiId: string, ids: string[]) => Promise<void>
+  create: (input: MateriPayload) => Promise<ApiResult<void>>
+  update: (original: Materi, input: MateriUpdate) => Promise<ApiResult<void>>
+  remove: (id: string) => Promise<ApiResult<void>>
+  reorder: (mapelId: string, jenjangId: string, ids: string[]) => Promise<ApiResult<void>>
 } = {
   list: (filter) => (filter.all ? fetchAllMateri(filter) : fetchMateriPage(filter)),
   create: (input) => api.post<void>('/master/materi', toCreateMateriRequest(input)),
@@ -267,10 +254,6 @@ export const materiApi: {
       jenjang_id: Number(jenjangId),
       ids: ids.map(Number),
     } satisfies ReorderMateriRequest),
-  reorderTujuan: (materiId, ids) =>
-    api.put<void>(`/master/materi/${materiId}/tujuan/urutan`, {
-      ids: ids.map(Number),
-    } satisfies ReorderTujuanRequest),
 }
 
 const toMapelTutorList = (dto: MapelTutorListResponse): MapelTutorList => ({
@@ -295,15 +278,36 @@ const toMapelTutorQuery = ({ search, mapelId, status, page, pageSize }: MapelTut
 }
 
 export const tutorApi = {
-  create: async ({ mapelId, tutorIds }: TutorMapelInput): Promise<TutorMapelResult> => {
-    const data = await api.post<CreateTutorMapelResponse>('/tutoring/tutor-mapel', {
-      mapel_id: Number(mapelId),
-      user_ids: tutorIds,
-    } satisfies CreateTutorMapelRequest)
-    return { ditambahkan: data.ditambahkan, sudahTerdaftar: data.sudah_terdaftar }
-  },
+  create: async ({ mapelId, tutorIds }: TutorMapelInput): Promise<ApiResult<TutorMapelResult>> =>
+    mapResult(
+      await api.post<CreateTutorMapelResponse>('/tutoring/tutor-mapel', {
+        mapel_id: Number(mapelId),
+        user_ids: tutorIds,
+      } satisfies CreateTutorMapelRequest),
+      (data) => ({ ditambahkan: data.ditambahkan, sudahTerdaftar: data.sudah_terdaftar }),
+    ),
   remove: (mapelId: string, tutorId: string) =>
     api.delete<void>(`/tutoring/tutor-mapel/${encodeURIComponent(mapelId)}/${encodeURIComponent(tutorId)}`),
   list: async (params: MapelTutorParams) =>
     toMapelTutorList(await api.get<MapelTutorListResponse>(`/tutoring/tutor-mapel?${toMapelTutorQuery(params)}`)),
+  listMapel: async (tutorId: string, { page, pageSize }: TutorMapelParams): Promise<TutorMapelList> => {
+    const query = new URLSearchParams({ page: String(page), page_size: String(pageSize) })
+    const data = await api.get<TutorMapelListResponse>(
+      `/tutoring/tutor-mapel/${encodeURIComponent(tutorId)}?${query.toString()}`,
+    )
+    return {
+      items: data.items.map((item) => ({ id: String(item.id), nama: item.nama_mapel, totalMateri: item.total_materi })),
+      total: data.total,
+    }
+  },
+  listAllMapel: async (tutorId: string): Promise<TutorMapel[]> => {
+    const first = await tutorApi.listMapel(tutorId, { page: 1, pageSize: MAX_PAGE_SIZE })
+    const items = [...first.items]
+    for (let page = 2; items.length < first.total; page++) {
+      const next = await tutorApi.listMapel(tutorId, { page, pageSize: MAX_PAGE_SIZE })
+      if (next.items.length === 0) break
+      items.push(...next.items)
+    }
+    return items
+  },
 }

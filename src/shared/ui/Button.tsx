@@ -3,7 +3,7 @@ import { cx } from '@/shared/lib/cx'
 import styles from './Button.module.css'
 
 type ButtonProps = ComponentProps<'button'> & {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'outline' | 'outline-primary' | 'ghost' | 'danger'
   block?: boolean
   loading?: boolean
 }
