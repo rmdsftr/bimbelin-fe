@@ -3,8 +3,8 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { toast } from '@/shared/lib/toast'
 import { Steps } from '@/shared/components'
 import { Alert, Button, Skeleton } from '@/shared/ui'
-import { usePenilaianPertemuan, useSimpanKehadiran } from '../hooks'
-import type { FotoDokumentasi, PenilaianSiswa, PenilaianTutor, PertemuanProgres } from '../types'
+import { usePenilaianPertemuan, useSimpanDokumentasi, useSimpanKehadiran } from '../hooks'
+import type { Dokumentasi, FotoDokumentasi, PenilaianSiswa, PenilaianTutor, PertemuanProgres } from '../types'
 import { AbsensiPertemuan } from './AbsensiPertemuan'
 import { DokumentasiPertemuan } from './DokumentasiPertemuan'
 import { IsiPenilaianSiswaCard } from './IsiPenilaianSiswaCard'
@@ -17,6 +17,9 @@ type SelesaikanPertemuanProps = {
   pertemuanId: string
   tutorId: string | null
   progres: PertemuanProgres
+  dokumentasi: Dokumentasi[]
+  onDokumentasiSaved: () => void
+  editable: boolean
 }
 
 let nextFotoId = 0
@@ -32,7 +35,14 @@ const firstUnfinishedStep = ({ absensi, penilaianSiswa }: PertemuanProgres) => {
   return 2
 }
 
-export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: SelesaikanPertemuanProps) {
+export function SelesaikanPertemuan({
+  pertemuanId,
+  tutorId,
+  progres,
+  dokumentasi,
+  onDokumentasiSaved,
+  editable,
+}: SelesaikanPertemuanProps) {
   const { siswa, isPending, errorMessage } = usePenilaianPertemuan(pertemuanId)
   const [step, setStep] = useState(() => firstUnfinishedStep(progres))
   const [absensi, setAbsensi] = useState<Record<string, boolean>>({})
@@ -47,6 +57,15 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
     },
     onError: toast.error,
   })
+  const { submit: simpanDokumentasi, isPending: savingDokumentasi } = useSimpanDokumentasi(pertemuanId, {
+    onSuccess: (message, uploaded) => {
+      const ids = new Set(uploaded.map((item) => item.id))
+      setFoto((prev) => prev.filter((item) => !ids.has(item.id)))
+      onDokumentasiSaved()
+      toast.success(message)
+    },
+    onError: toast.error,
+  })
 
   const isHadir = (item: PenilaianSiswa) => absensi[item.pertemuanSiswaId] ?? item.hadir
   const siswaHadir = siswa.filter(isHadir)
@@ -57,6 +76,7 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
         <AbsensiPertemuan
           siswa={siswa}
           isHadir={isHadir}
+          disabled={!editable}
           onChange={(id, hadir) => {
             setAbsensi((prev) => ({ ...prev, [id]: hadir }))
             setAbsensiSaved(false)
@@ -80,6 +100,7 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
                   siswa={item}
                   penilaian={penilaian}
                   editable={tutorId !== null}
+                  readOnly={!editable}
                   open={open}
                   onToggle={() => setExpanded((prev) => ({ ...prev, [id]: !open }))}
                   filled={filled}
@@ -98,12 +119,18 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
       )
     return (
       <DokumentasiPertemuan
+        pertemuanId={pertemuanId}
+        dokumentasi={dokumentasi}
         foto={foto}
         onAdd={(files) => {
-          const items = files.map((file) => ({ id: nextFotoId++, file }))
+          const items = files.map((file) => ({ id: nextFotoId++, file, keterangan: '' }))
           setFoto((prev) => [...prev, ...items])
         }}
         onRemove={(id) => setFoto((prev) => prev.filter((item) => item.id !== id))}
+        editable={editable}
+        onKeteranganChange={(id, keterangan) =>
+          setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, keterangan } : item)))
+        }
       />
     )
   }
@@ -136,7 +163,7 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
               Sebelumnya
             </Button>
           )}
-          {step === 0 && !absensiSaved ? (
+          {editable && step === 0 && !absensiSaved ? (
             <Button
               className={styles.next}
               loading={savingAbsen}
@@ -144,11 +171,15 @@ export function SelesaikanPertemuan({ pertemuanId, tutorId, progres }: Selesaika
             >
               Simpan Absen
             </Button>
+          ) : step < STEPS.length - 1 ? (
+            <Button variant="outline-primary" className={styles.next} onClick={() => setStep((prev) => prev + 1)}>
+              Selanjutnya
+              <ArrowRight />
+            </Button>
           ) : (
-            step < STEPS.length - 1 && (
-              <Button variant="outline-primary" className={styles.next} onClick={() => setStep((prev) => prev + 1)}>
-                Selanjutnya
-                <ArrowRight />
+            editable && (
+              <Button className={styles.finish} loading={savingDokumentasi} onClick={() => simpanDokumentasi(foto)}>
+                Simpan Dokumentasi
               </Button>
             )
           )}

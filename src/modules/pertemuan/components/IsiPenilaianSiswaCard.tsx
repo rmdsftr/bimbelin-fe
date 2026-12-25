@@ -16,6 +16,7 @@ type IsiPenilaianSiswaCardProps = {
   siswa: PenilaianSiswa
   penilaian: PenilaianTutor | null
   editable: boolean
+  readOnly: boolean
   open: boolean
   onToggle: () => void
   filled: boolean
@@ -27,6 +28,7 @@ export function IsiPenilaianSiswaCard({
   siswa,
   penilaian,
   editable,
+  readOnly,
   open,
   onToggle,
   filled,
@@ -109,6 +111,7 @@ export function IsiPenilaianSiswaCard({
                             <Textarea
                               id={capaianId}
                               placeholder="Bagaimana pemahaman siswa selama pertemuan?"
+                              disabled={readOnly}
                               value={value?.capaianSiswa ?? ''}
                               onChange={(e) => updateKomponen(item.id, { capaianSiswa: e.target.value })}
                             />
@@ -120,6 +123,7 @@ export function IsiPenilaianSiswaCard({
                               id={nilaiId}
                               inputMode="numeric"
                               placeholder="0-100"
+                              disabled={readOnly}
                               autoComplete="off"
                               value={value?.nilai ?? ''}
                               onChange={(e) => {
@@ -140,15 +144,22 @@ export function IsiPenilaianSiswaCard({
 
             {penilaian && (
               <FormField label="Catatan Tutor (opsional)" htmlFor={catatanId}>
-                <Textarea id={catatanId} value={catatan} onChange={(e) => setCatatan(e.target.value)} />
+                <Textarea
+                  id={catatanId}
+                  value={catatan}
+                  disabled={readOnly}
+                  onChange={(e) => setCatatan(e.target.value)}
+                />
               </FormField>
             )}
 
-            <div className={styles.footer}>
-              <Button type="submit" className={styles.submit} loading={isPending}>
-                Simpan Penilaian
-              </Button>
-            </div>
+            {!readOnly && (
+              <div className={styles.footer}>
+                <Button type="submit" className={styles.submit} loading={isPending}>
+                  Simpan Penilaian
+                </Button>
+              </div>
+            )}
           </form>
         )}
       </div>

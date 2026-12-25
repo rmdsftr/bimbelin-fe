@@ -24,7 +24,7 @@ async function send(path: string, init: RequestInit) {
     return await fetch(env.API_URL + path, {
       ...init,
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', ...init.headers },
+      headers: init.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...init.headers },
     })
   } catch {
     throw new ApiError(0, null)
@@ -55,7 +55,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
 
 const withBody = (method: string, body: unknown): RequestInit => ({
   method,
-  body: body === undefined ? undefined : JSON.stringify(body),
+  body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
 })
 
 export const api = {

@@ -12,7 +12,8 @@
 }
 
 .prev,
-.next {
+.next,
+.finish {
   min-width: 160px;
 }
 
@@ -21,8 +22,16 @@
 }
 
 @media (max-width: 640px) {
+  .footer {
+    flex-wrap: wrap;
+  }
+
   .prev,
   .next {
-    width: 100%;
+    flex: 1;
+  }
+
+  .finish {
+    flex-basis: 100%;
   }
 }

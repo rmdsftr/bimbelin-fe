@@ -14,9 +14,10 @@ type PertemuanPenilaianProps = {
   pertemuanId: string
   materi: PertemuanMateri[]
   tutorId: string | null
+  editable: boolean
 }
 
-export function PertemuanPenilaian({ pertemuanId, materi, tutorId }: PertemuanPenilaianProps) {
+export function PertemuanPenilaian({ pertemuanId, materi, tutorId, editable }: PertemuanPenilaianProps) {
   const { siswa, isPending, errorMessage } = usePenilaianPertemuan(pertemuanId)
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [adding, setAdding] = useState<PenilaianSiswa | null>(null)
@@ -86,7 +87,7 @@ export function PertemuanPenilaian({ pertemuanId, materi, tutorId }: PertemuanPe
                     <div id={panelId} className={styles.body}>
                       <div className={styles.bodyHeader}>
                         <p className={styles.bodyTitle}>Komponen Penilaian</p>
-                        {tutorId && (
+                        {tutorId && editable && (
                           <Button variant="outline-primary" className={styles.addButton} onClick={() => setAdding(item)}>
                             <Plus />
                             Buat Komponen Penilaian
@@ -114,7 +115,7 @@ export function PertemuanPenilaian({ pertemuanId, materi, tutorId }: PertemuanPe
                                 </div>
                                 <PenilaianKomponenList
                                   komponen={penilaian.komponen}
-                                  editable={owned}
+                                  editable={owned && editable}
                                   onReorder={(komponen) => reorder(penilaian.id, komponen)}
                                   onDelete={(komponen) => setDeleting({ penilaian, komponen })}
                                 />

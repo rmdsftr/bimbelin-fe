@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/modules/users'
-import { BookOpen, CalendarDays, CircleCheck, Clock, History, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
+import { BookOpen, CalendarDays, CircleCheck, Clock, History, ListChecks, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
 import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
-import { Alert, Badge, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { Alert, Badge, Button, Drawer, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { PertemuanMateriList } from '../components/PertemuanMateriList'
 import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
+import { ProgresPertemuan } from '../components/ProgresPertemuan'
+import { PertemuanSelesaiButton } from '../components/PertemuanSelesaiButton'
 import { SelesaikanPertemuan } from '../components/SelesaikanPertemuan'
 import { TutorPertemuanSiswaTable } from '../components/TutorPertemuanSiswaTable'
 import { TutorPertemuanTutorTable } from '../components/TutorPertemuanTutorTable'
@@ -36,6 +39,8 @@ export function TutorPertemuanDetailPage() {
     )
   const { pertemuan, isPending, errorMessage } = useTutorPertemuanDetail(id)
   const { user } = useSession()
+  const [progresOpen, setProgresOpen] = useState(false)
+  const editable = pertemuan?.status === 'terjadwal'
   const locked = lockedTabs(pertemuan?.progres)
   const tab = toUnlockedTab(requestedTab, locked)
 
@@ -72,6 +77,12 @@ export function TutorPertemuanDetailPage() {
     <div className={styles.page}>
       <div className={styles.topBar}>
         <Breadcrumbs items={[{ label: 'Pertemuan', to: '/tutor/pertemuan' }, { label: currentLabel }]} />
+        {editable && (
+          <Button variant="outline-primary" onClick={() => setProgresOpen(true)}>
+            <ListChecks />
+            Progres
+          </Button>
+        )}
       </div>
 
       {errorMessage ? (
@@ -101,7 +112,12 @@ export function TutorPertemuanDetailPage() {
           {tab === 'materi' && (
             <TabPanel id={TABS_ID} value="materi" className={styles.panel}>
               {pertemuan ? (
-                <PertemuanMateriList pertemuanId={pertemuan.id} mapel={pertemuan.mapel} materi={pertemuan.materi} />
+                <PertemuanMateriList
+                  pertemuanId={pertemuan.id}
+                  mapel={pertemuan.mapel}
+                  materi={pertemuan.materi}
+                  editable={editable}
+                />
               ) : (
                 <Skeleton height={240} />
               )}
@@ -114,6 +130,7 @@ export function TutorPertemuanDetailPage() {
                   pertemuanId={pertemuan.id}
                   materi={pertemuan.materi}
                   tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  editable={editable}
                 />
               ) : (
                 <Skeleton height={240} />
@@ -127,6 +144,9 @@ export function TutorPertemuanDetailPage() {
                   pertemuanId={pertemuan.id}
                   tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
                   progres={pertemuan.progres}
+                  dokumentasi={pertemuan.dokumentasi}
+                  onDokumentasiSaved={() => setProgresOpen(true)}
+                  editable={editable}
                 />
               ) : (
                 <Skeleton height={240} />
@@ -134,6 +154,27 @@ export function TutorPertemuanDetailPage() {
             </TabPanel>
           )}
         </>
+      )}
+
+      {pertemuan && editable && (
+        <Drawer
+          open={progresOpen}
+          onClose={() => setProgresOpen(false)}
+          title="Progres Pertemuan"
+          footer={
+            pertemuan.progres.dokumentasi > 0 && (
+              <PertemuanSelesaiButton
+                pertemuanId={pertemuan.id}
+                onSelesai={() => {
+                  setProgresOpen(false)
+                  changeTab('info')
+                }}
+              />
+            )
+          }
+        >
+          <ProgresPertemuan progres={pertemuan.progres} />
+        </Drawer>
       )}
     </div>
   )

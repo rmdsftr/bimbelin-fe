@@ -2,6 +2,7 @@ import { api, mapResult, type ApiResult } from '@/shared/api'
 import type {
   CreatePertemuanRequest,
   CreatePertemuanResponse,
+  DokumentasiResponse,
   PertemuanDetailResponse,
   PertemuanListResponse,
   PertemuanMateriResponse,
@@ -11,6 +12,7 @@ import type {
   TambahTutorPertemuanRequest,
   UpdateMateriPertemuanRequest,
   UpdateSiswaPertemuanRequest,
+  UpdateStatusPertemuanRequest,
   UpdateTutorPertemuanRequest,
   CreatePenilaianRequest,
   PenilaianResponse,
@@ -23,8 +25,10 @@ import type {
 import type {
   CreatedPenilaian,
   CreatedPertemuan,
+  Dokumentasi,
   EditSiswaPertemuanInput,
   EditTutorPertemuanInput,
+  FotoDokumentasi,
   IsiPenilaianInput,
   Pertemuan,
   PertemuanDetail,
@@ -76,7 +80,24 @@ const toProgres = (progres: PertemuanProgresResponse): PertemuanProgres => ({
   dokumentasi: progres.dokumentasi,
 })
 
-const toPertemuanDetail = ({ pertemuan, siswa, tutor, materi, progres }: PertemuanDetailResponse): PertemuanDetail => ({
+const toDokumentasi = (item: DokumentasiResponse): Dokumentasi => ({
+  id: item.dokumentasi_id,
+  url: item.url,
+  keterangan: item.keterangan ?? '',
+  pengunggah: item.pengunggah.nama,
+  createdAt: item.created_at,
+})
+
+const toDokumentasiList = (dto: DokumentasiResponse[]): Dokumentasi[] => dto.map(toDokumentasi)
+
+const toPertemuanDetail = ({
+  pertemuan,
+  siswa,
+  tutor,
+  materi,
+  progres,
+  dokumentasi,
+}: PertemuanDetailResponse): PertemuanDetail => ({
   id: pertemuan.pertemuan_id,
   mapelId: String(pertemuan.mapel_id),
   mapel: pertemuan.nama_mapel,
@@ -111,6 +132,7 @@ const toPertemuanDetail = ({ pertemuan, siswa, tutor, materi, progres }: Pertemu
   })),
   materi: materi.map(toPertemuanMateri),
   progres: toProgres(progres),
+  dokumentasi: toDokumentasiList(dokumentasi),
 })
 
 const toNominal = (value: string | undefined) => (value === undefined ? null : Number(value))
@@ -121,6 +143,7 @@ const toTutorPertemuanDetail = ({
   tutor,
   materi,
   progres,
+  dokumentasi,
 }: PertemuanDetailResponse): TutorPertemuanDetail => ({
   id: pertemuan.pertemuan_id,
   mapelId: String(pertemuan.mapel_id),
@@ -151,6 +174,7 @@ const toTutorPertemuanDetail = ({
   })),
   materi: materi.map(toPertemuanMateri),
   progres: toProgres(progres),
+  dokumentasi: toDokumentasiList(dokumentasi),
 })
 
 const toPertemuanQuery = ({
@@ -231,6 +255,31 @@ const toPenilaianSiswaItem = (siswa: PenilaianPertemuanResponse[number]): Penila
 const toPenilaianSiswa = (dto: PenilaianPertemuanResponse): PenilaianSiswa[] => dto.map(toPenilaianSiswaItem)
 
 export const pertemuanApi = {
+  updateStatus: async (id: string, status: UpdateStatusPertemuanRequest['status']) =>
+    mapResult(
+      await api.patch<PertemuanDetailResponse>(`/pertemuan/${encodeURIComponent(id)}/status`, {
+        status,
+      } satisfies UpdateStatusPertemuanRequest),
+      () => undefined,
+    ),
+  uploadDokumentasi: async (id: string, foto: FotoDokumentasi[]) => {
+    const form = new FormData()
+    foto.forEach((item) => {
+      form.append('foto', item.file)
+      form.append('keterangan', item.keterangan.trim())
+    })
+    return mapResult(
+      await api.post<DokumentasiResponse[]>(`/pertemuan/${encodeURIComponent(id)}/dokumentasi`, form),
+      toDokumentasiList,
+    )
+  },
+  removeDokumentasi: async (id: string, dokumentasiId: string) =>
+    mapResult(
+      await api.delete<DokumentasiResponse[]>(
+        `/pertemuan/${encodeURIComponent(id)}/dokumentasi/${encodeURIComponent(dokumentasiId)}`,
+      ),
+      toDokumentasiList,
+    ),
   updateKomponenPenilaian: async (penilaianId: string, komponenIds: string[]) =>
     mapResult(
       await api.put<PenilaianTutorResponse>(`/penilaian/komponen/${encodeURIComponent(penilaianId)}`, {
@@ -282,8 +331,7 @@ export const pertemuanApi = {
       await api.patch<PertemuanDetailResponse>(
         `/pertemuan/${encodeURIComponent(id)}/siswa/${encodeURIComponent(siswaId)}`,
         {
-          kehadiran: input.kehadiran,
-          ...(input.kehadiran && { biaya_tambahan: Number(input.biayaTambahan) }),
+          ...(input.biayaTambahan !== undefined && { biaya_tambahan: Number(input.biayaTambahan) }),
           catatan: input.catatan.trim() || null,
         } satisfies UpdateSiswaPertemuanRequest,
       ),

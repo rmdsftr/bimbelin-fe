@@ -33,7 +33,7 @@ export function Toaster() {
 
   useLayoutEffect(() => {
     const el = root.current
-    if (!el) return
+    if (!el?.isConnected) return
     if (el.matches(':popover-open')) el.hidePopover()
     if (toasts.length > 0) el.showPopover()
   }, [toasts, host])

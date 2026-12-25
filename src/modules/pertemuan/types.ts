@@ -31,8 +31,7 @@ export type PertemuanList = {
 }
 
 export type EditSiswaPertemuanInput = {
-  kehadiran: boolean
-  biayaTambahan: string
+  biayaTambahan?: string
   catatan: string
 }
 
@@ -127,6 +126,7 @@ export type PertemuanDetail = {
   tutor: PertemuanTutor[]
   materi: PertemuanMateri[]
   progres: PertemuanProgres
+  dokumentasi: Dokumentasi[]
 }
 
 export type TutorPertemuanDetail = Omit<
@@ -171,9 +171,18 @@ export type PenilaianSiswa = {
   penilaian: PenilaianTutor[]
 }
 
+export type Dokumentasi = {
+  id: string
+  url: string
+  keterangan: string
+  pengunggah: string
+  createdAt: string
+}
+
 export type FotoDokumentasi = {
   id: number
   file: File
+  keterangan: string
 }
 
 export type KehadiranInput = {

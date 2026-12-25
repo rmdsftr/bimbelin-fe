@@ -102,7 +102,7 @@ export type EditSiswaPertemuanErrors = { biayaTambahan?: string; catatan?: strin
 export function validateEditSiswaPertemuan(input: EditSiswaPertemuanInput, tarif: number): EditSiswaPertemuanErrors {
   const { biayaTambahan, catatan } = input
   const errors: EditSiswaPertemuanErrors = {}
-  if (input.kehadiran) {
+  if (biayaTambahan !== undefined) {
     if (biayaTambahan === '' || biayaTambahan === '-') errors.biayaTambahan = 'Biaya tambahan wajib diisi'
     else if (tarif + Number(biayaTambahan) < 0) errors.biayaTambahan = 'Potongan biaya melebihi tarif siswa'
   }
@@ -145,6 +145,8 @@ export const validateKomponenPenilaian = ({
     errors.komponen = `Komponen penilaian maksimal ${KOMPONEN_PENILAIAN_COUNT_MAX}`
   return errors
 }
+
+export const KETERANGAN_DOKUMENTASI_MAX = 255
 
 export const NILAI_MIN = 0
 export const NILAI_MAX = 100

@@ -14,9 +14,10 @@ type PertemuanMateriListProps = {
   pertemuanId: string
   mapel: string
   materi: PertemuanMateri[]
+  editable: boolean
 }
 
-export function PertemuanMateriList({ pertemuanId, mapel, materi }: PertemuanMateriListProps) {
+export function PertemuanMateriList({ pertemuanId, mapel, materi, editable }: PertemuanMateriListProps) {
   const [formOpen, setFormOpen] = useState(false)
   const [deleting, setDeleting] = useState<PertemuanMateri | null>(null)
   const closeForm = () => setFormOpen(false)
@@ -33,7 +34,7 @@ export function PertemuanMateriList({ pertemuanId, mapel, materi }: PertemuanMat
     },
     onError: toast.error,
   })
-  const sortable = materi.length > 1
+  const sortable = editable && materi.length > 1
   const { getRowProps, getHandleProps, isDragging } = useSortable(materi, {
     getId: (item) => item.id,
     getLabel: (item) => item.topik,
@@ -49,10 +50,12 @@ export function PertemuanMateriList({ pertemuanId, mapel, materi }: PertemuanMat
           </h2>
           <p className={styles.description}>Materi pembelajaran di pertemuan ini.</p>
         </div>
-        <Button className={styles.addButton} onClick={() => setFormOpen(true)}>
-          <Plus />
-          Tambah Materi
-        </Button>
+        {editable && (
+          <Button className={styles.addButton} onClick={() => setFormOpen(true)}>
+            <Plus />
+            Tambah Materi
+          </Button>
+        )}
       </header>
 
       {materi.length === 0 ? (
@@ -75,13 +78,15 @@ export function PertemuanMateriList({ pertemuanId, mapel, materi }: PertemuanMat
                     <span className={styles.topik}>{item.topik}</span>
                     {item.deskripsi && <span className={styles.deskripsi}>{item.deskripsi}</span>}
                   </div>
-                  <IconButton
-                    aria-label={`Hapus ${item.topik}`}
-                    className={styles.action}
-                    onClick={() => setDeleting(item)}
-                  >
-                    <Trash2 />
-                  </IconButton>
+                  {editable && (
+                    <IconButton
+                      aria-label={`Hapus ${item.topik}`}
+                      className={styles.action}
+                      onClick={() => setDeleting(item)}
+                    >
+                      <Trash2 />
+                    </IconButton>
+                  )}
                 </div>
               </article>
             </li>

@@ -4,15 +4,19 @@ import { notifyError, toErrorMessage } from '@/shared/api'
 import { pertemuanApi } from './api'
 import type {
   CreatedPertemuan,
+  Dokumentasi,
   EditSiswaPertemuanInput,
   EditTutorPertemuanInput,
+  FotoDokumentasi,
   IsiPenilaianInput,
   KehadiranInput,
   KomponenPenilaianInput,
   PertemuanInput,
   PertemuanListParams,
   PertemuanMateri,
+  PertemuanProgres,
   PertemuanSiswa,
+  PertemuanStatus,
   PertemuanTutor,
   TutorHonorInput,
   PenilaianKomponen,
@@ -149,6 +153,69 @@ const setDetailMateri = (queryClient: QueryClient, pertemuanId: string, materi: 
       current ? { ...current, materi } : current,
     ),
   )
+
+const setDetailDokumentasi = (queryClient: QueryClient, pertemuanId: string, dokumentasi: Dokumentasi[]) =>
+  detailKeys(pertemuanId).forEach((key) =>
+    queryClient.setQueryData<{ dokumentasi: Dokumentasi[]; progres: PertemuanProgres }>(key, (current) =>
+      current ? { ...current, dokumentasi, progres: { ...current.progres, dokumentasi: dokumentasi.length } } : current,
+    ),
+  )
+
+export function useSimpanDokumentasi(pertemuanId: string, { onSuccess, onError }: Callbacks<FotoDokumentasi[]>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (foto: FotoDokumentasi[]) => pertemuanApi.uploadDokumentasi(pertemuanId, foto),
+    onSuccess: ({ message, data }, foto) => {
+      setDetailDokumentasi(queryClient, pertemuanId, data)
+      onSuccess(message, foto)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { submit: (foto: FotoDokumentasi[]) => mutation.mutate(foto), isPending: mutation.isPending }
+}
+
+export function useHapusDokumentasi(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (dokumentasiId: string) => pertemuanApi.removeDokumentasi(pertemuanId, dokumentasiId),
+    onSuccess: ({ message, data }) => {
+      setDetailDokumentasi(queryClient, pertemuanId, data)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { remove: (dokumentasiId: string) => mutation.mutate(dokumentasiId), isPending: mutation.isPending }
+}
+
+export function useUbahStatusPertemuan(
+  pertemuanId: string,
+  status: Exclude<PertemuanStatus, 'terjadwal'>,
+  { onSuccess, onError }: Callbacks<void>,
+) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: () => pertemuanApi.updateStatus(pertemuanId, status),
+    onSuccess: ({ message }) => {
+      invalidateDetail(queryClient, pertemuanId)
+      void queryClient.invalidateQueries({ queryKey: pertemuanKeys.penilaian(pertemuanId) })
+      void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { submit: () => mutation.mutate(), isPending: mutation.isPending }
+}
+
+export function useMuatUlangDetail(pertemuanId: string) {
+  const queryClient = useQueryClient()
+  return () => invalidateDetail(queryClient, pertemuanId)
+}
 
 export function useReorderMateriPertemuan(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {
   const queryClient = useQueryClient()

@@ -16,6 +16,8 @@ type PertemuanTutorTableProps = {
   mapelId: string
   totalPertemuan: number
   tutor: PertemuanTutor[]
+  editable: boolean
+  editableKeuangan: boolean
 }
 
 export function PertemuanTutorTable({
@@ -23,6 +25,8 @@ export function PertemuanTutorTable({
   mapelId,
   totalPertemuan,
   tutor,
+  editable,
+  editableKeuangan,
 }: PertemuanTutorTableProps) {
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
@@ -44,10 +48,12 @@ export function PertemuanTutorTable({
       title="Tutor"
       description="Honor tutor di pertemuan ini."
       action={
-        <Button onClick={() => setFormOpen(true)}>
-          <Plus />
-          Tambah Tutor
-        </Button>
+        editable && (
+          <Button onClick={() => setFormOpen(true)}>
+            <Plus />
+            Tambah Tutor
+          </Button>
+        )
       }
     >
       <Table>
@@ -57,7 +63,7 @@ export function PertemuanTutorTable({
             <Th className={styles.num}>Honor</Th>
             <Th className={styles.num}>Honor Tambahan</Th>
             <Th className={styles.num}>Total Honor</Th>
-            <Th className={styles.actionsCell}>Aksi</Th>
+            {editableKeuangan && <Th className={styles.actionsCell}>Aksi</Th>}
           </Tr>
         </THead>
         <TBody>
@@ -72,20 +78,24 @@ export function PertemuanTutorTable({
               <Td className={styles.num}>{formatRupiah(item.honor)}</Td>
               <Td className={styles.num}>{formatRupiah(item.honorTambahan)}</Td>
               <Td className={styles.num}>{formatRupiah(item.totalHonor)}</Td>
-              <Td className={styles.actionsCell}>
-                <span className={styles.actions}>
-                  <IconButton aria-label={`Edit ${item.nama}`} className={styles.action} onClick={() => setEditing(item)}>
-                    <Pencil />
-                  </IconButton>
-                  <IconButton
-                    aria-label={`Hapus ${item.nama}`}
-                    className={cx(styles.action, styles.danger)}
-                    onClick={() => setDeleting(item)}
-                  >
-                    <Trash2 />
-                  </IconButton>
-                </span>
-              </Td>
+              {editableKeuangan && (
+                <Td className={styles.actionsCell}>
+                  <span className={styles.actions}>
+                    <IconButton aria-label={`Edit ${item.nama}`} className={styles.action} onClick={() => setEditing(item)}>
+                      <Pencil />
+                    </IconButton>
+                    {editable && (
+                      <IconButton
+                        aria-label={`Hapus ${item.nama}`}
+                        className={cx(styles.action, styles.danger)}
+                        onClick={() => setDeleting(item)}
+                      >
+                        <Trash2 />
+                      </IconButton>
+                    )}
+                  </span>
+                </Td>
+              )}
             </Tr>
           ))}
         </TBody>
@@ -95,7 +105,7 @@ export function PertemuanTutorTable({
             <Td className={styles.num}>{formatRupiah(sum((item) => item.honor))}</Td>
             <Td className={styles.num}>{formatRupiah(sum((item) => item.honorTambahan))}</Td>
             <Td className={styles.num}>{formatRupiah(sum((item) => item.totalHonor))}</Td>
-            <Td />
+            {editableKeuangan && <Td />}
           </Tr>
         </tfoot>
       </Table>

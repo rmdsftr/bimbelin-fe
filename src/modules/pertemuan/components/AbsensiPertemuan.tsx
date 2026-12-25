@@ -8,9 +8,10 @@ type AbsensiPertemuanProps = {
   siswa: PenilaianSiswa[]
   isHadir: (siswa: PenilaianSiswa) => boolean
   onChange: (pertemuanSiswaId: string, hadir: boolean) => void
+  disabled: boolean
 }
 
-export function AbsensiPertemuan({ siswa, isHadir, onChange }: AbsensiPertemuanProps) {
+export function AbsensiPertemuan({ siswa, isHadir, onChange, disabled }: AbsensiPertemuanProps) {
   return (
     <div className={styles.wrap}>
       <Table>
@@ -35,6 +36,7 @@ export function AbsensiPertemuan({ siswa, isHadir, onChange }: AbsensiPertemuanP
                   <Switch
                     aria-label={`Kehadiran ${item.nama}`}
                     checked={hadir}
+                    disabled={disabled}
                     onChange={(checked) => onChange(item.pertemuanSiswaId, checked)}
                   >
                     {hadir ? 'Hadir' : 'Tidak hadir'}

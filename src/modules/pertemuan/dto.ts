@@ -68,7 +68,6 @@ export type TambahSiswaPertemuanRequest = {
 }
 
 export type UpdateSiswaPertemuanRequest = {
-  kehadiran: boolean
   biaya_tambahan?: number
   catatan: string | null
 }
@@ -76,6 +75,10 @@ export type UpdateSiswaPertemuanRequest = {
 export type UpdateTutorPertemuanRequest = {
   honor: number
   honor_tambahan: number
+}
+
+export type UpdateStatusPertemuanRequest = {
+  status: Exclude<PertemuanStatusResponse, 'terjadwal'>
 }
 
 export type UpdateMateriPertemuanRequest = {
@@ -89,6 +92,14 @@ export type PertemuanProgresResponse = {
   absensi_at: string | null
   penilaian_siswa: { sudah: number; total: number }
   dokumentasi: number
+}
+
+export type DokumentasiResponse = {
+  dokumentasi_id: string
+  url: string
+  keterangan: string | null
+  pengunggah: { user_id: string; nama: string }
+  created_at: string
 }
 
 export type PertemuanDetailResponse = {
@@ -128,6 +139,7 @@ export type PertemuanDetailResponse = {
     total_honor?: string
   }[]
   materi: PertemuanMateriResponse[]
+  dokumentasi: DokumentasiResponse[]
 }
 
 export type CreatePenilaianRequest = {

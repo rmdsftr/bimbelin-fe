@@ -16,9 +16,18 @@ type PertemuanSiswaTableProps = {
   mapelId: string
   mapel: string
   siswa: PertemuanSiswa[]
+  editable: boolean
+  editableKeuangan: boolean
 }
 
-export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: PertemuanSiswaTableProps) {
+export function PertemuanSiswaTable({
+  pertemuanId,
+  mapelId,
+  mapel,
+  siswa,
+  editable,
+  editableKeuangan,
+}: PertemuanSiswaTableProps) {
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
   const [editing, setEditing] = useState<PertemuanSiswa | null>(null)
@@ -40,10 +49,12 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
       title="Siswa"
       description="Kehadiran dan tarif siswa di pertemuan ini."
       action={
-        <Button onClick={() => setFormOpen(true)}>
-          <Plus />
-          Tambah Siswa
-        </Button>
+        editable && (
+          <Button onClick={() => setFormOpen(true)}>
+            <Plus />
+            Tambah Siswa
+          </Button>
+        )
       }
     >
       <Table>
@@ -55,7 +66,7 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
             <Th className={styles.num}>Biaya Tambahan</Th>
             <Th className={styles.num}>Total</Th>
             <Th>Catatan</Th>
-            <Th className={styles.actionsCell}>Aksi</Th>
+            {editableKeuangan && <Th className={styles.actionsCell}>Aksi</Th>}
           </Tr>
         </THead>
         <TBody>
@@ -76,20 +87,24 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
               <Td className={styles.num}>{formatRupiah(item.biayaTambahan)}</Td>
               <Td className={styles.num}>{formatRupiah(item.tarif + item.biayaTambahan)}</Td>
               <Td className={styles.catatan}>{item.catatan || '-'}</Td>
-              <Td className={styles.actionsCell}>
-                <span className={styles.actions}>
-                  <IconButton aria-label={`Edit ${item.nama}`} className={styles.action} onClick={() => setEditing(item)}>
-                    <Pencil />
-                  </IconButton>
-                  <IconButton
-                    aria-label={`Hapus ${item.nama}`}
-                    className={cx(styles.action, styles.danger)}
-                    onClick={() => setDeleting(item)}
-                  >
-                    <Trash2 />
-                  </IconButton>
-                </span>
-              </Td>
+              {editableKeuangan && (
+                <Td className={styles.actionsCell}>
+                  <span className={styles.actions}>
+                    <IconButton aria-label={`Edit ${item.nama}`} className={styles.action} onClick={() => setEditing(item)}>
+                      <Pencil />
+                    </IconButton>
+                    {editable && (
+                      <IconButton
+                        aria-label={`Hapus ${item.nama}`}
+                        className={cx(styles.action, styles.danger)}
+                        onClick={() => setDeleting(item)}
+                      >
+                        <Trash2 />
+                      </IconButton>
+                    )}
+                  </span>
+                </Td>
+              )}
             </Tr>
           ))}
         </TBody>
@@ -100,7 +115,7 @@ export function PertemuanSiswaTable({ pertemuanId, mapelId, mapel, siswa }: Pert
             <Td className={styles.num}>{formatRupiah(totalBiaya)}</Td>
             <Td className={styles.num}>{formatRupiah(totalTarif + totalBiaya)}</Td>
             <Td />
-            <Td />
+            {editableKeuangan && <Td />}
           </Tr>
         </tfoot>
       </Table>

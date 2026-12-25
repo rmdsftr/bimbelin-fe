@@ -9,7 +9,7 @@ type ModalProps = {
   onClose: () => void
   title: string
   description?: string
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
   children: ReactNode
 }
 
@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, description, size = 'md', children
   return (
     <dialog
       ref={dialog}
-      className={cx(styles.modal, size === 'sm' && styles.sm)}
+      className={cx(styles.modal, size === 'sm' && styles.sm, size === 'lg' && styles.lg)}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(e) => {
