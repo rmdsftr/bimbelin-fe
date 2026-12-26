@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { UserPlus } from 'lucide-react'
 import { Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
@@ -15,6 +16,7 @@ import styles from './KelolaAkunPage.module.css'
 const PAGE_SIZE = 10
 
 export function KelolaAkunPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<RoleFilter>('semua')
   const [status, setStatus] = useState<StatusFilter>('semua')
@@ -85,7 +87,12 @@ export function KelolaAkunPage() {
         <Alert tone="danger">{errorMessage}</Alert>
       ) : (
         <section className={styles.card}>
-          <AkunTable users={users} isPending={isPending} skeletonRows={PAGE_SIZE} />
+          <AkunTable
+            users={users}
+            isPending={isPending}
+            skeletonRows={PAGE_SIZE}
+            onDetail={(user) => navigate(`/owner/akun/${user.id}`)}
+          />
           <div className={styles.footer}>
             <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
           </div>

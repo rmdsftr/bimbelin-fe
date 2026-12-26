@@ -11,12 +11,13 @@ import styles from './PembayaranTagihanCard.module.css'
 
 type PembayaranHonorCardProps = {
   honor: HonorDetail
+  readOnly?: boolean
 }
 
-export function PembayaranHonorCard({ honor }: PembayaranHonorCardProps) {
+export function PembayaranHonorCard({ honor, readOnly = false }: PembayaranHonorCardProps) {
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
-  const bisaCatat = honor.status === 'final' && honor.sisa > 0
+  const bisaCatat = !readOnly && honor.status === 'final' && honor.sisa > 0
 
   return (
     <SectionCard

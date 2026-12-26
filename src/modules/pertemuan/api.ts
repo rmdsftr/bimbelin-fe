@@ -18,6 +18,7 @@ import type {
   PenilaianResponse,
   PenilaianPertemuanResponse,
   PenilaianTutorResponse,
+  RiwayatPenilaianSiswaResponse,
   UpdateKomponenPenilaianRequest,
   UpdateKehadiranRequest,
   UpdatePenilaianSiswaRequest,
@@ -44,6 +45,8 @@ import type {
   PenilaianKomponen,
   PenilaianSiswa,
   PenilaianTutor,
+  RiwayatPenilaianList,
+  RiwayatPenilaianParams,
 } from './types'
 
 const toPertemuan = (dto: PertemuanResponse): Pertemuan => ({
@@ -227,6 +230,57 @@ const toPenilaianKomponen = (
   nilai: komponen.nilai,
 })
 
+const toRiwayatPenilaianList = (dto: RiwayatPenilaianSiswaResponse): RiwayatPenilaianList => ({
+  items: dto.items.map((item) => ({
+    pertemuanSiswaId: item.pertemuan_siswa_id,
+    pertemuanId: item.pertemuan_id,
+    tanggal: item.tanggal,
+    jamMulai: item.jam_mulai,
+    jamSelesai: item.jam_selesai,
+    mapelId: String(item.mapel_id),
+    mapel: item.nama_mapel,
+    sudahDilaporkan: item.sudah_dilaporkan,
+    penilaian: item.penilaian.map((penilaian) => ({
+      id: penilaian.penilaian_id,
+      tutorId: penilaian.tutor_id,
+      namaTutor: penilaian.nama_tutor,
+      catatanTutor: penilaian.catatan_tutor ?? '',
+      komponen: penilaian.materi
+        .flatMap((materi) =>
+          materi.komponen.map((komponen) => ({
+            id: komponen.komponen_id,
+            urutan: komponen.urutan,
+            materiId: String(materi.materi_id),
+            topikMateri: materi.topik,
+            komponen: komponen.komponen,
+            capaianSiswa: komponen.capaian_siswa,
+            nilai: komponen.nilai === null ? null : String(komponen.nilai),
+          })),
+        )
+        .sort((a, b) => a.urutan - b.urutan),
+    })),
+  })),
+  total: dto.total,
+})
+
+const toRiwayatPenilaianQuery = ({
+  mapelId,
+  tanggalDari,
+  tanggalSampai,
+  urutan,
+  page,
+  pageSize,
+}: RiwayatPenilaianParams) => {
+  const query = new URLSearchParams()
+  if (mapelId) query.set('mapel_id', mapelId)
+  if (tanggalDari) query.set('tanggal_dari', tanggalDari)
+  if (tanggalSampai) query.set('tanggal_sampai', tanggalSampai)
+  query.set('urutan', urutan)
+  query.set('page', String(page))
+  query.set('page_size', String(pageSize))
+  return query.toString()
+}
+
 const toPenilaianTutor = (penilaian: PenilaianTutorResponse): PenilaianTutor => ({
   id: penilaian.penilaian_id,
   tutorId: penilaian.tutor_id,
@@ -291,6 +345,12 @@ export const pertemuanApi = {
     toPenilaianSiswa(
       await api.get<PenilaianPertemuanResponse>(`/penilaian/pertemuan/${encodeURIComponent(pertemuanId)}`),
     ),
+  riwayatPenilaianSiswa: async (siswaId: string, params: RiwayatPenilaianParams) =>
+    toRiwayatPenilaianList(
+      await api.get<RiwayatPenilaianSiswaResponse>(
+        `/penilaian/siswa/${encodeURIComponent(siswaId)}?${toRiwayatPenilaianQuery(params)}`,
+      ),
+    ),
   updateKehadiran: async (pertemuanId: string, kehadiran: KehadiranInput[]) =>
     mapResult(
       await api.put<PenilaianPertemuanResponse>(`/penilaian/kehadiran/${encodeURIComponent(pertemuanId)}`, {
@@ -310,7 +370,7 @@ export const pertemuanApi = {
       } satisfies UpdatePenilaianSiswaRequest),
       toPenilaianSiswaItem,
     ),
-  createPenilaian: async (pertemuanSiswaId: string, tutorId: string, { materiId, komponen }: KomponenPenilaianInput) =>
+  createPenilaian: async (pertemuanSiswaId: string, { tutorId, materiId, komponen }: KomponenPenilaianInput) =>
     mapResult(
       await api.post<PenilaianResponse>('/penilaian/komponen', {
         pertemuan_siswa_id: pertemuanSiswaId,

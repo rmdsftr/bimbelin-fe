@@ -14,12 +14,13 @@ import styles from './ItemTagihanCard.module.css'
 
 type ItemHonorCardProps = {
   honor: HonorDetail
+  readOnly?: boolean
 }
 
 const LABEL_COL_SPAN = 4
 
-export function ItemHonorCard({ honor }: ItemHonorCardProps) {
-  const editable = honor.status === 'draft'
+export function ItemHonorCard({ honor, readOnly = false }: ItemHonorCardProps) {
+  const editable = !readOnly && honor.status === 'draft'
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
   const [removing, setRemoving] = useState<HonorItem | null>(null)

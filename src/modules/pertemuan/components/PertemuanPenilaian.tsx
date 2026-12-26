@@ -5,7 +5,7 @@ import { toast } from '@/shared/lib/toast'
 import { ConfirmDialog } from '@/shared/components'
 import { Alert, Avatar, Button, Modal, Skeleton } from '@/shared/ui'
 import { useHapusKomponenPenilaian, usePenilaianPertemuan, useReorderKomponenPenilaian } from '../hooks'
-import type { PenilaianKomponen, PenilaianSiswa, PenilaianTutor, PertemuanMateri } from '../types'
+import type { PenilaianKomponen, PenilaianSiswa, PenilaianTutor, PertemuanMateri, PertemuanTutor } from '../types'
 import { BuatKomponenPenilaianForm } from './BuatKomponenPenilaianForm'
 import { PenilaianKomponenList } from './PenilaianKomponenList'
 import styles from './PertemuanPenilaian.module.css'
@@ -14,10 +14,12 @@ type PertemuanPenilaianProps = {
   pertemuanId: string
   materi: PertemuanMateri[]
   tutorId: string | null
+  tutorOptions?: PertemuanTutor[]
   editable: boolean
 }
 
-export function PertemuanPenilaian({ pertemuanId, materi, tutorId, editable }: PertemuanPenilaianProps) {
+export function PertemuanPenilaian({ pertemuanId, materi, tutorId, tutorOptions, editable }: PertemuanPenilaianProps) {
+  const canCreate = editable && (tutorId !== null || Boolean(tutorOptions?.length))
   const { siswa, isPending, errorMessage } = usePenilaianPertemuan(pertemuanId)
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [adding, setAdding] = useState<PenilaianSiswa | null>(null)
@@ -87,7 +89,7 @@ export function PertemuanPenilaian({ pertemuanId, materi, tutorId, editable }: P
                     <div id={panelId} className={styles.body}>
                       <div className={styles.bodyHeader}>
                         <p className={styles.bodyTitle}>Komponen Penilaian</p>
-                        {tutorId && editable && (
+                        {canCreate && (
                           <Button variant="outline-primary" className={styles.addButton} onClick={() => setAdding(item)}>
                             <Plus />
                             Buat Komponen Penilaian
@@ -134,12 +136,13 @@ export function PertemuanPenilaian({ pertemuanId, materi, tutorId, editable }: P
       )}
 
       <Modal open={adding !== null} onClose={closeAdding} title="Buat Komponen Penilaian" description={adding?.nama}>
-        {adding && tutorId && (
+        {adding && canCreate && (
           <BuatKomponenPenilaianForm
             key={adding.pertemuanSiswaId}
             pertemuanId={pertemuanId}
             pertemuanSiswaId={adding.pertemuanSiswaId}
             tutorId={tutorId}
+            tutorOptions={tutorOptions}
             materi={materi}
             onCancel={closeAdding}
             onSuccess={(message) => {

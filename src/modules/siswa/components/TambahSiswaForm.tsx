@@ -4,13 +4,23 @@ import { useJenjangList } from '@/modules/bahan-ajar'
 import { FormField, FormSection } from '@/shared/components'
 import { fieldErrorId } from '@/shared/lib/form'
 import { Button, Combobox, Input, Select, Skeleton, Textarea } from '@/shared/ui'
-import { useCreateSiswa, useSekolahSuggestions } from '../hooks'
+import { useCreateSiswa, useSekolahSuggestions, useUpdateSiswa } from '../hooks'
+import type { SiswaDetail, SiswaInput } from '../types'
 import styles from './TambahSiswaForm.module.css'
 
 type TambahSiswaFormProps = {
   onCancel: () => void
   onSuccess: (message: string) => void
   onError: (message: string) => void
+}
+
+type SiswaFormProps = {
+  siswa?: SiswaDetail
+  submit: (input: SiswaInput) => void
+  fieldErrors: Partial<Record<keyof SiswaInput, string>>
+  clearFieldError: (field: keyof SiswaInput) => void
+  isPending: boolean
+  onCancel: () => void
 }
 
 const kelasRange = (min: number | null, max: number | null) => {
@@ -24,10 +34,9 @@ const invalidProps = (id: string, error?: string) => ({
   'aria-describedby': error ? fieldErrorId(id) : undefined,
 })
 
-export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFormProps) {
-  const { submit, fieldErrors, clearFieldError, isPending } = useCreateSiswa({ onSuccess, onError })
+function SiswaForm({ siswa, submit, fieldErrors, clearFieldError, isPending, onCancel }: SiswaFormProps) {
   const { jenjang: jenjangList, isPending: jenjangLoading } = useJenjangList()
-  const [jenjang, setJenjang] = useState('')
+  const [jenjang, setJenjang] = useState(siswa?.jenjangId ?? '')
   const jenjangOptions = jenjangList.map((item) => ({ value: item.id, label: item.jenjang }))
   const selectedJenjang = jenjangList.find((item) => item.id === jenjang)
   const kelasOptions = selectedJenjang
@@ -36,8 +45,8 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
         label: `Kelas ${value}`,
       }))
     : []
-  const [kelas, setKelas] = useState('')
-  const [sekolah, setSekolah] = useState('')
+  const [kelas, setKelas] = useState(siswa?.kelas ?? '')
+  const [sekolah, setSekolah] = useState(siswa?.sekolah ?? '')
   const [sekolahTouched, setSekolahTouched] = useState(false)
   const { sekolah: sekolahOptions } = useSekolahSuggestions(sekolah, sekolahTouched)
 
@@ -71,6 +80,7 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
               placeholder="Nama lengkap siswa"
               autoComplete="off"
               maxLength={100}
+              defaultValue={siswa?.nama}
               autoFocus
               onChange={() => clearFieldError('nama')}
               {...invalidProps('nama_siswa', fieldErrors.nama)}
@@ -86,6 +96,7 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
               placeholder="Nomor Induk Siswa Nasional"
               autoComplete="off"
               maxLength={10}
+              defaultValue={siswa?.nisn}
               onChange={() => clearFieldError('nisn')}
               {...invalidProps('nisn_siswa', fieldErrors.nisn)}
             />
@@ -162,6 +173,7 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
                 placeholder="Nama lengkap wali"
                 autoComplete="off"
                 maxLength={100}
+                defaultValue={siswa?.wali.nama}
               />
             </FormField>
 
@@ -174,6 +186,7 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
                 placeholder="08xxxxxxxxxx"
                 autoComplete="off"
                 maxLength={20}
+                defaultValue={siswa?.wali.noHp}
                 onChange={() => clearFieldError('noHpWali')}
                 {...invalidProps('no_hp_wali', fieldErrors.noHpWali)}
               />
@@ -189,13 +202,14 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
               placeholder="nama@email.com"
               autoComplete="off"
               maxLength={150}
+              defaultValue={siswa?.wali.email}
               onChange={() => clearFieldError('emailWali')}
               {...invalidProps('email_wali', fieldErrors.emailWali)}
             />
           </FormField>
 
           <FormField label="Alamat (opsional)" htmlFor="alamat_wali">
-            <Textarea id="alamat_wali" name="alamat" placeholder="Alamat lengkap" />
+            <Textarea id="alamat_wali" name="alamat" placeholder="Alamat lengkap" defaultValue={siswa?.wali.alamat} />
           </FormField>
         </FormSection>
 
@@ -205,6 +219,7 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
               id="catatan_siswa"
               name="catatan"
               placeholder="Catatan tambahan tentang siswa (opsional)"
+              defaultValue={siswa?.catatan}
             />
           </FormField>
         </FormSection>
@@ -220,4 +235,18 @@ export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFor
       </footer>
     </form>
   )
+}
+
+export function TambahSiswaForm({ onCancel, onSuccess, onError }: TambahSiswaFormProps) {
+  const form = useCreateSiswa({ onSuccess, onError })
+  return <SiswaForm {...form} onCancel={onCancel} />
+}
+
+type EditSiswaFormProps = TambahSiswaFormProps & {
+  siswa: SiswaDetail
+}
+
+export function EditSiswaForm({ siswa, onCancel, onSuccess, onError }: EditSiswaFormProps) {
+  const form = useUpdateSiswa(siswa, { onSuccess, onError })
+  return <SiswaForm {...form} siswa={siswa} onCancel={onCancel} />
 }

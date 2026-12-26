@@ -130,15 +130,17 @@ export function validateEditTutorPertemuan(
 
 export const KOMPONEN_PENILAIAN_MAX = 255
 
-export type KomponenPenilaianErrors = { materi?: string; komponen?: string }
+export type KomponenPenilaianErrors = { tutor?: string; materi?: string; komponen?: string }
 
 export const KOMPONEN_PENILAIAN_COUNT_MAX = 50
 
 export const validateKomponenPenilaian = ({
+  tutorId,
   materiId,
   komponen,
 }: KomponenPenilaianInput): KomponenPenilaianErrors => {
   const errors: KomponenPenilaianErrors = {}
+  if (!tutorId) errors.tutor = 'Tutor wajib dipilih'
   if (!materiId) errors.materi = 'Materi wajib dipilih'
   if (!komponen.length) errors.komponen = 'Komponen penilaian wajib diisi'
   else if (komponen.length > KOMPONEN_PENILAIAN_COUNT_MAX)

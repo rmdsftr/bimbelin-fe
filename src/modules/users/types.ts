@@ -16,6 +16,12 @@ export type UserListItem = User & {
   status: UserStatus
 }
 
+export type UserDetail = UserListItem & {
+  noHp: string | null
+  namaBank: string | null
+  noRekening: string | null
+}
+
 export type UserListParams = {
   search: string
   role?: Role

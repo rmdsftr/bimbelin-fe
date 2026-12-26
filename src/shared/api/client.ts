@@ -7,6 +7,11 @@ type Envelope<T> = {
   data: T
 }
 
+export type ApiFile = {
+  blob: Blob
+  filename: string | null
+}
+
 export type ApiResult<T> = {
   data: T
   message: string
@@ -26,9 +31,17 @@ async function send(path: string, init: RequestInit) {
       credentials: 'include',
       headers: init.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...init.headers },
     })
-  } catch {
+  } catch (err) {
+    if (init.signal?.aborted) throw err
     throw new ApiError(0, null)
   }
+}
+
+const refreshSession = () => {
+  refreshing ??= request<void>('/auth/refresh', { method: 'POST' }, false).finally(() => {
+    refreshing = null
+  })
+  return refreshing
 }
 
 async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<ApiResult<T>> {
@@ -43,10 +56,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
   const body = (await res.json().catch(() => null)) as ErrorEnvelope | null
 
   if (body?.status === 'TOKEN_EXPIRED' && retry) {
-    refreshing ??= request<void>('/auth/refresh', { method: 'POST' }, false).finally(() => {
-      refreshing = null
-    })
-    await refreshing
+    await refreshSession()
     return request<T>(path, init, false)
   }
 
@@ -58,10 +68,49 @@ const withBody = (method: string, body: unknown): RequestInit => ({
   body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
 })
 
+async function stream(path: string, body: unknown, signal: AbortSignal, retry = true): Promise<Response> {
+  const res = await send(path, { ...withBody('POST', body), signal })
+
+  if (res.ok && res.headers.get('Content-Type')?.includes('text/event-stream')) return res
+
+  const error = (await res.json().catch(() => null)) as ErrorEnvelope | null
+
+  if (error?.status === 'TOKEN_EXPIRED' && retry) {
+    await refreshSession()
+    return stream(path, body, signal, false)
+  }
+
+  throw new ApiError(res.status, error)
+}
+
+const toFilename = (disposition: string | null) => disposition?.match(/filename="?([^";]+)"?/i)?.[1] ?? null
+
+async function download(path: string, retry = true): Promise<ApiFile> {
+  const res = await send(path, {})
+
+  if (res.ok) {
+    const blob = await res.blob().catch(() => {
+      throw new ApiError(0, null)
+    })
+    return { blob, filename: toFilename(res.headers.get('Content-Disposition')) }
+  }
+
+  const error = (await res.json().catch(() => null)) as ErrorEnvelope | null
+
+  if (error?.status === 'TOKEN_EXPIRED' && retry) {
+    await refreshSession()
+    return download(path, false)
+  }
+
+  throw new ApiError(res.status, error)
+}
+
 export const api = {
   get: async <T>(path: string) => (await request<T>(path)).data,
   post: <T>(path: string, body?: unknown) => request<T>(path, withBody('POST', body)),
   put: <T>(path: string, body?: unknown) => request<T>(path, withBody('PUT', body)),
   patch: <T>(path: string, body?: unknown) => request<T>(path, withBody('PATCH', body)),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+  stream,
+  download,
 }

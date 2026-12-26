@@ -177,6 +177,10 @@ export const tagihanApi = {
   remove: async (id: string) => mapResult(await api.delete<unknown>(tagihanPath(id)), () => undefined),
   list: async (params: TagihanListParams) =>
     toTagihanList(await api.get<TagihanListResponse>(`/tagihan?${toTagihanQuery(params)}`)),
+  siswaList: async (siswaId: string, params: TagihanListParams) =>
+    toTagihanList(
+      await api.get<TagihanListResponse>(`/tagihan/siswa/${encodeURIComponent(siswaId)}?${toTagihanQuery(params)}`),
+    ),
   calon: async (params: CalonTagihanParams) =>
     toCalonTagihanList(await api.get<CalonTagihanResponse>(`/tagihan/calon?${toCalonTagihanQuery(params)}`)),
   create: async (input: CreateTagihanInput) =>
@@ -312,6 +316,10 @@ export const honorApi = {
     toCalonHonorList(await api.get<CalonHonorResponse>(`/honor/calon?${toCalonTagihanQuery(params)}`)),
   list: async (params: HonorListParams) =>
     toHonorList(await api.get<HonorListResponse>(`/honor?${toTagihanQuery(params)}`)),
+  tutorList: async (tutorId: string, params: HonorListParams) =>
+    toHonorList(
+      await api.get<HonorListResponse>(`/honor/tutor/${encodeURIComponent(tutorId)}?${toTagihanQuery(params)}`),
+    ),
   create: async (input: CreateHonorInput) =>
     mapResult(
       await api.post<HonorResponse>('/honor', {

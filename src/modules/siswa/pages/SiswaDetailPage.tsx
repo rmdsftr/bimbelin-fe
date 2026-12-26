@@ -1,4 +1,5 @@
-import { useParams, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import {
   Ban,
   CircleCheck,
@@ -15,21 +16,27 @@ import {
   User,
   UserRound,
 } from 'lucide-react'
-import { ActionMenu, Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
-import { Alert, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { LaporanSiswaSection } from '@/modules/laporan'
+import { RiwayatPenilaianSiswa } from '@/modules/pertemuan'
+import { TagihanSiswaSection } from '@/modules/tagihan'
+import { ActionMenu, Breadcrumbs, ConfirmDialog, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import { toast } from '@/shared/lib/toast'
+import { Alert, Modal, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { CatatanSiswa } from '../components/CatatanSiswa'
+import { EditSiswaForm } from '../components/TambahSiswaForm'
 import { TarifSiswa } from '../components/TarifSiswa'
-import { useSiswaDetail } from '../hooks'
+import { useDeleteSiswa, useSiswaDetail, useUpdateSiswaStatus } from '../hooks'
 import { statusLabel } from '../labels'
 import styles from './SiswaDetailPage.module.css'
 
-type TabValue = 'profil' | 'tarif' | 'pertemuan' | 'penilaian'
+type TabValue = 'profil' | 'tarif' | 'tagihan' | 'penilaian' | 'laporan'
 
 const TABS: { value: TabValue; label: string }[] = [
   { value: 'profil', label: 'Profil Siswa' },
   { value: 'tarif', label: 'Tarif' },
-  { value: 'pertemuan', label: 'Pertemuan' },
+  { value: 'tagihan', label: 'Tagihan' },
   { value: 'penilaian', label: 'Penilaian' },
+  { value: 'laporan', label: 'Laporan' },
 ]
 
 const TABS_ID = 'siswa-detail'
@@ -46,11 +53,42 @@ export function SiswaDetailPage() {
       (prev) => {
         const next = new URLSearchParams(prev)
         next.set('tab', value)
+        next.delete('laporan')
+        return next
+      },
+      { replace: true },
+    )
+  const openLaporan = (laporanId: string) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', 'laporan')
+        next.set('laporan', laporanId)
         return next
       },
       { replace: true },
     )
   const { siswa, isPending, errorMessage } = useSiswaDetail(id)
+  const [editOpen, setEditOpen] = useState(false)
+  const closeEdit = () => setEditOpen(false)
+  const { updateStatus, isPending: statusPending } = useUpdateSiswaStatus(id, {
+    onSuccess: (message) => toast.success(message),
+    onError: toast.error,
+  })
+  const changeStatus = (status: 'aktif' | 'nonaktif') => {
+    if (!statusPending) updateStatus(status)
+  }
+  const navigate = useNavigate()
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const closeDelete = () => setDeleteOpen(false)
+  const { remove, isPending: deleting } = useDeleteSiswa(id, {
+    onSuccess: (message) => {
+      closeDelete()
+      navigate('/owner/siswa')
+      toast.success(message)
+    },
+    onError: toast.error,
+  })
 
   const currentLabel = errorMessage ? 'Detail Siswa' : (siswa?.nama ?? <Skeleton width={120} height={14} />)
 
@@ -78,15 +116,40 @@ export function SiswaDetailPage() {
           <ActionMenu
             label={`Aksi untuk ${siswa.nama}`}
             items={[
-              { label: 'Edit Data', icon: Pencil },
+              { label: 'Edit Data', icon: Pencil, onSelect: () => setEditOpen(true) },
               siswa.status === 'aktif'
-                ? { label: 'Nonaktifkan', icon: Ban }
-                : { label: 'Aktifkan kembali', icon: RotateCcw },
-              { label: 'Hapus Siswa', icon: Trash2, tone: 'danger' },
+                ? { label: 'Nonaktifkan', icon: Ban, onSelect: () => changeStatus('nonaktif') }
+                : { label: 'Aktifkan kembali', icon: RotateCcw, onSelect: () => changeStatus('aktif') },
+              { label: 'Hapus Siswa', icon: Trash2, tone: 'danger', onSelect: () => setDeleteOpen(true) },
             ]}
           />
         )}
       </div>
+
+      <Modal open={editOpen} onClose={closeEdit} title="Edit Data" description={siswa?.nama}>
+        {editOpen && siswa && (
+          <EditSiswaForm
+            siswa={siswa}
+            onCancel={closeEdit}
+            onSuccess={(message) => {
+              closeEdit()
+              toast.success(message)
+            }}
+            onError={toast.error}
+          />
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title={`Hapus siswa ${siswa?.nama ?? ''}?`}
+        description="Semua data siswa terkait juga akan dihapus"
+        confirmLabel="Hapus"
+        tone="danger"
+        loading={deleting}
+        onConfirm={remove}
+        onClose={closeDelete}
+      />
 
       {errorMessage ? (
         <Alert tone="danger">{errorMessage}</Alert>
@@ -110,14 +173,19 @@ export function SiswaDetailPage() {
               <TarifSiswa siswaId={id} siswa={siswa} />
             </TabPanel>
           )}
-          {tab === 'pertemuan' && (
-            <TabPanel id={TABS_ID} value="pertemuan" className={styles.panel}>
-              <p className={styles.empty}>Data pertemuan siswa akan segera tersedia.</p>
+          {tab === 'tagihan' && (
+            <TabPanel id={TABS_ID} value="tagihan" className={styles.panel}>
+              <TagihanSiswaSection siswaId={id} />
             </TabPanel>
           )}
           {tab === 'penilaian' && (
             <TabPanel id={TABS_ID} value="penilaian" className={styles.panel}>
-              <p className={styles.empty}>Data penilaian siswa akan segera tersedia.</p>
+              <RiwayatPenilaianSiswa siswaId={id} onLaporanDibuat={openLaporan} />
+            </TabPanel>
+          )}
+          {tab === 'laporan' && (
+            <TabPanel id={TABS_ID} value="laporan" className={styles.panel}>
+              <LaporanSiswaSection siswaId={id} bukaLaporanId={searchParams.get('laporan') ?? undefined} />
             </TabPanel>
           )}
         </>

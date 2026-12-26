@@ -1,4 +1,7 @@
 export { TagihanPage } from './pages/TagihanPage'
 export { TagihanDetailPage } from './pages/TagihanDetailPage'
+export { TagihanSiswaSection } from './components/TagihanSiswaSection'
+export { HonorTutorSection } from './components/HonorTutorSection'
 export { HonorDetailPage } from './pages/HonorDetailPage'
+export { TutorHonorDetailPage } from './pages/TutorHonorDetailPage'
 export { PembayaranPage } from './pages/PembayaranPage'

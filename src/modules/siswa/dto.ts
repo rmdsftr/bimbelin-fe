@@ -53,6 +53,23 @@ export type SiswaDetailResponse = {
 
 export type CreateSiswaResponse = SiswaDetailResponse
 
+export type UpdateSiswaStatusRequest = {
+  status: 'aktif' | 'nonaktif'
+}
+
+export type UpdateSiswaRequest = {
+  nisn?: string | null
+  nama_siswa?: string
+  jenjang_id?: number
+  kelas?: number
+  sekolah?: string
+  nama_wali?: string | null
+  no_hp_wali?: string | null
+  email_wali?: string | null
+  alamat?: string | null
+  catatan?: string | null
+}
+
 export type SiswaTarifResponse = {
   id: string
   jenjang_id: number

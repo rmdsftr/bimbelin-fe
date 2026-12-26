@@ -84,6 +84,7 @@ export function HonorSection() {
           />
           <FilterDropdown
             label="Status Pembayaran"
+            className={styles.wide}
             options={statusPembayaranOptions}
             value={statusPembayaran}
             onChange={(value) => {

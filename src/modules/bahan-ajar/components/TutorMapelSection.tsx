@@ -10,17 +10,19 @@ const PAGE_SIZE = 5
 
 type TutorMapelSectionProps = {
   tutorId: string
-  onOpenMateri: (mapel: TutorMapel) => void
+  title?: string
+  description?: string
+  onOpenMateri?: (mapel: TutorMapel) => void
 }
 
-export function TutorMapelSection({ tutorId, onOpenMateri }: TutorMapelSectionProps) {
+export function TutorMapelSection({ tutorId, title, description, onOpenMateri }: TutorMapelSectionProps) {
   const [page, setPage] = useState(1)
   const { mapel, total, isPending, errorMessage } = useTutorMapelList(tutorId, { page, pageSize: PAGE_SIZE })
   const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE))
   if (!isPending && !errorMessage && page > lastPage) setPage(lastPage)
 
-  return (
-    <SectionCard title="Mata Pelajaran" description="Mata pelajaran yang kamu ampu.">
+  const content = (
+    <>
       {errorMessage ? (
         <Alert tone="danger">{errorMessage}</Alert>
       ) : (
@@ -37,6 +39,14 @@ export function TutorMapelSection({ tutorId, onOpenMateri }: TutorMapelSectionPr
           <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
         </div>
       )}
+    </>
+  )
+
+  return title ? (
+    <SectionCard title={title} description={description}>
+      {content}
     </SectionCard>
+  ) : (
+    <div className={styles.card}>{content}</div>
   )
 }

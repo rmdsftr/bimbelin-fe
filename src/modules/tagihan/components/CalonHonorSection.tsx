@@ -12,7 +12,7 @@ import type { CalonHonor } from '../types'
 import { BuatHonorForm } from './BuatHonorForm'
 import styles from './CalonTagihanSection.module.css'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 
 export function CalonHonorSection() {
   const [search, setSearch] = useState('')

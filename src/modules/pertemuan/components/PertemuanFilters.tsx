@@ -15,7 +15,7 @@ type PertemuanFiltersProps = {
   onMapelChange?: (mapel: string) => void
 }
 
-function MapelFilter({ value, onChange }: { value: string; onChange: (mapel: string) => void }) {
+export function MapelFilter({ value, onChange }: { value: string; onChange: (mapel: string) => void }) {
   const { mapel: mapelList, isPending: mapelLoading } = useMapelList()
   const mapelOptions = [
     { value: '', label: 'Semua' },

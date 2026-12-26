@@ -138,6 +138,7 @@ export type TutorPertemuanDetail = Omit<
 }
 
 export type KomponenPenilaianInput = {
+  tutorId: string
   materiId: string
   komponen: string[]
 }
@@ -193,4 +194,38 @@ export type KehadiranInput = {
 export type IsiPenilaianInput = {
   catatan: string
   komponen: { id: string; capaianSiswa: string; nilai: string }[]
+}
+
+export type RiwayatPenilaianParams = {
+  mapelId?: string
+  tanggalDari?: string
+  tanggalSampai?: string
+  urutan: 'asc' | 'desc'
+  page: number
+  pageSize: number
+}
+
+export type RiwayatPenilaianTutor = {
+  id: string
+  tutorId: string
+  namaTutor: string
+  catatanTutor: string
+  komponen: PenilaianKomponen[]
+}
+
+export type RiwayatPenilaian = {
+  pertemuanSiswaId: string
+  pertemuanId: string
+  tanggal: string
+  jamMulai: string
+  jamSelesai: string
+  mapelId: string
+  mapel: string
+  sudahDilaporkan: boolean
+  penilaian: RiwayatPenilaianTutor[]
+}
+
+export type RiwayatPenilaianList = {
+  items: RiwayatPenilaian[]
+  total: number
 }

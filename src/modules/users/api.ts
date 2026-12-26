@@ -3,11 +3,24 @@ import type {
   CreateUserRequest,
   CreateUserResponse,
   MeResponse,
+  UpdateUserRoleRequest,
+  UpdateUserStatusRequest,
+  UserDetailResponse,
   UserListItemResponse,
   UserListResponse,
   UserSummaryResponse,
 } from './dto'
-import type { NewUser, User, UserList, UserListItem, UserListParams, UserSummary } from './types'
+import type {
+  NewUser,
+  Role,
+  User,
+  UserDetail,
+  UserList,
+  UserListItem,
+  UserListParams,
+  UserStatus,
+  UserSummary,
+} from './types'
 
 const toUser = (dto: MeResponse): User => ({
   id: dto.user_id,
@@ -20,6 +33,13 @@ const toUser = (dto: MeResponse): User => ({
 const toUserListItem = (dto: UserListItemResponse): UserListItem => ({
   ...toUser(dto),
   status: dto.status,
+})
+
+const toUserDetail = (dto: UserDetailResponse): UserDetail => ({
+  ...toUserListItem(dto),
+  noHp: dto.no_hp,
+  namaBank: dto.nama_bank,
+  noRekening: dto.no_rekening,
 })
 
 const toUserList = (dto: UserListResponse): UserList => ({
@@ -64,4 +84,21 @@ export const usersApi = {
   create: async (input: NewUser) =>
     mapResult(await api.post<CreateUserResponse>('/users', toCreateUserRequest(input)), toUserListItem),
   summary: async () => toUserSummary(await api.get<UserSummaryResponse>('/users/ringkasan')),
+  detail: async (id: string) =>
+    toUserDetail(await api.get<UserDetailResponse>(`/users/${encodeURIComponent(id)}`)),
+  remove: (id: string) => api.delete<void>(`/users/${encodeURIComponent(id)}`),
+  updateRole: async (id: string, role: Role) =>
+    mapResult(
+      await api.patch<UserDetailResponse>(`/users/role/${encodeURIComponent(id)}`, {
+        role,
+      } satisfies UpdateUserRoleRequest),
+      toUserDetail,
+    ),
+  updateStatus: async (id: string, status: UserStatus) =>
+    mapResult(
+      await api.patch<UserDetailResponse>(`/users/status/${encodeURIComponent(id)}`, {
+        status,
+      } satisfies UpdateUserStatusRequest),
+      toUserDetail,
+    ),
 }

@@ -9,3 +9,4 @@ export {
   type ErrorEnvelope,
 } from './errors'
 export { queryClient } from './query-client'
+export { readSse, type SseEvent } from './sse'

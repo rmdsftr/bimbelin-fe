@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
 import { useMenuPlacement } from '@/shared/hooks/useMenuPlacement'
+import { cx } from '@/shared/lib/cx'
 import { Chip } from '@/shared/ui/Chip'
 import styles from './FilterDropdown.module.css'
 
@@ -14,6 +15,7 @@ type FilterDropdownProps<T> = {
   options: FilterOption<T>[]
   value: T
   onChange: (value: T) => void
+  className?: string
 }
 
 export function FilterDropdown<T extends string>({
@@ -21,6 +23,7 @@ export function FilterDropdown<T extends string>({
   options,
   value,
   onChange,
+  className,
 }: FilterDropdownProps<T>) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -47,7 +50,7 @@ export function FilterDropdown<T extends string>({
   }, [open])
 
   return (
-    <div ref={root} className={styles.root}>
+    <div ref={root} className={cx(styles.root, className)}>
       <Chip
         selected={isFiltered}
         className={styles.trigger}

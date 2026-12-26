@@ -41,6 +41,22 @@ export const tagihanKeys = {
   calon: (params: CalonTagihanParams) => [...tagihanKeys.all, 'calon', params] as const,
   list: (params: TagihanListParams) => [...tagihanKeys.all, 'list', params] as const,
   detail: (id: string) => [...tagihanKeys.all, 'detail', id] as const,
+  siswa: (siswaId: string, params: TagihanListParams) => [...tagihanKeys.all, 'siswa', siswaId, params] as const,
+}
+
+export function useTagihanSiswaList(siswaId: string, params: TagihanListParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: tagihanKeys.siswa(siswaId, params),
+    queryFn: () => tagihanApi.siswaList(siswaId, params),
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    tagihan: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
 }
 
 export function useTagihanDetail(id: string) {
@@ -226,6 +242,23 @@ export const honorKeys = {
   calon: (params: CalonHonorParams) => [...honorKeys.all, 'calon', params] as const,
   list: (params: HonorListParams) => [...honorKeys.all, 'list', params] as const,
   detail: (id: string) => [...honorKeys.all, 'detail', id] as const,
+  tutor: (tutorId: string, params: HonorListParams) => [...honorKeys.all, 'tutor', tutorId, params] as const,
+}
+
+export function useHonorTutorList(tutorId: string | undefined, params: HonorListParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: honorKeys.tutor(tutorId ?? '', params),
+    queryFn: () => honorApi.tutorList(tutorId ?? '', params),
+    enabled: Boolean(tutorId),
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    honor: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
 }
 
 export function useHonorDetail(id: string) {

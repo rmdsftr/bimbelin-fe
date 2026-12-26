@@ -150,6 +150,7 @@ export function PertemuanDetailPage() {
                   pertemuanId={pertemuan.id}
                   materi={pertemuan.materi}
                   tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  tutorOptions={pertemuan.tutor}
                   editable={editable}
                 />
               ) : (
@@ -166,7 +167,7 @@ export function PertemuanDetailPage() {
                   progres={pertemuan.progres}
                   dokumentasi={pertemuan.dokumentasi}
                   onDokumentasiSaved={() => setProgresOpen(true)}
-                  editable={editable}
+                  editable={editable && pertemuan.tutor.some((item) => item.tutorId === user?.id)}
                 />
               ) : (
                 <Skeleton height={240} />

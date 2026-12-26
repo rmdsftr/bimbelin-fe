@@ -8,7 +8,7 @@ type TutorMapelTableProps = {
   items: TutorMapel[]
   offset: number
   isPending: boolean
-  onOpenMateri: (mapel: TutorMapel) => void
+  onOpenMateri?: (mapel: TutorMapel) => void
 }
 
 const COLUMN_COUNT = 3
@@ -50,15 +50,19 @@ export function TutorMapelTable({ items, offset, isPending, onOpenMateri }: Tuto
               <Td className={styles.noCell}>{offset + index + 1}</Td>
               <Td className={styles.namaCell}>{item.nama}</Td>
               <Td className={styles.totalCell}>
-                <button
-                  type="button"
-                  className={styles.materiLink}
-                  aria-label={`Lihat ${item.totalMateri} materi ${item.nama}`}
-                  onClick={() => onOpenMateri(item)}
-                >
-                  {item.totalMateri} materi
-                  <ChevronRight aria-hidden="true" />
-                </button>
+                {onOpenMateri ? (
+                  <button
+                    type="button"
+                    className={styles.materiLink}
+                    aria-label={`Lihat ${item.totalMateri} materi ${item.nama}`}
+                    onClick={() => onOpenMateri(item)}
+                  >
+                    {item.totalMateri} materi
+                    <ChevronRight aria-hidden="true" />
+                  </button>
+                ) : (
+                  `${item.totalMateri} materi`
+                )}
               </Td>
             </Tr>
           ))

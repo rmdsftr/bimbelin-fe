@@ -119,3 +119,8 @@ export const parseHonor = (text: string) => parseBiaya(text.replace(/-/g, ''))
 const PENILAIAN_STATUS_LABEL: Record<string, string> = { draft: 'Draft' }
 
 export const penilaianStatusLabel = (status: string) => PENILAIAN_STATUS_LABEL[status] ?? status
+
+export const urutanOptions: { value: 'asc' | 'desc'; label: string }[] = [
+  { value: 'desc', label: 'Terbaru' },
+  { value: 'asc', label: 'Terlama' },
+]

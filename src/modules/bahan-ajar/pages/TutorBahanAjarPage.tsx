@@ -18,7 +18,12 @@ export function TutorBahanAjarPage() {
         <p className={styles.subtitle}>Materi pembelajaran untuk tiap jenjang dan mata pelajaran.</p>
       </header>
 
-      <TutorMapelSection tutorId={tutorId} onOpenMateri={(mapel) => setMapelId(mapel.id)} />
+      <TutorMapelSection
+        tutorId={tutorId}
+        title="Mata Pelajaran"
+        description="Mata pelajaran yang kamu ampu."
+        onOpenMateri={(mapel) => setMapelId(mapel.id)}
+      />
 
       <hr className={styles.divider} />
 

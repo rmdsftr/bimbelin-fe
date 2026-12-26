@@ -22,6 +22,7 @@ import type {
   PenilaianKomponen,
   PenilaianSiswa,
   PenilaianTutor,
+  RiwayatPenilaianParams,
 } from './types'
 import {
   hasErrors,
@@ -52,6 +53,8 @@ export const pertemuanKeys = {
   detail: (id: string) => [...pertemuanKeys.all, 'detail', id] as const,
   tutorDetail: (id: string) => [...pertemuanKeys.all, 'tutor-detail', id] as const,
   penilaian: (id: string) => [...pertemuanKeys.all, 'penilaian', id] as const,
+  riwayatPenilaian: (siswaId: string, params: RiwayatPenilaianParams) =>
+    [...pertemuanKeys.all, 'riwayat-penilaian', siswaId, params] as const,
 }
 
 export function usePertemuanList(params: PertemuanListParams) {
@@ -469,6 +472,43 @@ export function useTambahMateriPertemuan(
   return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
 }
 
+export function useRiwayatPenilaianSiswa(siswaId: string, params: RiwayatPenilaianParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: pertemuanKeys.riwayatPenilaian(siswaId, params),
+    queryFn: () => pertemuanApi.riwayatPenilaianSiswa(siswaId, params),
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    riwayat: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useAmbilIdRiwayatPenilaian(siswaId: string, { onError }: { onError: (message: string) => void }) {
+  const queryClient = useQueryClient()
+
+  return async (params: Omit<RiwayatPenilaianParams, 'page'>) => {
+    const ids: string[] = []
+    try {
+      for (let page = 1; ; page++) {
+        const pageParams = { ...params, page }
+        const list = await queryClient.fetchQuery({
+          queryKey: pertemuanKeys.riwayatPenilaian(siswaId, pageParams),
+          queryFn: () => pertemuanApi.riwayatPenilaianSiswa(siswaId, pageParams),
+        })
+        ids.push(...list.items.filter((item) => !item.sudahDilaporkan).map((item) => item.pertemuanSiswaId))
+        if (list.items.length === 0 || page * params.pageSize >= list.total) return ids
+      }
+    } catch (error) {
+      notifyError(onError, error)
+      return null
+    }
+  }
+}
+
 export function usePenilaianPertemuan(pertemuanId: string) {
   const { data, error, isPending } = useQuery({
     queryKey: pertemuanKeys.penilaian(pertemuanId),
@@ -515,14 +555,13 @@ const setPenilaian = (
 export function useBuatKomponenPenilaian(
   pertemuanId: string,
   pertemuanSiswaId: string,
-  tutorId: string,
   { onSuccess, onError }: Callbacks<void>,
 ) {
   const queryClient = useQueryClient()
   const [fieldErrors, setFieldErrors] = useState<KomponenPenilaianErrors>({})
 
   const mutation = useMutation({
-    mutationFn: (input: KomponenPenilaianInput) => pertemuanApi.createPenilaian(pertemuanSiswaId, tutorId, input),
+    mutationFn: (input: KomponenPenilaianInput) => pertemuanApi.createPenilaian(pertemuanSiswaId, input),
     onSuccess: async ({ message, data }) => {
       const exists = queryClient
         .getQueryData<PenilaianSiswa[]>(pertemuanKeys.penilaian(pertemuanId))

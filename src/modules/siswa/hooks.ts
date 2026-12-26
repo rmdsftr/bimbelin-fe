@@ -5,8 +5,10 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { siswaApi } from './api'
 import type {
   CreatedSiswa,
+  SiswaDetail,
   SiswaInput,
   SiswaListParams,
+  SiswaStatus,
   SiswaTarif,
   SiswaTarifInput,
   SiswaTarifJenjang,
@@ -58,6 +60,60 @@ export function useCreateSiswa({ onSuccess, onError }: Callbacks<CreatedSiswa>) 
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
 
   return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useUpdateSiswa(siswa: SiswaDetail, { onSuccess, onError }: Callbacks<SiswaDetail>) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<SiswaErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: (input: SiswaInput) => siswaApi.update(siswa, input),
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.all })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: SiswaInput) => {
+    const errors = validateSiswa(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof SiswaInput) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useUpdateSiswaStatus(id: string, { onSuccess, onError }: Callbacks<SiswaDetail>) {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: (status: SiswaStatus) => siswaApi.updateStatus(id, status),
+    onSuccess: ({ message, data }) => {
+      onSuccess(message, data)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.all })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+  return { updateStatus: (status: SiswaStatus) => mutation.mutate(status), isPending: mutation.isPending }
+}
+
+export function useDeleteSiswa(id: string, { onSuccess, onError }: Pick<Callbacks<void>, 'onError'> & { onSuccess: (message: string) => void }) {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: () => siswaApi.remove(id),
+    onSuccess: ({ message }) => {
+      onSuccess(message)
+      queryClient.removeQueries({ queryKey: siswaKeys.detail(id) })
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.summary() })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+  return { remove: () => mutation.mutate(), isPending: mutation.isPending }
 }
 
 export function useSekolahSuggestions(search: string, enabled: boolean) {

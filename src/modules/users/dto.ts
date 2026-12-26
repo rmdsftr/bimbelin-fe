@@ -15,6 +15,25 @@ export type UserListItemResponse = {
   status: 'aktif' | 'nonaktif'
 }
 
+export type UserDetailResponse = UserListItemResponse & {
+  no_hp: string | null
+  nama_bank: string | null
+  no_rekening: string | null
+  punya_password: boolean
+  google_terhubung: boolean
+  last_login_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type UpdateUserStatusRequest = {
+  status: 'aktif' | 'nonaktif'
+}
+
+export type UpdateUserRoleRequest = {
+  role: 'owner' | 'tutor'
+}
+
 export type CreateUserRequest = {
   nama: string
   email: string

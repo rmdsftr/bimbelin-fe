@@ -1,5 +1,6 @@
 import { Eye } from 'lucide-react'
 import { Avatar, Badge, Button, Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
+import { useSession } from '../hooks'
 import { roleLabel, statusLabel } from '../labels'
 import type { UserListItem } from '../types'
 import styles from './AkunTable.module.css'
@@ -8,6 +9,7 @@ type AkunTableProps = {
   users: UserListItem[]
   isPending: boolean
   skeletonRows: number
+  onDetail: (user: UserListItem) => void
 }
 
 const COLUMN_COUNT = 5
@@ -37,7 +39,9 @@ function SkeletonRow() {
   )
 }
 
-export function AkunTable({ users, isPending, skeletonRows }: AkunTableProps) {
+export function AkunTable({ users, isPending, skeletonRows, onDetail }: AkunTableProps) {
+  const { user: currentUser } = useSession()
+
   return (
     <Table className={styles.table} aria-busy={isPending || undefined}>
       <THead className={styles.head}>
@@ -77,10 +81,17 @@ export function AkunTable({ users, isPending, skeletonRows }: AkunTableProps) {
                 </Badge>
               </Td>
               <Td className={styles.actionCell}>
-                <Button variant="ghost" className={styles.detail} aria-label={`Lihat detail ${user.nama}`}>
-                  <Eye />
-                  <span className={styles.detailLabel}>Lihat detail</span>
-                </Button>
+                {user.id !== currentUser?.id && (
+                  <Button
+                    variant="ghost"
+                    className={styles.detail}
+                    aria-label={`Lihat detail ${user.nama}`}
+                    onClick={() => onDetail(user)}
+                  >
+                    <Eye />
+                    <span className={styles.detailLabel}>Lihat detail</span>
+                  </Button>
+                )}
               </Td>
             </Tr>
           ))

@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { isUnauthenticated, notifyError, toErrorMessage } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { usersApi } from './api'
-import type { CreateUserInput, UserListItem, UserListParams, UserOption } from './types'
+import type { CreateUserInput, Role, UserListItem, UserListParams, UserOption, UserStatus } from './types'
 import { hasErrors, validateCreateUser, type CreateUserErrors } from './validation'
 
 export const usersKeys = {
@@ -12,6 +12,7 @@ export const usersKeys = {
   lists: () => [...usersKeys.all, 'list'] as const,
   list: (params: UserListParams) => [...usersKeys.lists(), params] as const,
   summary: () => [...usersKeys.all, 'summary'] as const,
+  detail: (id: string) => [...usersKeys.all, 'detail', id] as const,
 }
 
 export const useMe = () =>
@@ -36,6 +37,19 @@ export function useUserSummary() {
 
   return {
     summary: data,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useUserDetail(id: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: usersKeys.detail(id),
+    queryFn: () => usersApi.detail(id),
+  })
+
+  return {
+    user: data,
     isPending,
     errorMessage: error ? toErrorMessage(error) : null,
   }
@@ -75,6 +89,62 @@ export function useUserOptions(search: string) {
     isLoading: isLoading || term !== keyword,
     errorMessage: error ? toErrorMessage(error) : null,
   }
+}
+
+type UserActionOptions = {
+  onSuccess: (message: string) => void
+  onError: (message: string) => void
+}
+
+export function useUpdateUserStatus(id: string, { onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (status: UserStatus) => usersApi.updateStatus(id, status),
+    onSuccess: ({ message, data }) => {
+      onSuccess(message)
+      queryClient.setQueryData(usersKeys.detail(id), data)
+      void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: usersKeys.summary() })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { updateStatus: (status: UserStatus) => mutation.mutate(status), isPending: mutation.isPending }
+}
+
+export function useUpdateUserRole(id: string, { onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (role: Role) => usersApi.updateRole(id, role),
+    onSuccess: ({ message, data }) => {
+      onSuccess(message)
+      queryClient.setQueryData(usersKeys.detail(id), data)
+      void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: usersKeys.summary() })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { updateRole: (role: Role) => mutation.mutate(role), isPending: mutation.isPending }
+}
+
+export function useDeleteUser(id: string, { onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: () => usersApi.remove(id),
+    onSuccess: ({ message }) => {
+      onSuccess(message)
+      queryClient.removeQueries({ queryKey: usersKeys.detail(id) })
+      void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
+      void queryClient.invalidateQueries({ queryKey: usersKeys.summary() })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { remove: () => mutation.mutate(), isPending: mutation.isPending }
 }
 
 type CreateUserOptions = {

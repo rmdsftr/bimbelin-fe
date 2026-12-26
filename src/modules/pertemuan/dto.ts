@@ -205,3 +205,38 @@ export type UpdatePenilaianSiswaRequest = {
 export type UpdateKomponenPenilaianRequest = {
   komponen_ids: string[]
 }
+
+export type RiwayatPenilaianSiswaResponse = {
+  items: {
+    pertemuan_siswa_id: string
+    pertemuan_id: string
+    tanggal: string
+    jam_mulai: string
+    jam_selesai: string
+    mapel_id: number
+    nama_mapel: string
+    sudah_dilaporkan: boolean
+    penilaian: {
+      penilaian_id: string
+      tutor_id: string
+      nama_tutor: string
+      catatan_tutor: string | null
+      created_at: string
+      updated_at: string
+      materi: {
+        materi_id: number
+        topik: string
+        komponen: {
+          komponen_id: string
+          urutan: number
+          komponen: string
+          capaian_siswa: string | null
+          nilai: number | null
+        }[]
+      }[]
+    }[]
+  }[]
+  total: number
+  page: number
+  page_size: number
+}

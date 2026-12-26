@@ -8,6 +8,8 @@ import type {
   SiswaSummaryResponse,
   CreateSiswaTarifRequest,
   CreateSiswaTarifResponse,
+  UpdateSiswaRequest,
+  UpdateSiswaStatusRequest,
   UpdateSiswaTarifRequest,
   UpdateSiswaTarifResponse,
   SiswaTarifResponse,
@@ -19,6 +21,7 @@ import type {
   SiswaInput,
   SiswaList,
   SiswaListParams,
+  SiswaStatus,
   SiswaSummary,
   SiswaTarif,
   SiswaTarifInput,
@@ -65,6 +68,31 @@ const toCreateSiswaRequest = (input: SiswaInput): CreateSiswaRequest => {
     alamat: optional(input.alamat),
     catatan: optional(input.catatan),
   }
+}
+
+const toUpdateSiswaRequest = (original: SiswaDetail, input: SiswaInput): UpdateSiswaRequest => {
+  const nama = input.nama.trim()
+  const kelas = input.kelas.trim()
+  const sekolah = input.sekolah.trim()
+  const optional = (value: string, current: string) => {
+    const next = value.trim()
+    return next === current ? undefined : next || null
+  }
+  const request: UpdateSiswaRequest = {
+    ...(nama !== original.nama && { nama_siswa: nama }),
+    ...((input.jenjangId !== original.jenjangId || kelas !== original.kelas) && {
+      jenjang_id: Number(input.jenjangId),
+      kelas: Number(kelas),
+    }),
+    ...(sekolah !== original.sekolah && { sekolah }),
+    nisn: optional(input.nisn, original.nisn),
+    nama_wali: optional(input.namaWali, original.wali.nama),
+    no_hp_wali: optional(input.noHpWali, original.wali.noHp),
+    email_wali: optional(input.emailWali, original.wali.email),
+    alamat: optional(input.alamat, original.wali.alamat),
+    catatan: optional(input.catatan, original.catatan),
+  }
+  return Object.fromEntries(Object.entries(request).filter(([, value]) => value !== undefined))
 }
 
 const toSiswaQuery = ({ search, jenjang, status, page, pageSize }: SiswaListParams) => {
@@ -126,6 +154,22 @@ export const siswaApi = {
       id: created.id,
       nama: created.nama_siswa,
     })),
+  update: async (original: SiswaDetail, input: SiswaInput) =>
+    mapResult(
+      await api.patch<SiswaDetailResponse>(
+        `/siswa/${encodeURIComponent(original.id)}`,
+        toUpdateSiswaRequest(original, input),
+      ),
+      toSiswaDetail,
+    ),
+  updateStatus: async (id: string, status: SiswaStatus) =>
+    mapResult(
+      await api.patch<SiswaDetailResponse>(`/siswa/status/${encodeURIComponent(id)}`, {
+        status,
+      } satisfies UpdateSiswaStatusRequest),
+      toSiswaDetail,
+    ),
+  remove: (id: string) => api.delete<void>(`/siswa/${encodeURIComponent(id)}`),
   tarif: async (id: string) =>
     (await api.get<SiswaTarifResponse[]>(`/siswa/tarif/${encodeURIComponent(id)}`)).map(toSiswaTarif),
   createTarif: async (id: string, input: SiswaTarifInput) =>

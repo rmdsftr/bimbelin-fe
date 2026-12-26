@@ -12,7 +12,7 @@ import type { CalonTagihan } from '../types'
 import { BuatTagihanForm } from './BuatTagihanForm'
 import styles from './CalonTagihanSection.module.css'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 
 export function CalonTagihanSection() {
   const [search, setSearch] = useState('')

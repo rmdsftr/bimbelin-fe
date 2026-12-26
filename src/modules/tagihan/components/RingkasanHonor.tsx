@@ -11,9 +11,10 @@ import styles from './RingkasanTagihan.module.css'
 
 type RingkasanHonorProps = {
   honor: HonorDetail
+  readOnly?: boolean
 }
 
-export function RingkasanHonor({ honor }: RingkasanHonorProps) {
+export function RingkasanHonor({ honor, readOnly = false }: RingkasanHonorProps) {
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
 
@@ -21,10 +22,12 @@ export function RingkasanHonor({ honor }: RingkasanHonorProps) {
     <SectionCard
       title="Ringkasan"
       action={
-        <Button variant="outline" className={styles.editButton} onClick={() => setFormOpen(true)}>
-          <Pencil />
-          Edit
-        </Button>
+        !readOnly && (
+          <Button variant="outline" className={styles.editButton} onClick={() => setFormOpen(true)}>
+            <Pencil />
+            Edit
+          </Button>
+        )
       }
     >
       <dl className={styles.ringkasan}>

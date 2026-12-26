@@ -10,6 +10,7 @@ import styles from './ModalForm.module.css'
 import tutorStyles from './TutorMapelForm.module.css'
 
 type TutorMapelFormProps = {
+  tutorId?: string
   mapel: Mapel[]
   mapelLoading: boolean
   onCancel: () => void
@@ -19,7 +20,14 @@ type TutorMapelFormProps = {
 
 const describedBy = (id: string, error?: string) => (error ? fieldErrorId(id) : undefined)
 
-export function TutorMapelForm({ mapel, mapelLoading, onCancel, onSuccess, onError }: TutorMapelFormProps) {
+export function TutorMapelForm({
+  tutorId,
+  mapel,
+  mapelLoading,
+  onCancel,
+  onSuccess,
+  onError,
+}: TutorMapelFormProps) {
   const [mapelId, setMapelId] = useState('')
   const [tutor, setTutor] = useState<UserOption[]>([])
   const [search, setSearch] = useState('')
@@ -32,7 +40,7 @@ export function TutorMapelForm({ mapel, mapelLoading, onCancel, onSuccess, onErr
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    submit({ mapelId, tutorIds: tutor.map((item) => item.id) })
+    submit({ mapelId, tutorIds: tutorId ? [tutorId] : tutor.map((item) => item.id) })
   }
 
   return (
@@ -61,35 +69,37 @@ export function TutorMapelForm({ mapel, mapelLoading, onCancel, onSuccess, onErr
           )}
         </FormField>
 
-        <FormField label="Tutor" htmlFor="tutor_mapel" error={fieldErrors.tutor}>
-          <MultiCombobox
-            id="tutor_mapel"
-            prefix={<UserRound />}
-            placeholder={tutor.length ? 'Tambah akun lain…' : 'Cari nama atau email akun…'}
-            selected={tutor}
-            options={tutorOptions}
-            getKey={(item) => item.id}
-            getLabel={(item) => item.nama}
-            renderOption={(item) => (
-              <span className={tutorStyles.option}>
-                <span className={tutorStyles.nama}>{item.nama}</span>
-                <span className={tutorStyles.email}>{item.email}</span>
-              </span>
-            )}
-            onAdd={(item) => {
-              setTutor((prev) => [...prev, item])
-              clearFieldError('tutor')
-            }}
-            onRemove={(item) => setTutor((prev) => prev.filter((selected) => selected.id !== item.id))}
-            search={search}
-            onSearchChange={setSearch}
-            loading={tutorLoading}
-            loadingText="Memuat akun…"
-            emptyText="Akun tidak ditemukan"
-            invalid={Boolean(fieldErrors.tutor)}
-            aria-describedby={describedBy('tutor_mapel', fieldErrors.tutor)}
-          />
-        </FormField>
+        {!tutorId && (
+          <FormField label="Tutor" htmlFor="tutor_mapel" error={fieldErrors.tutor}>
+            <MultiCombobox
+              id="tutor_mapel"
+              prefix={<UserRound />}
+              placeholder={tutor.length ? 'Tambah akun lain…' : 'Cari nama atau email akun…'}
+              selected={tutor}
+              options={tutorOptions}
+              getKey={(item) => item.id}
+              getLabel={(item) => item.nama}
+              renderOption={(item) => (
+                <span className={tutorStyles.option}>
+                  <span className={tutorStyles.nama}>{item.nama}</span>
+                  <span className={tutorStyles.email}>{item.email}</span>
+                </span>
+              )}
+              onAdd={(item) => {
+                setTutor((prev) => [...prev, item])
+                clearFieldError('tutor')
+              }}
+              onRemove={(item) => setTutor((prev) => prev.filter((selected) => selected.id !== item.id))}
+              search={search}
+              onSearchChange={setSearch}
+              loading={tutorLoading}
+              loadingText="Memuat akun…"
+              emptyText="Akun tidak ditemukan"
+              invalid={Boolean(fieldErrors.tutor)}
+              aria-describedby={describedBy('tutor_mapel', fieldErrors.tutor)}
+            />
+          </FormField>
+        )}
       </div>
 
       <footer className={styles.footer}>
