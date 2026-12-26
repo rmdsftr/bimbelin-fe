@@ -49,6 +49,9 @@ export class ApiError extends Error {
 
 export const isApiError = (err: unknown): err is ApiError => err instanceof ApiError
 
+export const isServerDown = (err: unknown) =>
+  isApiError(err) && [0, 502, 503, 504].includes(err.httpStatus)
+
 export const isUnauthenticated = (err: unknown) =>
   isApiError(err) && (err.status === 'UNAUTHORIZED' || err.status === 'TOKEN_EXPIRED')
 

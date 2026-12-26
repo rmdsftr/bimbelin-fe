@@ -49,7 +49,7 @@ export function RingkasanTagihan({ tagihan }: RingkasanTagihanProps) {
           </dd>
         </div>
         <div className={styles.catatan}>
-          <dt>Catatan</dt>
+          <dt>Catatan diskon</dt>
           <dd>{tagihan.catatan || '-'}</dd>
         </div>
       </dl>

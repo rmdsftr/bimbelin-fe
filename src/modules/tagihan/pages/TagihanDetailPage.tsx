@@ -33,7 +33,7 @@ export function TagihanDetailPage() {
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
-        <Breadcrumbs items={[{ label: 'Tagihan & Pembayaran', to: '/owner/tagihan' }, { label: currentLabel }]} />
+        <Breadcrumbs items={[{ label: 'Tagihan & Honor', to: '/owner/tagihan' }, { label: currentLabel }]} />
         {!isMobile && aksi}
       </div>
 

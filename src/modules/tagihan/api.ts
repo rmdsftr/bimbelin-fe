@@ -1,20 +1,35 @@
 import { api, mapResult } from '@/shared/api'
+import { toPenyesuaian } from './validation'
 import type {
+  CalonHonorResponse,
   CalonTagihanResponse,
+  CatatPembayaranHonorRequest,
   CatatPembayaranRequest,
+  CreateHonorRequest,
   CreateTagihanRequest,
+  HonorListResponse,
+  HonorResponse,
   TagihanListResponse,
+  TambahItemHonorRequest,
   TagihanResponse,
   TambahItemTagihanRequest,
+  UpdateHonorRequest,
   UpdateTagihanRequest,
   UpdateTagihanStatusRequest,
 } from './dto'
 import type {
+  CalonHonorList,
+  CalonHonorParams,
   CalonTagihanList,
   CatatPembayaranInput,
   CalonTagihanParams,
+  CreateHonorInput,
+  EditHonorInput,
+  HonorDetail,
   CreateTagihanInput,
   EditTagihanInput,
+  HonorList,
+  HonorListParams,
   TagihanDetail,
   TagihanList,
   TagihanListParams,
@@ -172,6 +187,139 @@ export const tagihanApi = {
         diskon: input.diskon ? Number(input.diskon) : 0,
         catatan: input.catatan.trim() || null,
       } satisfies CreateTagihanRequest),
+      () => undefined,
+    ),
+}
+
+const toCalonHonorList = (dto: CalonHonorResponse): CalonHonorList => ({
+  items: dto.items.map((item) => ({
+    tutorId: item.tutor_id,
+    nama: item.nama_tutor,
+    jumlahPertemuan: item.jumlah_pertemuan,
+    subtotal: Number(item.subtotal),
+    pertemuan: item.pertemuan.map((pertemuan) => ({
+      id: pertemuan.pertemuan_tutor_id,
+      pertemuanId: pertemuan.pertemuan_id,
+      mapel: pertemuan.nama_mapel,
+      tanggal: pertemuan.tanggal,
+      jamMulai: pertemuan.jam_mulai,
+      jamSelesai: pertemuan.jam_selesai,
+      honor: Number(pertemuan.honor),
+      honorTambahan: Number(pertemuan.honor_tambahan),
+      jumlah: Number(pertemuan.jumlah),
+    })),
+  })),
+  total: dto.total,
+})
+
+const toHonorList = (dto: HonorListResponse): HonorList => ({
+  items: dto.items.map((item) => ({
+    id: item.honor_id,
+    nomor: item.nomor,
+    tanggal: item.tanggal,
+    status: item.status,
+    statusPembayaran: item.status_pembayaran,
+    namaTutor: item.tutor.nama_tutor,
+    total: Number(item.total),
+    jumlahItem: item.jumlah_item,
+  })),
+  total: dto.total,
+})
+
+const toHonorDetail = (dto: HonorResponse): HonorDetail => ({
+  id: dto.honor_id,
+  nomor: dto.nomor,
+  tanggal: dto.tanggal,
+  status: dto.status,
+  statusPembayaran: dto.status_pembayaran,
+  tutor: {
+    id: dto.tutor.tutor_id,
+    nama: dto.tutor.nama_tutor,
+    noHp: dto.tutor.no_hp,
+    namaBank: dto.tutor.nama_bank,
+    noRekening: dto.tutor.no_rekening,
+  },
+  subtotal: Number(dto.subtotal),
+  penyesuaian: Number(dto.penyesuaian),
+  total: Number(dto.total),
+  terbayar: Number(dto.terbayar),
+  sisa: Number(dto.sisa),
+  catatan: dto.catatan,
+  dibuatOleh: dto.dibuat_oleh?.nama ?? null,
+  item: dto.item.map((item) => ({
+    id: item.honor_item_id,
+    pertemuanId: item.pertemuan_id,
+    mapel: item.nama_mapel,
+    tanggal: item.tanggal,
+    jamMulai: item.jam_mulai,
+    jamSelesai: item.jam_selesai,
+    honor: Number(item.honor),
+    honorTambahan: Number(item.honor_tambahan),
+    jumlah: Number(item.jumlah),
+  })),
+  pembayaran: dto.pembayaran.map((item) => ({
+    id: item.pembayaran_id,
+    tanggalBayar: item.tanggal_bayar,
+    jumlah: Number(item.jumlah),
+    catatan: item.catatan,
+    dicatatOleh: item.dicatat_oleh?.nama ?? null,
+  })),
+})
+
+const honorPath = (id: string) => `/honor/${encodeURIComponent(id)}`
+
+export const honorApi = {
+  detail: async (id: string) => toHonorDetail(await api.get<HonorResponse>(honorPath(id))),
+  finalkan: async (id: string) =>
+    mapResult(
+      await api.patch<HonorResponse>(`${honorPath(id)}/status`, {
+        status: 'final',
+      } satisfies UpdateTagihanStatusRequest),
+      toHonorDetail,
+    ),
+  update: async (id: string, input: EditHonorInput) =>
+    mapResult(
+      await api.patch<HonorResponse>(honorPath(id), {
+        ...(input.penyesuaian !== undefined && { penyesuaian: toPenyesuaian(input.penyesuaian) }),
+        catatan: input.catatan.trim() || null,
+      } satisfies UpdateHonorRequest),
+      toHonorDetail,
+    ),
+  tambahItem: async (id: string, pertemuanTutorIds: string[]) =>
+    mapResult(
+      await api.post<HonorResponse>(`${honorPath(id)}/item`, {
+        pertemuan_tutor_ids: pertemuanTutorIds,
+      } satisfies TambahItemHonorRequest),
+      toHonorDetail,
+    ),
+  keluarkanItem: async (id: string, itemId: string) =>
+    mapResult(
+      await api.delete<HonorResponse>(`${honorPath(id)}/item/${encodeURIComponent(itemId)}`),
+      toHonorDetail,
+    ),
+  catatPembayaran: async (id: string, input: CatatPembayaranInput) =>
+    mapResult(
+      await api.post<HonorResponse>('/honor/pembayaran', {
+        honor_id: id,
+        jumlah: Number(input.jumlah),
+        ...(input.tanggalBayar && { tanggal_bayar: input.tanggalBayar }),
+        catatan: input.catatan.trim() || null,
+      } satisfies CatatPembayaranHonorRequest),
+      toHonorDetail,
+    ),
+  remove: async (id: string) => mapResult(await api.delete<unknown>(honorPath(id)), () => undefined),
+  calon: async (params: CalonHonorParams) =>
+    toCalonHonorList(await api.get<CalonHonorResponse>(`/honor/calon?${toCalonTagihanQuery(params)}`)),
+  list: async (params: HonorListParams) =>
+    toHonorList(await api.get<HonorListResponse>(`/honor?${toTagihanQuery(params)}`)),
+  create: async (input: CreateHonorInput) =>
+    mapResult(
+      await api.post<HonorResponse>('/honor', {
+        tutor_id: input.tutorId,
+        pertemuan_tutor_ids: input.pertemuanTutorIds,
+        penyesuaian: toPenyesuaian(input.penyesuaian),
+        catatan: input.catatan.trim() || null,
+      } satisfies CreateHonorRequest),
       () => undefined,
     ),
 }

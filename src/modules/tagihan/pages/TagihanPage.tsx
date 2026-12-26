@@ -1,15 +1,16 @@
 import { useSearchParams } from 'react-router'
 import { TabPanel, Tabs } from '@/shared/ui'
+import { CalonHonorSection } from '../components/CalonHonorSection'
 import { CalonTagihanSection } from '../components/CalonTagihanSection'
-import { PembayaranSection } from '../components/PembayaranSection'
+import { HonorSection } from '../components/HonorSection'
 import { TagihanSection } from '../components/TagihanSection'
 import styles from './TagihanPage.module.css'
 
 type TabValue = 'tagihan' | 'pembayaran'
 
 const TABS: { value: TabValue; label: string }[] = [
-  { value: 'tagihan', label: 'Tagihan' },
-  { value: 'pembayaran', label: 'Pembayaran' },
+  { value: 'tagihan', label: 'Pembayaran Tagihan Siswa' },
+  { value: 'pembayaran', label: 'Pembayaran Honor Tutor' },
 ]
 
 const TABS_ID = 'tagihan-pembayaran'
@@ -31,11 +32,11 @@ export function TagihanPage() {
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <h1 className={styles.title}>Tagihan &amp; Pembayaran</h1>
+        <h1 className={styles.title}>Tagihan &amp; Honor</h1>
         <p className={styles.subtitle}>Kelola tagihan siswa dan pembayaran tutor di Bimbelin</p>
       </header>
 
-      <Tabs id={TABS_ID} tabs={TABS} value={tab} onChange={changeTab} aria-label="Bagian tagihan dan pembayaran" />
+      <Tabs id={TABS_ID} tabs={TABS} value={tab} onChange={changeTab} aria-label="Bagian tagihan dan honor" />
 
       {tab === 'tagihan' && (
         <TabPanel id={TABS_ID} value="tagihan" className={styles.panel}>
@@ -46,7 +47,9 @@ export function TagihanPage() {
       )}
       {tab === 'pembayaran' && (
         <TabPanel id={TABS_ID} value="pembayaran" className={styles.panel}>
-          <PembayaranSection />
+          <CalonHonorSection />
+          <hr className={styles.divider} />
+          <HonorSection />
         </TabPanel>
       )}
     </div>

@@ -4,7 +4,7 @@ import { OwnerDashboardPage } from '@/modules/dashboard'
 import { LogAktivitasPage } from '@/modules/log-aktivitas'
 import { PertemuanDetailPage, PertemuanPage } from '@/modules/pertemuan'
 import { DataSiswaPage, SiswaDetailPage } from '@/modules/siswa'
-import { TagihanDetailPage, TagihanPage } from '@/modules/tagihan'
+import { HonorDetailPage, TagihanDetailPage, TagihanPage } from '@/modules/tagihan'
 import { KelolaAkunPage } from '@/modules/users'
 import { RequireRole } from '../guards'
 import { OwnerLayout } from '../layouts/OwnerLayout'
@@ -25,6 +25,7 @@ export const ownerRoutes: RouteObject = {
         { path: 'pertemuan/:id', element: <PertemuanDetailPage /> },
         { path: 'tagihan', element: <TagihanPage /> },
         { path: 'tagihan/:id', element: <TagihanDetailPage /> },
+        { path: 'tagihan/honor/:id', element: <HonorDetailPage /> },
         { path: 'log-aktivitas', element: <LogAktivitasPage /> },
       ],
     },

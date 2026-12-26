@@ -1,23 +1,32 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { notifyError, toErrorMessage } from '@/shared/api'
-import { tagihanApi } from './api'
+import { honorApi, tagihanApi } from './api'
 import type {
+  CalonHonorParams,
   CalonTagihanParams,
   CatatPembayaranInput,
+  CreateHonorInput,
   CreateTagihanInput,
+  EditHonorInput,
   EditTagihanInput,
+  HonorDetail,
+  HonorListParams,
   TagihanDetail,
   TagihanListParams,
 } from './types'
 import {
   hasErrors,
+  validateBuatHonor,
   validateBuatTagihan,
   validateCatatPembayaran,
+  validateEditHonor,
   validateEditTagihan,
   validateTambahItemTagihan,
+  type BuatHonorErrors,
   type BuatTagihanErrors,
   type CatatPembayaranErrors,
+  type EditHonorErrors,
   type EditTagihanErrors,
   type TambahItemTagihanErrors,
 } from './validation'
@@ -195,7 +204,197 @@ export function useCatatPembayaran(tagihan: TagihanDetail, hariIni: string, call
   )
 
   const submit = (input: CatatPembayaranInput) => {
-    const errors = validateCatatPembayaran(input, { sisa: tagihan.sisa, tanggalTagihan: tagihan.tanggal, hariIni })
+    const errors = validateCatatPembayaran(input, {
+      sisa: tagihan.sisa,
+      tanggalDokumen: tagihan.tanggal,
+      hariIni,
+      jenis: 'tagihan',
+    })
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof CatatPembayaranErrors) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export const honorKeys = {
+  all: ['honor'] as const,
+  calon: (params: CalonHonorParams) => [...honorKeys.all, 'calon', params] as const,
+  list: (params: HonorListParams) => [...honorKeys.all, 'list', params] as const,
+  detail: (id: string) => [...honorKeys.all, 'detail', id] as const,
+}
+
+export function useHonorDetail(id: string) {
+  const { data, error, isPending } = useQuery({
+    queryKey: honorKeys.detail(id),
+    queryFn: () => honorApi.detail(id),
+  })
+
+  return { honor: data, isPending, errorMessage: error ? toErrorMessage(error) : null }
+}
+
+export function useCalonHonor(params: CalonHonorParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: honorKeys.calon(params),
+    queryFn: () => honorApi.calon(params),
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    calon: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useHonorList(params: HonorListParams) {
+  const { data, error, isPending } = useQuery({
+    queryKey: honorKeys.list(params),
+    queryFn: () => honorApi.list(params),
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    honor: data?.items ?? [],
+    total: data?.total ?? 0,
+    isPending,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useBuatHonor(subtotal: number, { onSuccess, onError }: Callbacks) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<BuatHonorErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: honorApi.create,
+    onSuccess: ({ message }) => {
+      queryClient.invalidateQueries({ queryKey: honorKeys.all })
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: CreateHonorInput) => {
+    const errors = validateBuatHonor(input, subtotal)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof BuatHonorErrors) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+const invalidateDaftarHonor = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: honorKeys.all, predicate: (query) => query.queryKey[1] !== 'detail' })
+
+function useUbahHonor<TInput>(
+  id: string,
+  mutationFn: (input: TInput) => Promise<{ data: HonorDetail; message: string }>,
+  { onSuccess, onError }: Callbacks,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: ({ data, message }) => {
+      queryClient.setQueryData(honorKeys.detail(id), data)
+      invalidateDaftarHonor(queryClient)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+}
+
+export function useFinalkanHonor(id: string, callbacks: Callbacks) {
+  const mutation = useUbahHonor(id, () => honorApi.finalkan(id), callbacks)
+  return { finalkan: () => mutation.mutate(undefined), isPending: mutation.isPending }
+}
+
+export function useEditHonor(honor: HonorDetail, callbacks: Callbacks) {
+  const [fieldErrors, setFieldErrors] = useState<EditHonorErrors>({})
+  const mutation = useUbahHonor(honor.id, (input: EditHonorInput) => honorApi.update(honor.id, input), callbacks)
+
+  const submit = (input: EditHonorInput) => {
+    const errors = validateEditHonor(input, honor.subtotal)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(input)
+  }
+
+  const clearFieldError = (field: keyof EditHonorErrors) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useTambahItemHonor(id: string, callbacks: Callbacks) {
+  const [fieldErrors, setFieldErrors] = useState<TambahItemTagihanErrors>({})
+  const mutation = useUbahHonor(id, (ids: string[]) => honorApi.tambahItem(id, ids), callbacks)
+
+  const submit = (pertemuanTutorIds: string[]) => {
+    const errors = validateTambahItemTagihan(pertemuanTutorIds)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(pertemuanTutorIds)
+  }
+
+  const clearFieldError = (field: keyof TambahItemTagihanErrors) =>
+    setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useKeluarkanItemHonor(id: string, callbacks: Callbacks) {
+  const mutation = useUbahHonor(id, (itemId: string) => honorApi.keluarkanItem(id, itemId), callbacks)
+  return { keluarkan: (itemId: string) => mutation.mutate(itemId), isPending: mutation.isPending }
+}
+
+export function useHapusHonor(id: string, { onSuccess, onError }: Callbacks) {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: () => honorApi.remove(id),
+    onSuccess: ({ message }) => {
+      queryClient.removeQueries({ queryKey: honorKeys.detail(id) })
+      invalidateDaftarHonor(queryClient)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+  return { hapus: () => mutation.mutate(), isPending: mutation.isPending }
+}
+
+export function useCalonPertemuanTutor(tutorId: string, namaTutor: string) {
+  const { calon, isPending, errorMessage } = useCalonHonor({ search: namaTutor, page: 1, pageSize: 100 })
+  return {
+    pertemuan: calon.find((item) => item.tutorId === tutorId)?.pertemuan ?? [],
+    isPending,
+    errorMessage,
+  }
+}
+
+export function useCatatPembayaranHonor(honor: HonorDetail, hariIni: string, callbacks: Callbacks) {
+  const [fieldErrors, setFieldErrors] = useState<CatatPembayaranErrors>({})
+  const mutation = useUbahHonor(
+    honor.id,
+    (input: CatatPembayaranInput) => honorApi.catatPembayaran(honor.id, input),
+    callbacks,
+  )
+
+  const submit = (input: CatatPembayaranInput) => {
+    const errors = validateCatatPembayaran(input, {
+      sisa: honor.sisa,
+      tanggalDokumen: honor.tanggal,
+      hariIni,
+      jenis: 'honor',
+    })
     setFieldErrors(errors)
     if (hasErrors(errors)) return
     mutation.mutate(input)

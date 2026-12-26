@@ -123,3 +123,96 @@ export type CatatPembayaranInput = {
   tanggalBayar: string
   catatan: string
 }
+
+export type CalonHonorPertemuan = {
+  id: string
+  pertemuanId: string
+  mapel: string
+  tanggal: string
+  jamMulai: string
+  jamSelesai: string
+  honor: number
+  honorTambahan: number
+  jumlah: number
+}
+
+export type CalonHonor = {
+  tutorId: string
+  nama: string
+  jumlahPertemuan: number
+  subtotal: number
+  pertemuan: CalonHonorPertemuan[]
+}
+
+export type CalonHonorList = {
+  items: CalonHonor[]
+  total: number
+}
+
+export type CalonHonorParams = CalonTagihanParams
+
+export type Honor = {
+  id: string
+  nomor: string
+  tanggal: string
+  status: TagihanStatus
+  statusPembayaran: StatusPembayaran
+  namaTutor: string
+  total: number
+  jumlahItem: number
+}
+
+export type HonorList = {
+  items: Honor[]
+  total: number
+}
+
+export type HonorListParams = TagihanListParams
+
+export type CreateHonorInput = {
+  tutorId: string
+  pertemuanTutorIds: string[]
+  penyesuaian: string
+  catatan: string
+}
+
+export type HonorItem = {
+  id: string
+  pertemuanId: string
+  mapel: string
+  tanggal: string
+  jamMulai: string
+  jamSelesai: string
+  honor: number
+  honorTambahan: number
+  jumlah: number
+}
+
+export type HonorDetail = {
+  id: string
+  nomor: string
+  tanggal: string
+  status: TagihanStatus
+  statusPembayaran: StatusPembayaran
+  tutor: {
+    id: string
+    nama: string
+    noHp: string | null
+    namaBank: string | null
+    noRekening: string | null
+  }
+  subtotal: number
+  penyesuaian: number
+  total: number
+  terbayar: number
+  sisa: number
+  catatan: string | null
+  dibuatOleh: string | null
+  item: HonorItem[]
+  pembayaran: Pembayaran[]
+}
+
+export type EditHonorInput = {
+  penyesuaian?: string
+  catatan: string
+}

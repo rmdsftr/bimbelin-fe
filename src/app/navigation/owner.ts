@@ -15,6 +15,6 @@ export const ownerNav: NavItem[] = [
   { to: '/owner/siswa', label: 'Data Siswa', icon: GraduationCap },
   { to: '/owner/bahan-ajar', label: 'Bahan Ajar', icon: BookOpenText },
   { to: '/owner/pertemuan', label: 'Pertemuan', icon: CalendarCheck },
-  { to: '/owner/tagihan', label: 'Tagihan & Pembayaran', icon: ReceiptText },
+  { to: '/owner/tagihan', label: 'Tagihan & Honor', icon: ReceiptText },
   { to: '/owner/log-aktivitas', label: 'Log Aktivitas', icon: History },
 ]
