@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
+import { useMenuPlacement } from '@/shared/hooks/useMenuPlacement'
 import { Button, Chip, Input } from '@/shared/ui'
 import { periodeLabel, periodePresetOptions, type PeriodeFilter as Periode } from '../labels'
 import styles from './PeriodeFilter.module.css'
@@ -14,7 +15,9 @@ export function PeriodeFilter({ value, onChange }: PeriodeFilterProps) {
   const [dari, setDari] = useState('')
   const [sampai, setSampai] = useState('')
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  useMenuPlacement(open, root, menu)
   const dariId = useId()
   const sampaiId = useId()
   const invalid = Boolean(dari && sampai && dari > sampai)
@@ -67,7 +70,7 @@ export function PeriodeFilter({ value, onChange }: PeriodeFilterProps) {
       </Chip>
 
       {open && (
-        <div id={menuId} className={styles.menu} role="dialog" aria-label="Periode">
+        <div ref={menu} id={menuId} className={styles.menu} role="dialog" aria-label="Periode">
           <div role="menu" aria-label="Pilihan periode">
             {periodePresetOptions.map((option) => (
               <button

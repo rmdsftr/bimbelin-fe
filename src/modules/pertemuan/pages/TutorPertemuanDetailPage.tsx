@@ -77,10 +77,10 @@ export function TutorPertemuanDetailPage() {
     <div className={styles.page}>
       <div className={styles.topBar}>
         <Breadcrumbs items={[{ label: 'Pertemuan', to: '/tutor/pertemuan' }, { label: currentLabel }]} />
-        {editable && (
+        {pertemuan && (
           <Button variant="outline-primary" onClick={() => setProgresOpen(true)}>
             <ListChecks />
-            Progres
+            {editable ? 'Progres' : 'Riwayat'}
           </Button>
         )}
       </div>
@@ -156,12 +156,13 @@ export function TutorPertemuanDetailPage() {
         </>
       )}
 
-      {pertemuan && editable && (
+      {pertemuan && (
         <Drawer
           open={progresOpen}
           onClose={() => setProgresOpen(false)}
           title="Progres Pertemuan"
           footer={
+            editable &&
             pertemuan.progres.dokumentasi > 0 && (
               <PertemuanSelesaiButton
                 pertemuanId={pertemuan.id}

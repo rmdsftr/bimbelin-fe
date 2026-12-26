@@ -79,12 +79,12 @@ export function PertemuanDetailPage() {
     <div className={styles.page}>
       <div className={styles.topBar}>
         <Breadcrumbs items={[{ label: 'Pertemuan', to: '/owner/pertemuan' }, { label: currentLabel }]} />
-        {editable && pertemuan && (
+        {pertemuan && (
           <div className={styles.actions}>
-            <BatalkanPertemuanButton pertemuanId={pertemuan.id} onBatal={() => changeTab('info')} />
+            {editable && <BatalkanPertemuanButton pertemuanId={pertemuan.id} onBatal={() => changeTab('info')} />}
             <Button variant="outline-primary" onClick={() => setProgresOpen(true)}>
               <ListChecks />
-              Progres
+              {editable ? 'Progres' : 'Riwayat'}
             </Button>
           </div>
         )}
@@ -176,12 +176,13 @@ export function PertemuanDetailPage() {
         </>
       )}
 
-      {pertemuan && editable && (
+      {pertemuan && (
         <Drawer
           open={progresOpen}
           onClose={() => setProgresOpen(false)}
           title="Progres Pertemuan"
           footer={
+            editable &&
             pertemuan.progres.dokumentasi > 0 && (
               <PertemuanSelesaiButton
                 pertemuanId={pertemuan.id}

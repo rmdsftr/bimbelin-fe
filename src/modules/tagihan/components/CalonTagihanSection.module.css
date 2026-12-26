@@ -1,0 +1,157 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.addButton {
+  flex-shrink: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.search {
+  flex: 1 1 260px;
+  max-width: 360px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color 0.15s;
+}
+
+.card:hover,
+.expanded {
+  border-color: var(--color-border-strong);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.check {
+  display: flex;
+  flex-shrink: 0;
+  padding-left: 16px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px 14px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  border-radius: var(--radius-lg);
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.avatar {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nama {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.subtotal {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--color-text-muted);
+  transition: transform 0.15s;
+}
+
+.expanded .chevron {
+  transform: rotate(180deg);
+}
+
+.body {
+  border-top: 1px solid var(--color-border);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  border-radius: var(--radius-lg);
+}
+
+.empty {
+  padding: 32px 16px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .addButton {
+    width: 100%;
+  }
+
+  .search {
+    max-width: none;
+  }
+}

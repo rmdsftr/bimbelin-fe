@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
+import { useMenuPlacement } from '@/shared/hooks/useMenuPlacement'
 import { Chip } from '@/shared/ui/Chip'
 import styles from './FilterDropdown.module.css'
 
@@ -23,7 +24,9 @@ export function FilterDropdown<T extends string>({
 }: FilterDropdownProps<T>) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  useMenuPlacement(open, root, menu)
   const selected = options.find((option) => option.value === value) ?? options[0]
   const isFiltered = value !== options[0]?.value
 
@@ -60,7 +63,7 @@ export function FilterDropdown<T extends string>({
       </Chip>
 
       {open && (
-        <div id={menuId} className={styles.menu} role="menu" aria-label={label}>
+        <div ref={menu} id={menuId} className={styles.menu} role="menu" aria-label={label}>
           {options.map((option) => (
             <button
               key={option.value}

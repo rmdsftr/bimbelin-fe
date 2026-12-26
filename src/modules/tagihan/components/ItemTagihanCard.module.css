@@ -1,0 +1,47 @@
+.addButton {
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--text-sm);
+}
+
+.addButton svg {
+  width: 14px;
+  height: 14px;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.footRow td {
+  height: 44px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
+  color: var(--color-text-muted);
+}
+
+.totalRow td {
+  height: 48px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
+  background: var(--color-surface-muted);
+  font-weight: 700;
+}
+
+.actionsCell {
+  width: 1%;
+  text-align: right;
+}
+
+.action {
+  width: 32px;
+  height: 32px;
+}
+
+.action.danger:hover {
+  border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-border));
+  background: var(--color-danger-subtle);
+  color: var(--color-danger-text);
+}
