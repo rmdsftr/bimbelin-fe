@@ -1,0 +1,164 @@
+.chart {
+  --tooltip-width: 216px;
+
+  display: grid;
+  flex: 1;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 24px 20px 44px;
+}
+
+.loading {
+  flex: 1;
+  min-height: 228px;
+  padding: 24px 20px;
+}
+
+.axis {
+  position: relative;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  right: 0;
+  white-space: nowrap;
+  transform: translateY(50%);
+}
+
+.plot {
+  position: relative;
+  min-height: 160px;
+}
+
+.grid {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.groups {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.group:hover,
+.group:focus-visible {
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+
+.bar {
+  width: min(24px, 36%);
+  border-radius: 4px 4px 0 0;
+}
+
+.masuk {
+  background: var(--color-secondary);
+}
+
+.keluar {
+  background: var(--color-primary);
+}
+
+.bulan {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: var(--center);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  transform: translateX(-50%);
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(var(--peak) + 8px);
+  left: clamp(0px, calc(var(--center) - var(--tooltip-width) / 2), calc(100% - var(--tooltip-width)));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: var(--tooltip-width);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--text-sm);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.group:hover .tooltip,
+.group:focus-visible .tooltip {
+  opacity: 1;
+}
+
+.groups:hover .group:not(:hover) .tooltip {
+  opacity: 0;
+}
+
+.tooltipTitle {
+  font-weight: 600;
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+
+.tooltipRow strong {
+  margin-left: auto;
+  color: var(--color-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.key {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+@media (max-width: 1199px) {
+  .plot {
+    min-height: 240px;
+  }
+
+  .loading {
+    min-height: 308px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart {
+    padding: 20px 16px 40px;
+  }
+
+  .plot {
+    min-height: 200px;
+  }
+
+  .loading {
+    min-height: 260px;
+    padding: 20px 16px;
+  }
+}

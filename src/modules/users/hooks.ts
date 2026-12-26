@@ -1,10 +1,29 @@
 import { useState } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { isUnauthenticated, notifyError, toErrorMessage } from '@/shared/api'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { isApiError, isUnauthenticated, notifyError, toErrorMessage } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { usersApi } from './api'
-import type { CreateUserInput, Role, UserListItem, UserListParams, UserOption, UserStatus } from './types'
-import { hasErrors, validateCreateUser, type CreateUserErrors } from './validation'
+import type {
+  CreateUserInput,
+  Me,
+  NewPasswordInput,
+  Role,
+  UserData,
+  UserDataInput,
+  UserDetail,
+  UserListItem,
+  UserListParams,
+  UserOption,
+  UserStatus,
+} from './types'
+import {
+  hasErrors,
+  validateCreateUser,
+  validateNama,
+  validateNewPassword,
+  type CreateUserErrors,
+  type NewPasswordErrors,
+} from './validation'
 
 export const usersKeys = {
   all: ['users'] as const,
@@ -128,6 +147,126 @@ export function useUpdateUserRole(id: string, { onSuccess, onError }: UserAction
   })
 
   return { updateRole: (role: Role) => mutation.mutate(role), isPending: mutation.isPending }
+}
+
+const syncProfil = (queryClient: QueryClient, user: UserDetail) => {
+  queryClient.setQueryData(usersKeys.detail(user.id), user)
+  void queryClient.invalidateQueries({ queryKey: usersKeys.lists() })
+  return queryClient.invalidateQueries({ queryKey: usersKeys.me() })
+}
+
+const changed = <T>(next: T, current: T) => (next === current ? undefined : next)
+
+const toUserDataChanges = (user: Me, input: UserDataInput): Partial<UserData> => ({
+  nama: changed(input.nama.trim(), user.nama),
+  noHp: changed(input.noHp.trim() || null, user.noHp),
+  namaBank: changed(input.namaBank.trim() || null, user.namaBank),
+  noRekening: changed(input.noRekening.trim() || null, user.noRekening),
+})
+
+type UpdateUserDataOptions = UserActionOptions & {
+  onUnchanged: () => void
+}
+
+export function useUpdateUserData(user: Me, { onSuccess, onError, onUnchanged }: UpdateUserDataOptions) {
+  const queryClient = useQueryClient()
+  const [namaError, setNamaError] = useState<string>()
+
+  const mutation = useMutation({
+    mutationFn: (changes: Partial<UserData>) => usersApi.updateData(user.id, changes),
+    onSuccess: async ({ message, data }) => {
+      await syncProfil(queryClient, data)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (input: UserDataInput) => {
+    const error = validateNama(input.nama)
+    setNamaError(error)
+    if (error) return
+
+    const changes = toUserDataChanges(user, input)
+    if (Object.values(changes).every((value) => value === undefined)) {
+      onUnchanged()
+      return
+    }
+    mutation.mutate(changes)
+  }
+
+  return {
+    submit,
+    namaError,
+    clearNamaError: () => setNamaError(undefined),
+    isPending: mutation.isPending,
+  }
+}
+
+export function useUpdateUserFoto(id: string, { onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: (foto: File) => usersApi.updateFoto(id, foto),
+    onSuccess: async ({ message, data }) => {
+      await syncProfil(queryClient, data)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { updateFoto: (foto: File) => mutation.mutate(foto), isPending: mutation.isPending }
+}
+
+export function useDeleteUserFoto(id: string, { onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: () => usersApi.removeFoto(id),
+    onSuccess: async ({ message, data }) => {
+      await syncProfil(queryClient, data)
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { removeFoto: () => mutation.mutate(), isPending: mutation.isPending }
+}
+
+export function useUpdatePassword({ onSuccess, onError }: UserActionOptions) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<NewPasswordErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: usersApi.updatePassword,
+    onSuccess: async ({ message }) => {
+      await queryClient.cancelQueries({ queryKey: usersKeys.me() })
+      onSuccess(message)
+      queryClient.setQueryData(usersKeys.me(), null)
+    },
+    onError: (error) => {
+      notifyError(onError, error)
+      if (isApiError(error) && error.status === 'CONFLICT') {
+        void queryClient.invalidateQueries({ queryKey: usersKeys.me() })
+      }
+    },
+  })
+
+  const submit = (input: NewPasswordInput) => {
+    const errors = validateNewPassword(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+
+    mutation.mutate({
+      passwordBaru: input.passwordBaru,
+      passwordLama: input.passwordLama,
+      idToken: input.idToken ?? undefined,
+    })
+  }
+
+  const clearFieldError = (field: keyof NewPasswordInput) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
 }
 
 export function useDeleteUser(id: string, { onSuccess, onError }: UserActionOptions) {

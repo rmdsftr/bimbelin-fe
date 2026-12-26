@@ -3,17 +3,19 @@ import { TutorBahanAjarPage } from '@/modules/bahan-ajar'
 import { TutorDashboardPage } from '@/modules/dashboard'
 import { TutorPertemuanDetailPage, TutorPertemuanPage } from '@/modules/pertemuan'
 import { PembayaranPage, TutorHonorDetailPage } from '@/modules/tagihan'
+import { ProfilPage } from '@/modules/users'
 import { RequireRole } from '../guards'
 import { TutorLayout } from '../layouts/TutorLayout'
 
 export const tutorRoutes: RouteObject = {
   path: '/tutor',
-  element: <RequireRole role="tutor" />,
+  element: <RequireRole roles={['tutor', 'owner']} />,
   children: [
     {
       element: <TutorLayout />,
       children: [
         { index: true, element: <TutorDashboardPage /> },
+        { path: 'profil', element: <ProfilPage /> },
         { path: 'bahan-ajar', element: <TutorBahanAjarPage /> },
         { path: 'pertemuan', element: <TutorPertemuanPage /> },
         { path: 'pertemuan/:id', element: <TutorPertemuanDetailPage /> },

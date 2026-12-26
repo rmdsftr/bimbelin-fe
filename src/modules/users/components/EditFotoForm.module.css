@@ -1,0 +1,24 @@
+.body {
+  display: grid;
+  place-items: center;
+  gap: 24px;
+  padding: 28px 24px;
+}
+
+.foto {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.aksi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.aksi .hapus {
+  color: var(--color-danger-text);
+}

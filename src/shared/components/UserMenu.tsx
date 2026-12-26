@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronsUpDown, LogOut, Moon } from 'lucide-react'
+import { Link } from 'react-router'
+import type { NavItem } from '@/shared/layouts/nav'
 import { cx } from '@/shared/lib/cx'
 import { Avatar } from '@/shared/ui/Avatar'
 import { ThemeToggle } from './ThemeToggle'
@@ -10,6 +12,8 @@ type UserMenuProps = {
   roleLabel: string
   foto?: string | null
   compact?: boolean
+  items?: NavItem[]
+  onNavigate?: () => void
   onLogout: () => void
   isLoggingOut?: boolean
 }
@@ -19,6 +23,8 @@ export function UserMenu({
   roleLabel,
   foto,
   compact = false,
+  items = [],
+  onNavigate,
   onLogout,
   isLoggingOut = false,
 }: UserMenuProps) {
@@ -53,6 +59,20 @@ export function UserMenu({
             </span>
             <ThemeToggle />
           </div>
+          {items.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className={styles.item}
+              onClick={() => {
+                setOpen(false)
+                onNavigate?.()
+              }}
+            >
+              <Icon />
+              {label}
+            </Link>
+          ))}
           <div className={styles.separator} />
           <button
             type="button"

@@ -28,6 +28,24 @@ declare global {
   }
 }
 
+export type GoogleAccount = {
+  nama: string
+  email: string
+  foto: string | null
+}
+
+export function toGoogleAccount(idToken: string): GoogleAccount {
+  const payload = idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+  const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
+  const claims = JSON.parse(new TextDecoder().decode(bytes)) as {
+    email: string
+    name?: string
+    picture?: string
+  }
+
+  return { nama: claims.name ?? claims.email, email: claims.email, foto: claims.picture ?? null }
+}
+
 const SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 
 let loading: Promise<GoogleIdentity> | null = null

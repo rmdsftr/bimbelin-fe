@@ -10,7 +10,7 @@ import styles from './AppShell.module.css'
 
 type AppShellProps = {
   items: NavItem[]
-  footer: (state: { compact: boolean }) => ReactNode
+  footer: (state: { compact: boolean; closeDrawer: () => void }) => ReactNode
 }
 
 const SIDEBAR_ID = 'app-sidebar'
@@ -87,7 +87,7 @@ export function AppShell({ items, footer }: AppShellProps) {
           ))}
         </nav>
 
-        <div className={styles.footer}>{footer({ compact })}</div>
+        <div className={styles.footer}>{footer({ compact, closeDrawer })}</div>
       </aside>
 
       <main className={styles.main}>

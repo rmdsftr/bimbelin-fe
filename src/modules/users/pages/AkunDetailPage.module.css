@@ -10,6 +10,36 @@
   gap: 20px;
 }
 
+.identitas {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 21px;
+}
+
+.identitas .foto {
+  width: 96px;
+  height: 96px;
+  font-size: 32px;
+}
+
+.namaRole {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.namaRole h1 {
+  max-width: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
 .topBar {
   display: flex;
   align-items: center;
@@ -47,4 +77,11 @@
 .description {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .identitas {
+    gap: 20px;
+    padding: 12px 17px;
+  }
 }

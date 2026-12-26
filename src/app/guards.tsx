@@ -40,14 +40,14 @@ function useLogoutOnUnauthenticated() {
   }, [queryClient])
 }
 
-export function RequireRole({ role }: { role: Role }) {
+export function RequireRole({ roles }: { roles: Role[] }) {
   useLogoutOnUnauthenticated()
   const { user, isPending } = useSession()
   const location = useLocation()
 
   if (isPending) return null
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />
-  if (user.role !== role) return <Navigate to={homePath(user.role)} replace />
+  if (!roles.includes(user.role)) return <Navigate to={homePath(user.role)} replace />
   return <Outlet />
 }
 
@@ -57,7 +57,10 @@ export function GuestOnly() {
   const from = (location.state as { from?: Location } | null)?.from
 
   if (isPending) return null
-  if (user) return <Navigate to={from ?? homePath(user.role)} replace />
+  if (user) {
+    const home = homePath(user.role)
+    return <Navigate to={from?.pathname.startsWith(home) ? from : home} replace />
+  }
   return <Outlet />
 }
 

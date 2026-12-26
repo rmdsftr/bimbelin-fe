@@ -103,7 +103,12 @@
   background: transparent;
   color: var(--color-text);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.item:hover:not(:disabled) {
+  background: var(--color-surface-muted);
 }
 
 .item:disabled {

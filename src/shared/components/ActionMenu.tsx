@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { EllipsisVertical, type LucideIcon } from 'lucide-react'
 import { cx } from '@/shared/lib/cx'
+import { Button } from '@/shared/ui/Button'
 import { IconButton } from '@/shared/ui/IconButton'
 import styles from './ActionMenu.module.css'
 
@@ -13,10 +14,11 @@ type ActionMenuItem = {
 
 type ActionMenuProps = {
   label: string
+  buttonIcon?: LucideIcon
   items: ActionMenuItem[]
 }
 
-export function ActionMenu({ label, items }: ActionMenuProps) {
+export function ActionMenu({ label, buttonIcon: ButtonIcon, items }: ActionMenuProps) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const menuId = useId()
@@ -37,21 +39,28 @@ export function ActionMenu({ label, items }: ActionMenuProps) {
     }
   }, [open])
 
+  const triggerProps = {
+    'aria-haspopup': 'menu',
+    'aria-expanded': open,
+    'aria-controls': open ? menuId : undefined,
+    onClick: () => setOpen((o) => !o),
+  } as const
+
   return (
     <div ref={root} className={styles.root}>
-      <IconButton
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        className={styles.trigger}
-        onClick={() => setOpen((o) => !o)}
-      >
-        <EllipsisVertical />
-      </IconButton>
+      {ButtonIcon ? (
+        <Button variant="outline" {...triggerProps}>
+          <ButtonIcon />
+          {label}
+        </Button>
+      ) : (
+        <IconButton aria-label={label} className={styles.trigger} {...triggerProps}>
+          <EllipsisVertical />
+        </IconButton>
+      )}
 
       {open && (
-        <div id={menuId} className={styles.menu} role="menu" aria-label={label}>
+        <div id={menuId} className={cx(styles.menu, ButtonIcon && styles.fit)} role="menu" aria-label={label}>
           {items.map(({ label: itemLabel, icon: Icon, tone, onSelect }) => (
             <button
               key={itemLabel}

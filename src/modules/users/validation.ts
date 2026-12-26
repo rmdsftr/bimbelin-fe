@@ -1,13 +1,13 @@
 import { EMAIL_PATTERN } from '@/shared/lib/form'
-import type { CreateUserInput } from './types'
+import type { CreateUserInput, NewPasswordInput } from './types'
 
 export type CreateUserErrors = Partial<Record<keyof CreateUserInput, string>>
 
-export function validateCreateUser(input: CreateUserInput): CreateUserErrors {
-  const errors: CreateUserErrors = {}
-  const email = input.email.trim()
+export const validateNama = (nama: string) => (nama.trim() ? undefined : 'Nama wajib diisi')
 
-  if (!input.nama.trim()) errors.nama = 'Nama wajib diisi'
+export function validateCreateUser(input: CreateUserInput): CreateUserErrors {
+  const errors: CreateUserErrors = { nama: validateNama(input.nama) }
+  const email = input.email.trim()
 
   if (!email) errors.email = 'Email wajib diisi'
   else if (!EMAIL_PATTERN.test(email)) errors.email = 'Format email tidak valid, contoh: nama@email.com'
@@ -17,4 +17,19 @@ export function validateCreateUser(input: CreateUserInput): CreateUserErrors {
   return errors
 }
 
-export const hasErrors = (errors: CreateUserErrors) => Object.values(errors).some(Boolean)
+export type NewPasswordErrors = Partial<Record<keyof NewPasswordInput, string>>
+
+export function validateNewPassword(input: NewPasswordInput): NewPasswordErrors {
+  const errors: NewPasswordErrors = {}
+
+  if (input.passwordLama === '') errors.passwordLama = 'Password lama wajib diisi'
+  if (input.idToken === null) errors.idToken = 'Akun Google wajib dipilih'
+  if (!input.passwordBaru) errors.passwordBaru = 'Password baru wajib diisi'
+
+  if (!input.konfirmasiPassword) errors.konfirmasiPassword = 'Konfirmasi password wajib diisi'
+  else if (input.konfirmasiPassword !== input.passwordBaru) errors.konfirmasiPassword = 'Konfirmasi password tidak sama'
+
+  return errors
+}
+
+export const hasErrors = (errors: CreateUserErrors | NewPasswordErrors) => Object.values(errors).some(Boolean)

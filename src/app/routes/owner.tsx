@@ -5,18 +5,19 @@ import { LogAktivitasPage } from '@/modules/log-aktivitas'
 import { PertemuanDetailPage, PertemuanPage } from '@/modules/pertemuan'
 import { DataSiswaPage, SiswaDetailPage } from '@/modules/siswa'
 import { HonorDetailPage, TagihanDetailPage, TagihanPage } from '@/modules/tagihan'
-import { AkunDetailPage, KelolaAkunPage } from '@/modules/users'
+import { AkunDetailPage, KelolaAkunPage, ProfilPage } from '@/modules/users'
 import { RequireRole } from '../guards'
 import { OwnerLayout } from '../layouts/OwnerLayout'
 
 export const ownerRoutes: RouteObject = {
   path: '/owner',
-  element: <RequireRole role="owner" />,
+  element: <RequireRole roles={['owner']} />,
   children: [
     {
       element: <OwnerLayout />,
       children: [
         { index: true, element: <OwnerDashboardPage /> },
+        { path: 'profil', element: <ProfilPage /> },
         { path: 'akun', element: <KelolaAkunPage /> },
         { path: 'akun/:id', element: <AkunDetailPage /> },
         { path: 'siswa', element: <DataSiswaPage /> },

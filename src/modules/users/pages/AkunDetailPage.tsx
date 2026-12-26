@@ -5,7 +5,8 @@ import { TambahMapelTutorButton, TutorMapelSection } from '@/modules/bahan-ajar'
 import { HonorTutorSection } from '@/modules/tagihan'
 import { ActionMenu, Breadcrumbs, ConfirmDialog, InfoList, SectionCard, type InfoItem } from '@/shared/components'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { Alert, Badge, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { FotoPengguna } from '../components/FotoPengguna'
 import { useDeleteUser, useUpdateUserRole, useUpdateUserStatus, useUserDetail } from '../hooks'
 import { roleLabel, statusLabel } from '../labels'
 import type { Role, UserStatus } from '../types'
@@ -125,6 +126,27 @@ export function AkunDetailPage() {
         <Alert tone="danger">{errorMessage}</Alert>
       ) : (
         <>
+          <header className={styles.identitas}>
+            {user ? (
+              <FotoPengguna user={user} className={styles.foto} />
+            ) : (
+              <Skeleton circle width={96} height={96} />
+            )}
+            <div className={styles.namaRole}>
+              {user ? (
+                <>
+                  <h1>{user.nama}</h1>
+                  <Badge tone={user.role === 'owner' ? 'primary' : 'info'}>{roleLabel[user.role]}</Badge>
+                </>
+              ) : (
+                <>
+                  <Skeleton width={180} height={22} />
+                  <Skeleton width={56} height={20} />
+                </>
+              )}
+            </div>
+          </header>
+
           <Tabs id={TABS_ID} tabs={TABS} value={tab} onChange={changeTab} aria-label="Bagian detail akun" />
 
           {tab === 'profil' && (

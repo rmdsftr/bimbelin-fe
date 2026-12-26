@@ -1,0 +1,86 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.button {
+  position: relative;
+}
+
+.button[aria-busy='true'] {
+  pointer-events: none;
+}
+
+.button:hover .visual {
+  background: var(--color-surface-muted);
+}
+
+.button:focus-within .visual {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 16px 0 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.foto,
+.account svg {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.foto {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nama,
+.email {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nama {
+  font-weight: 600;
+}
+
+.email {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ganti {
+  flex-shrink: 0;
+  color: var(--color-primary-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0.0001;
+  color-scheme: light;
+}

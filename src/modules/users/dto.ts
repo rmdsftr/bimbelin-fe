@@ -4,6 +4,12 @@ export type MeResponse = {
   email: string
   role: 'owner' | 'tutor'
   foto: string | null
+  no_hp: string | null
+  nama_bank: string | null
+  no_rekening: string | null
+  last_login_at: string | null
+  created_at: string
+  punya_password: boolean
 }
 
 export type UserListItemResponse = {
@@ -32,6 +38,19 @@ export type UpdateUserStatusRequest = {
 
 export type UpdateUserRoleRequest = {
   role: 'owner' | 'tutor'
+}
+
+export type UpdateUserDataRequest = {
+  nama?: string
+  no_hp?: string | null
+  nama_bank?: string | null
+  no_rekening?: string | null
+}
+
+export type UpdatePasswordRequest = {
+  password_baru: string
+  password_lama?: string
+  id_token?: string
 }
 
 export type CreateUserRequest = {

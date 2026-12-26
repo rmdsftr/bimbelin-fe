@@ -20,7 +20,32 @@ export type UserDetail = UserListItem & {
   noHp: string | null
   namaBank: string | null
   noRekening: string | null
+  lastLoginAt: string | null
+  createdAt: string
 }
+
+export type UserData = Pick<UserDetail, 'nama' | 'noHp' | 'namaBank' | 'noRekening'>
+
+export type Me = User &
+  UserData &
+  Pick<UserDetail, 'lastLoginAt' | 'createdAt'> & {
+    punyaPassword: boolean
+  }
+
+export type NewPassword = {
+  passwordBaru: string
+  passwordLama?: string
+  idToken?: string
+}
+
+export type NewPasswordInput = {
+  passwordBaru: string
+  konfirmasiPassword: string
+  passwordLama?: string
+  idToken?: string | null
+}
+
+export type UserDataInput = Record<keyof UserData, string>
 
 export type UserListParams = {
   search: string

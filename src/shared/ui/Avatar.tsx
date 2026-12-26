@@ -4,7 +4,7 @@ import styles from './Avatar.module.css'
 type AvatarProps = {
   nama: string
   foto?: string | null
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
   className?: string
 }
 
