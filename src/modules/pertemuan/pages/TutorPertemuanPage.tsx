@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import ilustrasiJadwal from '@/assets/empty3.png'
 import { useSession } from '@/modules/users'
-import { FilterDropdown } from '@/shared/components'
+import { EmptyState, FilterDropdown } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { PertemuanFilters } from '../components/PertemuanFilters'
 import { PertemuanSection } from '../components/PertemuanSection'
@@ -43,6 +44,8 @@ export function TutorPertemuanPage() {
     page: riwayatPage,
   })
 
+  const filtered = Boolean(search.trim() || debouncedSearch.trim()) || periode.preset !== 'semua'
+
   const resetPages = () => {
     setMendatangPage(1)
     setRiwayatPage(1)
@@ -79,7 +82,17 @@ export function TutorPertemuanPage() {
         pageSize={PAGE_SIZE}
         isPending={mendatang.isPending}
         errorMessage={mendatang.errorMessage}
-        emptyText="Tidak ada pertemuan mendatang."
+        empty={
+          filtered ? (
+            'Tidak ada pertemuan mendatang.'
+          ) : (
+            <EmptyState
+              image={ilustrasiJadwal}
+              title="Tidak ada jadwal pertemuan mendatang"
+              description="Pertemuan mendatang akan muncul jika sudah dibuat owner"
+            />
+          )
+        }
         getHref={toDetail}
         onPageChange={setMendatangPage}
       />
@@ -106,7 +119,16 @@ export function TutorPertemuanPage() {
         pageSize={PAGE_SIZE}
         isPending={riwayat.isPending}
         errorMessage={riwayat.errorMessage}
-        emptyText="Belum ada riwayat pertemuan."
+        empty={
+          filtered || riwayatStatus !== 'semua' ? (
+            'Belum ada riwayat pertemuan.'
+          ) : (
+            <EmptyState
+              title="Belum ada riwayat pertemuan"
+              description="Riwayat akan muncul jika ada pertemuan kamu yang udah selesai atau dibatalkan"
+            />
+          )
+        }
         getHref={toDetail}
         onPageChange={setRiwayatPage}
       />

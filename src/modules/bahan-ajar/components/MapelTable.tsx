@@ -1,4 +1,5 @@
-import { ChevronRight, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { BookOpen, ChevronRight, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { EmptyState } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { Button, IconButton, Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import type { Mapel } from '../types'
@@ -8,6 +9,7 @@ type MapelTableProps = {
   items: Mapel[]
   offset: number
   isPending: boolean
+  filtered: boolean
   onEdit: (mapel: Mapel) => void
   onDelete: (mapel: Mapel) => void
   onActivate: (mapel: Mapel) => void
@@ -21,6 +23,7 @@ export function MapelTable({
   items,
   offset,
   isPending,
+  filtered,
   onEdit,
   onDelete,
   onActivate,
@@ -62,7 +65,15 @@ export function MapelTable({
         ) : items.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              Belum ada mata pelajaran
+              {filtered ? (
+                'Belum ada data mata pelajaran'
+              ) : (
+                <EmptyState
+                  icon={BookOpen}
+                  title="Belum ada data mata pelajaran"
+                  description="Pilih 'Tambah Mapel' untuk menambahkan data mata pelajaran"
+                />
+              )}
             </Td>
           </Tr>
         ) : (

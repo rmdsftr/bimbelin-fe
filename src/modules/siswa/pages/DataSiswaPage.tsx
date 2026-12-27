@@ -34,6 +34,8 @@ export function DataSiswaPage() {
     pageSize: PAGE_SIZE,
   })
 
+  const filtered = Boolean(search.trim() || debouncedSearch.trim()) || jenjang !== 'semua' || status !== 'semua'
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -90,6 +92,7 @@ export function DataSiswaPage() {
           <SiswaTable
             siswa={siswa}
             isPending={isPending}
+            filtered={filtered}
             skeletonRows={PAGE_SIZE}
             onDetail={(item) => navigate(`/owner/siswa/${item.id}`)}
           />

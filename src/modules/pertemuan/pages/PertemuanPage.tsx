@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CalendarPlus } from 'lucide-react'
-import { FilterDropdown } from '@/shared/components'
+import ilustrasiJadwal from '@/assets/empty3.png'
+import { EmptyState, FilterDropdown } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { toast } from '@/shared/lib/toast'
 import { Button, Modal } from '@/shared/ui'
@@ -43,6 +44,9 @@ export function PertemuanPage() {
     urutan: 'desc',
     page: riwayatPage,
   })
+
+  const filtered =
+    Boolean(search.trim() || debouncedSearch.trim()) || periode.preset !== 'semua' || mapel !== ''
 
   const resetPages = () => {
     setMendatangPage(1)
@@ -89,7 +93,17 @@ export function PertemuanPage() {
         pageSize={PAGE_SIZE}
         isPending={mendatang.isPending}
         errorMessage={mendatang.errorMessage}
-        emptyText="Tidak ada pertemuan mendatang."
+        empty={
+          filtered ? (
+            'Tidak ada pertemuan mendatang.'
+          ) : (
+            <EmptyState
+              image={ilustrasiJadwal}
+              title="Belum ada jadwal pertemuan mendatang"
+              description="Pilih 'Tambah Pertemuan' untuk membuat pertemuan"
+            />
+          )
+        }
         getHref={toDetail}
         onPageChange={setMendatangPage}
       />
@@ -116,7 +130,16 @@ export function PertemuanPage() {
         pageSize={PAGE_SIZE}
         isPending={riwayat.isPending}
         errorMessage={riwayat.errorMessage}
-        emptyText="Belum ada riwayat pertemuan."
+        empty={
+          filtered || riwayatStatus !== 'semua' ? (
+            'Belum ada riwayat pertemuan.'
+          ) : (
+            <EmptyState
+              title="Tidak ada riwayat pertemuan"
+              description="Riwayat akan muncul jika ada pertemuan yang sudah selesai atau dibatalkan"
+            />
+          )
+        }
         getHref={toDetail}
         onPageChange={setRiwayatPage}
       />

@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { BookOpen } from 'lucide-react'
 import { useSession } from '@/modules/users'
+import { EmptyState } from '@/shared/components'
 import { MateriSection } from '../components/MateriSection'
 import { TutorMapelSection } from '../components/TutorMapelSection'
 import { useTutorMapelAll } from '../hooks'
@@ -22,6 +24,13 @@ export function TutorBahanAjarPage() {
         tutorId={tutorId}
         title="Mata Pelajaran"
         description="Mata pelajaran yang kamu ampu."
+        empty={
+          <EmptyState
+            icon={BookOpen}
+            title="Tidak ada data"
+            description="Belum ada mata pelajaran yang kamu ampu"
+          />
+        }
         onOpenMateri={(mapel) => setMapelId(mapel.id)}
       />
 

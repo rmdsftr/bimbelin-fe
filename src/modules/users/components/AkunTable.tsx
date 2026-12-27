@@ -1,4 +1,6 @@
 import { Eye } from 'lucide-react'
+import ilustrasiPengguna from '@/assets/empty2.png'
+import { EmptyState } from '@/shared/components'
 import { Avatar, Badge, Button, Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import { useSession } from '../hooks'
 import { roleLabel, statusLabel } from '../labels'
@@ -8,6 +10,7 @@ import styles from './AkunTable.module.css'
 type AkunTableProps = {
   users: UserListItem[]
   isPending: boolean
+  filtered: boolean
   skeletonRows: number
   onDetail: (user: UserListItem) => void
 }
@@ -39,7 +42,7 @@ function SkeletonRow() {
   )
 }
 
-export function AkunTable({ users, isPending, skeletonRows, onDetail }: AkunTableProps) {
+export function AkunTable({ users, isPending, filtered, skeletonRows, onDetail }: AkunTableProps) {
   const { user: currentUser } = useSession()
 
   return (
@@ -59,7 +62,15 @@ export function AkunTable({ users, isPending, skeletonRows, onDetail }: AkunTabl
         ) : users.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              Tidak ada akun yang cocok
+              {filtered ? (
+                'Tidak ada akun yang cocok'
+              ) : (
+                <EmptyState
+                  image={ilustrasiPengguna}
+                  title="Belum ada pengguna"
+                  description="Pilih 'Daftarkan Akun' untuk menambahkan akun pengguna baru"
+                />
+              )}
             </Td>
           </Tr>
         ) : (

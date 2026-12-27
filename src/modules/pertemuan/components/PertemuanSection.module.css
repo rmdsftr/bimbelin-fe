@@ -1,21 +1,21 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-section);
 }
 
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 16px;
 }
 
 .heading {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .title {
@@ -34,7 +34,7 @@
 }
 
 .empty {
-  padding: 32px 16px;
+  padding: 48px 16px;
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   color: var(--color-text-muted);

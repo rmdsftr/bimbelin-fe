@@ -15,7 +15,7 @@ type PertemuanSectionProps = {
   pageSize: number
   isPending: boolean
   errorMessage: string | null
-  emptyText: string
+  empty: ReactNode
   getHref?: (item: Pertemuan) => string
   onPageChange: (page: number) => void
 }
@@ -30,7 +30,7 @@ export function PertemuanSection({
   pageSize,
   isPending,
   errorMessage,
-  emptyText,
+  empty,
   getHref,
   onPageChange,
 }: PertemuanSectionProps) {
@@ -53,7 +53,7 @@ export function PertemuanSection({
           ))}
         </div>
       ) : items.length === 0 ? (
-        <p className={styles.empty}>{emptyText}</p>
+        <div className={styles.empty}>{empty}</div>
       ) : (
         <>
           <div className={styles.grid}>

@@ -77,6 +77,10 @@
   background: var(--color-primary);
 }
 
+.placeholder {
+  opacity: 0.3;
+}
+
 .bulan {
   position: absolute;
   top: calc(100% + 8px);

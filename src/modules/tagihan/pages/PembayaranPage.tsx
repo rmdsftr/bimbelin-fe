@@ -1,3 +1,4 @@
+import { EmptyState } from '@/shared/components'
 import { HonorTutorSection } from '../components/HonorTutorSection'
 import styles from './TagihanPage.module.css'
 
@@ -8,7 +9,14 @@ export function PembayaranPage() {
         <h1 className={styles.title}>Honor</h1>
         <p className={styles.subtitle}>Lihat riwayat pembayaran honor kamu sebagai tutor di Bimbel.in</p>
       </header>
-      <HonorTutorSection />
+      <HonorTutorSection
+        empty={
+          <EmptyState
+            title="Belum ada pembayaran honor"
+            description="Riwayat pembayaran honor akan muncul jika sudah dibuat owner"
+          />
+        }
+      />
     </div>
   )
 }

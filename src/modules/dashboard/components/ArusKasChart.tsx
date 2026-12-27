@@ -11,6 +11,8 @@ const bulanPendek = new Intl.DateTimeFormat('id-ID', { month: 'short' })
 const bulanPanjang = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' })
 const ringkas = new Intl.NumberFormat('id-ID', { notation: 'compact' })
 
+const TINGGI_PLACEHOLDER = '70%'
+
 const toDate = (bulan: string) => {
   const [year, month] = bulan.split('-').map(Number)
   return new Date(year, month - 1, 1)
@@ -25,11 +27,13 @@ const toStep = (max: number) => {
 
 function Grafik({ data }: { data: ArusKasBulanan[] }) {
   const max = Math.max(0, ...data.flatMap(({ masuk, keluar }) => [masuk, keluar]))
+  const isEmpty = max === 0
   const step = toStep(max)
   const tickCount = Math.ceil(max / step)
   const top = tickCount * step || 1
   const ticks = Array.from({ length: tickCount + 1 }, (_, i) => i * step)
   const toPercent = (value: number) => `${(value / top) * 100}%`
+  const toHeight = (value: number) => (isEmpty ? TINGGI_PLACEHOLDER : toPercent(value))
 
   return (
     <div className={styles.chart}>
@@ -55,14 +59,18 @@ function Grafik({ data }: { data: ArusKasBulanan[] }) {
               style={
                 {
                   '--center': `${((index + 0.5) / data.length) * 100}%`,
-                  '--peak': toPercent(Math.max(masuk, keluar)),
+                  '--peak': toHeight(Math.max(masuk, keluar)),
                 } as CSSProperties
               }
             >
-              <span className={cx(styles.bar, styles.masuk)} style={{ height: toPercent(masuk) }} aria-hidden="true" />
               <span
-                className={cx(styles.bar, styles.keluar)}
-                style={{ height: toPercent(keluar) }}
+                className={cx(styles.bar, styles.masuk, isEmpty && styles.placeholder)}
+                style={{ height: toHeight(masuk) }}
+                aria-hidden="true"
+              />
+              <span
+                className={cx(styles.bar, styles.keluar, isEmpty && styles.placeholder)}
+                style={{ height: toHeight(keluar) }}
                 aria-hidden="true"
               />
               <span className={styles.bulan} aria-hidden="true">

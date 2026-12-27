@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
+import ilustrasiJadwal from '@/assets/empty3.png'
 import { formatTanggal } from '@/modules/pertemuan'
-import { SectionCard } from '@/shared/components'
+import { EmptyState, SectionCard } from '@/shared/components'
 import { Skeleton } from '@/shared/ui'
 import type { JadwalItem } from '../types'
 import styles from './JadwalMendatang.module.css'
@@ -51,7 +52,9 @@ export function JadwalMendatang({ items, total, detailPath }: JadwalMendatangPro
           <Skeleton height={36} />
         </div>
       ) : items.length === 0 ? (
-        <p className={styles.empty}>Tidak ada jadwal</p>
+        <div className={styles.empty}>
+          <EmptyState image={ilustrasiJadwal} description="Tidak ada jadwal pertemuan mendatang" />
+        </div>
       ) : (
         <DaftarJadwal items={items} detailPath={detailPath} />
       )}

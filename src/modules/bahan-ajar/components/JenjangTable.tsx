@@ -1,4 +1,5 @@
-import { GripVertical, Pencil, Trash2 } from 'lucide-react'
+import { GripVertical, Layers, Pencil, Trash2 } from 'lucide-react'
+import { EmptyState } from '@/shared/components'
 import { useSortable } from '@/shared/hooks/useSortable'
 import { cx } from '@/shared/lib/cx'
 import { formatRupiah } from '@/shared/lib/format'
@@ -74,7 +75,11 @@ export function JenjangTable({ items, isPending, onEdit, onDelete, onReorder }: 
         ) : items.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              Belum ada jenjang
+              <EmptyState
+                icon={Layers}
+                title="Belum ada data jenjang"
+                description="Jenjang sekolah siswa wajib diisi. Pilih 'Tambah Jenjang' untuk menambahkan datanya"
+              />
             </Td>
           </Tr>
         ) : (

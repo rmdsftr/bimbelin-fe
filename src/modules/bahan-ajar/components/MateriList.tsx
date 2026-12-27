@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { GripVertical } from 'lucide-react'
 import { useSortable } from '@/shared/hooks/useSortable'
 import { cx } from '@/shared/lib/cx'
@@ -10,7 +11,7 @@ type MateriListProps = {
   items: Materi[]
   isPending: boolean
   sortable: boolean
-  emptyText: string
+  empty: ReactNode
   onEdit: (materi: Materi) => void
   onDelete: (materi: Materi) => void
   onReorder: (items: Materi[]) => void
@@ -20,7 +21,7 @@ export function MateriList({
   items,
   isPending,
   sortable,
-  emptyText,
+  empty,
   onEdit,
   onDelete,
   onReorder,
@@ -50,7 +51,7 @@ export function MateriList({
     )
   }
 
-  if (items.length === 0) return <p className={styles.empty}>{emptyText}</p>
+  if (items.length === 0) return <div className={styles.empty}>{empty}</div>
 
   return (
     <ul className={cx(styles.list, isDragging && styles.dragging)}>

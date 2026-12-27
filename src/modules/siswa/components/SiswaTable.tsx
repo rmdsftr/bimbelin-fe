@@ -1,4 +1,5 @@
 import { Eye } from 'lucide-react'
+import { EmptyState } from '@/shared/components'
 import { Avatar, Badge, Button, Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import { jenjangTone, statusLabel } from '../labels'
 import type { Siswa } from '../types'
@@ -7,6 +8,7 @@ import styles from './SiswaTable.module.css'
 type SiswaTableProps = {
   siswa: Siswa[]
   isPending: boolean
+  filtered: boolean
   skeletonRows: number
   onDetail: (siswa: Siswa) => void
 }
@@ -41,7 +43,7 @@ function SkeletonRow() {
   )
 }
 
-export function SiswaTable({ siswa, isPending, skeletonRows, onDetail }: SiswaTableProps) {
+export function SiswaTable({ siswa, isPending, filtered, skeletonRows, onDetail }: SiswaTableProps) {
   return (
     <Table className={styles.table} aria-busy={isPending || undefined}>
       <THead className={styles.head}>
@@ -60,7 +62,14 @@ export function SiswaTable({ siswa, isPending, skeletonRows, onDetail }: SiswaTa
         ) : siswa.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              Tidak ada siswa yang cocok
+              {filtered ? (
+                'Tidak ada siswa yang cocok'
+              ) : (
+                <EmptyState
+                  title="Belum ada data siswa"
+                  description="Pilih 'Tambah Siswa' untuk menambahkan data pertama"
+                />
+              )}
             </Td>
           </Tr>
         ) : (

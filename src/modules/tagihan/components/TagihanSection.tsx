@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Search } from 'lucide-react'
 import { formatTanggal, PeriodeFilter, toPeriodeRange, type Periode } from '@/modules/pertemuan'
-import { FilterDropdown, Pagination } from '@/shared/components'
+import { EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { formatRupiah } from '@/shared/lib/format'
 import { Alert, Badge, Input, Skeleton } from '@/shared/ui'
@@ -40,6 +40,12 @@ export function TagihanSection() {
     page,
     pageSize: PAGE_SIZE,
   })
+
+  const filtered =
+    Boolean(search.trim() || debouncedSearch.trim()) ||
+    periode.preset !== 'semua' ||
+    status !== '' ||
+    statusPembayaran !== ''
 
   return (
     <section className={styles.section} aria-labelledby="tagihan-title">
@@ -113,7 +119,16 @@ export function TagihanSection() {
           ))}
         </div>
       ) : tagihan.length === 0 ? (
-        <p className={styles.empty}>Tidak ada tagihan</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada tagihan'
+          ) : (
+            <EmptyState
+              title="Belum ada riwayat tagihan siswa"
+              description="Riwayat tagihan akan muncul jika tagihan sudah dibuat"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={styles.list}>

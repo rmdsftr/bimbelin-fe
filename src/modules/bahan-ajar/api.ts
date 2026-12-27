@@ -191,14 +191,12 @@ const toPatchJenjangRequest = (original: Jenjang, input: JenjangPayload): PatchJ
 }
 
 export const jenjangApi: {
-  list: (params: JenjangListParams) => Promise<JenjangList>
   listAll: () => Promise<Jenjang[]>
   create: (input: JenjangPayload) => Promise<ApiResult<void>>
   update: (original: Jenjang, input: JenjangPayload) => Promise<ApiResult<void>>
   remove: (id: string) => Promise<ApiResult<void>>
   reorder: (ids: string[]) => Promise<ApiResult<void>>
 } = {
-  list: fetchJenjangPage,
   listAll: fetchAllJenjang,
   create: (input) => api.post<void>('/master/jenjang', toCreateJenjangRequest(input)),
   update: (original, input) =>

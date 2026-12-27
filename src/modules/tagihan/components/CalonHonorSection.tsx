@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, Plus, Search } from 'lucide-react'
 import { formatTanggal } from '@/modules/pertemuan'
-import { Pagination } from '@/shared/components'
+import { EmptyState, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { cx } from '@/shared/lib/cx'
 import { formatRupiah } from '@/shared/lib/format'
@@ -27,6 +27,8 @@ export function CalonHonorSection() {
     page,
     pageSize: PAGE_SIZE,
   })
+
+  const filtered = Boolean(search.trim() || debouncedSearch.trim())
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -70,7 +72,17 @@ export function CalonHonorSection() {
           ))}
         </div>
       ) : calon.length === 0 ? (
-        <p className={styles.empty}>Tidak ada honor</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada honor'
+          ) : (
+            <EmptyState
+              image={null}
+              title="Tidak ada honor tutor"
+              description="Honor tutor yang belum dibuat akan muncul jika ada pertemuan yang sudah selesai"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={styles.list}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Info, Plus } from 'lucide-react'
-import { ConfirmDialog, Pagination } from '@/shared/components'
+import ilustrasiMateri from '@/assets/empty2.png'
+import { ConfirmDialog, EmptyState, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Modal } from '@/shared/ui'
@@ -74,7 +75,19 @@ export function MateriSection({
 
   const searching = Boolean(search.trim() || debouncedSearch.trim())
   const sortable = groupSelected && !searching
-  const filtered = searching || jenjang !== SEMUA || mapelId !== SEMUA
+  const filtered = searching || jenjang !== SEMUA || mapelId !== SEMUA || status !== 'aktif'
+
+  const belumAda = (
+    <EmptyState
+      image={ilustrasiMateri}
+      title="Belum ada materi pembelajaran"
+      description={
+        mapelOptions
+          ? "Pilih 'Tambah Materi' untuk membuat materi pembelajaran baru"
+          : "Pilih 'Tambah Materi' dan pastikan udah bikin data master mata pelajarannya ya"
+      }
+    />
+  )
 
   const { reorder } = useReorderMateri(filter, {
     onSuccess: (message) => toast.success(message),
@@ -161,7 +174,7 @@ export function MateriSection({
           items={materi}
           isPending={isPending}
           sortable={sortable}
-          emptyText={filtered ? 'Tidak ada materi yang cocok' : 'Belum ada materi'}
+          empty={filtered ? 'Tidak ada materi yang cocok' : belumAda}
           onEdit={(item) => setForm({ editing: item })}
           onDelete={setDeleting}
           onReorder={reorder}

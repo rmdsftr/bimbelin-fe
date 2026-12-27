@@ -34,6 +34,8 @@ export function KelolaAkunPage() {
     pageSize: PAGE_SIZE,
   })
 
+  const filtered = Boolean(search.trim() || debouncedSearch.trim()) || role !== 'semua' || status !== 'semua'
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -90,6 +92,7 @@ export function KelolaAkunPage() {
           <AkunTable
             users={users}
             isPending={isPending}
+            filtered={filtered}
             skeletonRows={PAGE_SIZE}
             onDetail={(user) => navigate(`/owner/akun/${user.id}`)}
           />

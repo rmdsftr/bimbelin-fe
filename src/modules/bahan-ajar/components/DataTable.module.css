@@ -127,6 +127,7 @@
 
 .empty {
   height: 120px;
+  padding-block: 48px;
   color: var(--color-text-muted);
   text-align: center;
 }

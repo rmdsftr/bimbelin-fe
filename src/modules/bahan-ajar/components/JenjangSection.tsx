@@ -1,30 +1,23 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { ConfirmDialog, Pagination, SectionCard } from '@/shared/components'
+import { ConfirmDialog, SectionCard } from '@/shared/components'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Modal } from '@/shared/ui'
-import { useDeleteJenjang, useJenjangPage, useReorderJenjang } from '../hooks'
+import { useDeleteJenjang, useJenjangList, useReorderJenjang } from '../hooks'
 import type { Jenjang } from '../types'
 import { JenjangForm } from './JenjangForm'
 import { JenjangTable } from './JenjangTable'
-import styles from './JenjangSection.module.css'
 
 type FormState = { editing: Jenjang | null } | null
 
-const PAGE_SIZE = 5
-
 export function JenjangSection() {
-  const [page, setPage] = useState(1)
-  const pageParams = { page, pageSize: PAGE_SIZE }
-  const { jenjang, total, isPending, errorMessage } = useJenjangPage(pageParams)
-  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE))
-  if (!isPending && !errorMessage && page > lastPage) setPage(lastPage)
+  const { jenjang, isPending, errorMessage } = useJenjangList()
   const [form, setForm] = useState<FormState>(null)
   const [deleting, setDeleting] = useState<Jenjang | null>(null)
   const closeForm = () => setForm(null)
   const closeDelete = () => setDeleting(null)
 
-  const { reorder } = useReorderJenjang(pageParams, {
+  const { reorder } = useReorderJenjang({
     onSuccess: (message) => toast.success(message),
     onError: toast.error,
   })
@@ -60,12 +53,6 @@ export function JenjangSection() {
           onDelete={setDeleting}
           onReorder={reorder}
         />
-      )}
-
-      {!errorMessage && total > 0 && (
-        <div className={styles.footer}>
-          <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
-        </div>
       )}
 
       <Modal

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Search } from 'lucide-react'
-import { ConfirmDialog, FilterDropdown, Pagination } from '@/shared/components'
+import { ConfirmDialog, EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Input, Modal, Skeleton } from '@/shared/ui'
@@ -113,7 +113,16 @@ export function TutorSection({ mapelId, status, onMapelChange, onStatusChange }:
           ))}
         </div>
       ) : mapel.length === 0 ? (
-        <p className={styles.empty}>{debouncedSearch.trim() || mapelId || status !== 'aktif' ? 'Tidak ada mapel yang cocok' : 'Belum ada tutor'}</p>
+        <div className={styles.empty}>
+          {debouncedSearch.trim() || mapelId || status !== 'aktif' ? (
+            'Tidak ada mapel yang cocok'
+          ) : (
+            <EmptyState
+              title="Belum ada tutor"
+              description="Pilih 'Tambah Tutor' dan pastikan akun tutornya udah dibikin ya"
+            />
+          )}
+        </div>
       ) : (
         <>
           <div className={styles.grid}>

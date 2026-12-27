@@ -28,6 +28,7 @@
 
 .empty {
   height: 120px;
+  padding-block: 48px;
   color: var(--color-text-muted);
   text-align: center;
 }
@@ -114,6 +115,6 @@
 
   .emptyRow .empty {
     height: auto;
-    padding: 40px 16px;
+    padding: 56px 16px;
   }
 }

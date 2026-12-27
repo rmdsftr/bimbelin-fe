@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { cx } from '@/shared/lib/cx'
 import { Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
@@ -8,12 +9,19 @@ type TutorMapelTableProps = {
   items: TutorMapel[]
   offset: number
   isPending: boolean
+  empty?: ReactNode
   onOpenMateri?: (mapel: TutorMapel) => void
 }
 
 const COLUMN_COUNT = 3
 
-export function TutorMapelTable({ items, offset, isPending, onOpenMateri }: TutorMapelTableProps) {
+export function TutorMapelTable({
+  items,
+  offset,
+  isPending,
+  empty = 'Belum ada mata pelajaran yang diampu',
+  onOpenMateri,
+}: TutorMapelTableProps) {
   return (
     <Table className={cx(styles.table, styles.mapel)}>
       <THead className={styles.head}>
@@ -41,7 +49,7 @@ export function TutorMapelTable({ items, offset, isPending, onOpenMateri }: Tuto
         ) : items.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              Belum ada mata pelajaran yang diampu
+              {empty}
             </Td>
           </Tr>
         ) : (

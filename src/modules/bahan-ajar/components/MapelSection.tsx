@@ -87,6 +87,7 @@ export function MapelSection({ onOpenMateri, onOpenTutor }: MapelSectionProps) {
           items={mapel}
           offset={(page - 1) * PAGE_SIZE}
           isPending={isPending}
+          filtered={statusFilter !== 'aktif'}
           onEdit={(item) => setForm({ editing: item })}
           onDelete={setDeleting}
           onActivate={activate}

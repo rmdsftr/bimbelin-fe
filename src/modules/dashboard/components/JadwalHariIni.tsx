@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { SectionCard } from '@/shared/components'
+import ilustrasiJadwal from '@/assets/empty3.png'
+import { EmptyState, SectionCard } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { Skeleton } from '@/shared/ui'
 import type { JadwalItem } from '../types'
@@ -122,7 +123,9 @@ export function JadwalHariIni({ items, detailPath }: JadwalHariIniProps) {
           <Skeleton height={36} />
         </div>
       ) : items.length === 0 ? (
-        <p className={styles.empty}>Tidak ada jadwal</p>
+        <div className={styles.empty}>
+          <EmptyState image={ilustrasiJadwal} description="Tidak ada jadwal pertemuan hari ini" />
+        </div>
       ) : (
         <Timeline items={items} detailPath={detailPath} />
       )}

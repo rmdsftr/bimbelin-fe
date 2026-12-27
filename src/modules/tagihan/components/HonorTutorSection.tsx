@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Search } from 'lucide-react'
 import { formatTanggal, PeriodeFilter, toPeriodeRange, type Periode } from '@/modules/pertemuan'
@@ -18,13 +18,19 @@ import type { StatusPembayaran, TagihanUrutan } from '../types'
 import styles from './TagihanSection.module.css'
 
 const PAGE_SIZE = 10
+const TIDAK_ADA_HONOR = 'Tidak ada honor'
 
 type HonorTutorSectionProps = {
   tutorId?: string
   detailPath?: string
+  empty?: ReactNode
 }
 
-export function HonorTutorSection({ tutorId, detailPath = '/tutor/honor' }: HonorTutorSectionProps) {
+export function HonorTutorSection({
+  tutorId,
+  detailPath = '/tutor/honor',
+  empty = TIDAK_ADA_HONOR,
+}: HonorTutorSectionProps) {
   const { user } = useSession()
   const [search, setSearch] = useState('')
   const [periode, setPeriode] = useState<Periode>({ preset: 'semua' })
@@ -42,6 +48,9 @@ export function HonorTutorSection({ tutorId, detailPath = '/tutor/honor' }: Hono
     page,
     pageSize: PAGE_SIZE,
   })
+
+  const filtered =
+    Boolean(search.trim() || debouncedSearch.trim()) || periode.preset !== 'semua' || statusPembayaran !== ''
 
   return (
     <section className={styles.section} aria-label="Daftar honor">
@@ -97,7 +106,7 @@ export function HonorTutorSection({ tutorId, detailPath = '/tutor/honor' }: Hono
           ))}
         </div>
       ) : honor.length === 0 ? (
-        <p className={styles.empty}>Tidak ada honor</p>
+        <div className={styles.empty}>{filtered ? TIDAK_ADA_HONOR : empty}</div>
       ) : (
         <>
           <ul className={styles.list}>

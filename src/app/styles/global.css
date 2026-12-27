@@ -11,6 +11,15 @@
   --text-base: 13px;
   --control-height: 38px;
   --icon-size: 16px;
+  --space-block: 28px;
+  --space-section: 24px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --space-block: 24px;
+    --space-section: 20px;
+  }
 }
 
 *,

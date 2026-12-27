@@ -5,8 +5,6 @@ import { jenjangApi, mapelApi, materiApi, toInactiveMapel, tutorApi } from './ap
 import type {
   Jenjang,
   JenjangInput,
-  JenjangList,
-  JenjangListParams,
   Mapel,
   MapelInput,
   MapelListParams,
@@ -54,28 +52,14 @@ function useFieldErrors<E extends Record<string, string | undefined>>() {
   return { fieldErrors, setFieldErrors, clearFieldError }
 }
 
+const jenjangListKey = [...bahanAjarKeys.jenjang(), 'all']
+
 export function useJenjangList() {
   const { data, error, isPending } = useQuery({
-    queryKey: [...bahanAjarKeys.jenjang(), 'all'],
+    queryKey: jenjangListKey,
     queryFn: jenjangApi.listAll,
   })
   return { jenjang: data ?? [], isPending, errorMessage: error ? toErrorMessage(error) : null }
-}
-
-const jenjangPageKey = (params: JenjangListParams) => [...bahanAjarKeys.jenjang(), 'page', params]
-
-export function useJenjangPage(params: JenjangListParams) {
-  const { data, error, isPending } = useQuery({
-    queryKey: jenjangPageKey(params),
-    queryFn: () => jenjangApi.list(params),
-    placeholderData: keepPreviousData,
-  })
-  return {
-    jenjang: data?.items ?? [],
-    total: data?.total ?? 0,
-    isPending,
-    errorMessage: error ? toErrorMessage(error) : null,
-  }
 }
 
 export function useSaveJenjang(editing: Jenjang | null, { onSuccess, onError }: Callbacks<string>) {
@@ -128,32 +112,26 @@ export function useDeleteJenjang({ onSuccess, onError }: Callbacks<Jenjang>) {
   return { remove: (jenjang: Jenjang) => mutation.mutate(jenjang), isPending: mutation.isPending }
 }
 
-export function useReorderJenjang(params: JenjangListParams, { onSuccess, onError }: Callbacks<Jenjang[]>) {
+export function useReorderJenjang({ onSuccess, onError }: Callbacks<Jenjang[]>) {
   const queryClient = useQueryClient()
-  const key = jenjangPageKey(params)
 
   const mutation = useMutation({
     mutationFn: async (items: Jenjang[]) => {
-      const all = await jenjangApi.listAll()
-      const moved = new Set(items.map((item) => item.id))
-      let next = 0
-      const ids = all.map((item) => (moved.has(item.id) ? (items[next++]?.id ?? item.id) : item.id))
-      const { message } = await jenjangApi.reorder(ids)
+      const { message } = await jenjangApi.reorder(items.map((item) => item.id))
       return { message, value: items }
     },
     onMutate: async (items) => {
-      await queryClient.cancelQueries({ queryKey: key })
-      const previous = queryClient.getQueryData<JenjangList>(key)
+      await queryClient.cancelQueries({ queryKey: jenjangListKey })
+      const previous = queryClient.getQueryData<Jenjang[]>(jenjangListKey)
       const slots = items.map((item) => item.urutan).sort((a, b) => a - b)
-      queryClient.setQueryData<JenjangList>(key, (current) =>
-        current
-          ? { ...current, items: items.map((item, i) => ({ ...item, urutan: slots[i] ?? item.urutan })) }
-          : current,
+      queryClient.setQueryData<Jenjang[]>(
+        jenjangListKey,
+        items.map((item, i) => ({ ...item, urutan: slots[i] ?? item.urutan })),
       )
       return { previous }
     },
     onError: (error, _items, context) => {
-      if (context?.previous) queryClient.setQueryData(key, context.previous)
+      if (context?.previous) queryClient.setQueryData(jenjangListKey, context.previous)
       notifyError(onError, error)
     },
     onSuccess: ({ message, value }) => onSuccess(message, value),

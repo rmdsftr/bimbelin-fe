@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Search } from 'lucide-react'
+import ilustrasiHonor from '@/assets/empty2.png'
 import { formatTanggal, PeriodeFilter, toPeriodeRange, type Periode } from '@/modules/pertemuan'
-import { FilterDropdown, Pagination } from '@/shared/components'
+import { EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { formatRupiah } from '@/shared/lib/format'
 import { Alert, Badge, Input, Skeleton } from '@/shared/ui'
@@ -40,6 +41,12 @@ export function HonorSection() {
     page,
     pageSize: PAGE_SIZE,
   })
+
+  const filtered =
+    Boolean(search.trim() || debouncedSearch.trim()) ||
+    periode.preset !== 'semua' ||
+    status !== '' ||
+    statusPembayaran !== ''
 
   return (
     <section className={styles.section} aria-labelledby="honor-title">
@@ -113,7 +120,17 @@ export function HonorSection() {
           ))}
         </div>
       ) : honor.length === 0 ? (
-        <p className={styles.empty}>Tidak ada honor</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada honor'
+          ) : (
+            <EmptyState
+              image={ilustrasiHonor}
+              title="Belum ada riwayat pembayaran honor"
+              description="Riwayat pembayaran honor akan muncul jika ada honor yang sudah dibuat"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={styles.list}>

@@ -1,0 +1,32 @@
+.root {
+  color: var(--color-text-muted);
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.ilustrasi {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 200px;
+  margin: 0 auto -8px;
+  object-fit: cover;
+}
+
+.icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 12px;
+  color: var(--color-secondary);
+  opacity: 0.55;
+}
+
+.title {
+  margin-bottom: 4px;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0.75;
+}
