@@ -317,6 +317,8 @@ export const pertemuanApi = {
       } satisfies UpdateStatusPertemuanRequest),
       () => undefined,
     ),
+  remove: async (id: string) =>
+    mapResult(await api.delete<unknown>(`/pertemuan/${encodeURIComponent(id)}`), () => undefined),
   uploadDokumentasi: async (id: string, { file, keterangan }: Pick<FotoDokumentasi, 'file' | 'keterangan'>) => {
     const form = new FormData()
     form.append('foto', file)

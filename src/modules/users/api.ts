@@ -37,6 +37,7 @@ const toUser = (dto: Omit<UserListItemResponse, 'status'>): User => ({
 
 const toMe = (dto: MeResponse): Me => ({
   ...toUser(dto),
+  nickname: dto.nickname,
   noHp: dto.no_hp,
   namaBank: dto.nama_bank,
   noRekening: dto.no_rekening,
@@ -52,6 +53,7 @@ const toUserListItem = (dto: UserListItemResponse): UserListItem => ({
 
 const toUserDetail = (dto: UserDetailResponse): UserDetail => ({
   ...toUserListItem(dto),
+  nickname: dto.nickname,
   noHp: dto.no_hp,
   namaBank: dto.nama_bank,
   noRekening: dto.no_rekening,
@@ -74,6 +76,7 @@ const optional = (value?: string) => value?.trim() || undefined
 
 const toCreateUserRequest = (input: NewUser): CreateUserRequest => ({
   nama: input.nama.trim(),
+  nickname: input.nickname.trim(),
   email: input.email.trim(),
   role: input.role,
   no_hp: optional(input.noHp),
@@ -83,6 +86,7 @@ const toCreateUserRequest = (input: NewUser): CreateUserRequest => ({
 
 const toUpdateUserDataRequest = (changes: Partial<UserData>): UpdateUserDataRequest => ({
   nama: changes.nama,
+  nickname: changes.nickname,
   no_hp: changes.noHp,
   nama_bank: changes.namaBank,
   no_rekening: changes.noRekening,

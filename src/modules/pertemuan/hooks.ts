@@ -304,6 +304,23 @@ export function useUbahStatusPertemuan(
   return { submit: () => mutation.mutate(), isPending: mutation.isPending }
 }
 
+export function useHapusPertemuan(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: () => pertemuanApi.remove(pertemuanId),
+    onSuccess: ({ message }) => {
+      detailKeys(pertemuanId).forEach((key) => queryClient.removeQueries({ queryKey: key }))
+      queryClient.removeQueries({ queryKey: pertemuanKeys.penilaian(pertemuanId) })
+      void queryClient.invalidateQueries({ queryKey: pertemuanKeys.lists() })
+      onSuccess(message)
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { hapus: () => mutation.mutate(), isPending: mutation.isPending }
+}
+
 export function useMuatUlangDetail(pertemuanId: string) {
   const queryClient = useQueryClient()
   return () => invalidateDetail(queryClient, pertemuanId)

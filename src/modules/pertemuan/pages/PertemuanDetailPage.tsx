@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/modules/users'
 import { BookOpen, CalendarDays, CircleCheck, Clock, History, ListChecks, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
 import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Button, Drawer, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { BatalkanPertemuanButton } from '../components/BatalkanPertemuanButton'
+import { HapusPertemuanButton } from '../components/HapusPertemuanButton'
 import { PertemuanMateriList } from '../components/PertemuanMateriList'
 import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
 import { ProgresPertemuan } from '../components/ProgresPertemuan'
@@ -28,6 +30,7 @@ const toTab = (value: string | null): TabValue => TAB_VALUES.find((tab) => tab =
 
 export function PertemuanDetailPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedTab = toTab(searchParams.get('tab'))
   const changeTab = (value: TabValue) =>
@@ -76,12 +79,11 @@ export function PertemuanDetailPage() {
   ]
 
   return (
-    <div className={styles.page}>
+    <div className={cx(styles.page, styles.fullHeight)}>
       <div className={styles.topBar}>
         <Breadcrumbs items={[{ label: 'Pertemuan', to: '/owner/pertemuan' }, { label: currentLabel }]} />
         {pertemuan && (
           <div className={styles.actions}>
-            {editable && <BatalkanPertemuanButton pertemuanId={pertemuan.id} onBatal={() => changeTab('info')} />}
             <Button variant="outline-primary" onClick={() => setProgresOpen(true)}>
               <ListChecks />
               {editable ? 'Progres' : 'Riwayat'}
@@ -175,6 +177,13 @@ export function PertemuanDetailPage() {
             </TabPanel>
           )}
         </>
+      )}
+
+      {pertemuan && (
+        <div className={styles.bottomActions}>
+          <HapusPertemuanButton pertemuanId={pertemuan.id} onDeleted={() => navigate('/owner/pertemuan')} />
+          {editable && <BatalkanPertemuanButton pertemuanId={pertemuan.id} onBatal={() => changeTab('info')} />}
+        </div>
       )}
 
       {pertemuan && (

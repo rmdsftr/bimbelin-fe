@@ -19,10 +19,11 @@ import type {
 import {
   hasErrors,
   validateCreateUser,
-  validateNama,
   validateNewPassword,
+  validateUserData,
   type CreateUserErrors,
   type NewPasswordErrors,
+  type UserDataErrors,
 } from './validation'
 
 export const usersKeys = {
@@ -159,6 +160,7 @@ const changed = <T>(next: T, current: T) => (next === current ? undefined : next
 
 const toUserDataChanges = (user: Me, input: UserDataInput): Partial<UserData> => ({
   nama: changed(input.nama.trim(), user.nama),
+  nickname: changed(input.nickname.trim(), user.nickname),
   noHp: changed(input.noHp.trim() || null, user.noHp),
   namaBank: changed(input.namaBank.trim() || null, user.namaBank),
   noRekening: changed(input.noRekening.trim() || null, user.noRekening),
@@ -170,7 +172,7 @@ type UpdateUserDataOptions = UserActionOptions & {
 
 export function useUpdateUserData(user: Me, { onSuccess, onError, onUnchanged }: UpdateUserDataOptions) {
   const queryClient = useQueryClient()
-  const [namaError, setNamaError] = useState<string>()
+  const [fieldErrors, setFieldErrors] = useState<UserDataErrors>({})
 
   const mutation = useMutation({
     mutationFn: (changes: Partial<UserData>) => usersApi.updateData(user.id, changes),
@@ -182,9 +184,9 @@ export function useUpdateUserData(user: Me, { onSuccess, onError, onUnchanged }:
   })
 
   const submit = (input: UserDataInput) => {
-    const error = validateNama(input.nama)
-    setNamaError(error)
-    if (error) return
+    const errors = validateUserData(input)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
 
     const changes = toUserDataChanges(user, input)
     if (Object.values(changes).every((value) => value === undefined)) {
@@ -194,12 +196,10 @@ export function useUpdateUserData(user: Me, { onSuccess, onError, onUnchanged }:
     mutation.mutate(changes)
   }
 
-  return {
-    submit,
-    namaError,
-    clearNamaError: () => setNamaError(undefined),
-    isPending: mutation.isPending,
-  }
+  const clearFieldError = (field: keyof UserDataInput) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev))
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
 }
 
 export function useUpdateUserFoto(id: string, { onSuccess, onError }: UserActionOptions) {

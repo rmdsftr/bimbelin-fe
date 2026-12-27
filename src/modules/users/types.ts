@@ -17,6 +17,7 @@ export type UserListItem = User & {
 }
 
 export type UserDetail = UserListItem & {
+  nickname: string
   noHp: string | null
   namaBank: string | null
   noRekening: string | null
@@ -24,7 +25,7 @@ export type UserDetail = UserListItem & {
   createdAt: string
 }
 
-export type UserData = Pick<UserDetail, 'nama' | 'noHp' | 'namaBank' | 'noRekening'>
+export type UserData = Pick<UserDetail, 'nama' | 'nickname' | 'noHp' | 'namaBank' | 'noRekening'>
 
 export type Me = User &
   UserData &
@@ -57,6 +58,7 @@ export type UserListParams = {
 
 export type CreateUserInput = {
   nama: string
+  nickname: string
   email: string
   role: Role | null
   noHp: string
@@ -66,6 +68,7 @@ export type CreateUserInput = {
 
 export type NewUser = {
   nama: string
+  nickname: string
   email: string
   role: Role
   noHp?: string

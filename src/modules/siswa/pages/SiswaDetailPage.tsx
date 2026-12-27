@@ -12,6 +12,7 @@ import {
   Presentation,
   RotateCcw,
   School,
+  Tag,
   Trash2,
   User,
   UserRound,
@@ -94,6 +95,7 @@ export function SiswaDetailPage() {
 
   const dataSiswa: InfoItem[] = [
     { label: 'Nama', icon: User, value: siswa?.nama },
+    { label: 'Nama Panggilan', icon: Tag, value: siswa?.nickname },
     { label: 'NISN', icon: IdCard, value: siswa?.nisn },
     { label: 'Jenjang', icon: GraduationCap, value: siswa?.jenjang },
     { label: 'Kelas', icon: Presentation, value: siswa?.kelas },

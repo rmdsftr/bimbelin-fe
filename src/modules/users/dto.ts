@@ -1,6 +1,7 @@
 export type MeResponse = {
   user_id: string
   nama: string
+  nickname: string
   email: string
   role: 'owner' | 'tutor'
   foto: string | null
@@ -22,6 +23,7 @@ export type UserListItemResponse = {
 }
 
 export type UserDetailResponse = UserListItemResponse & {
+  nickname: string
   no_hp: string | null
   nama_bank: string | null
   no_rekening: string | null
@@ -42,6 +44,7 @@ export type UpdateUserRoleRequest = {
 
 export type UpdateUserDataRequest = {
   nama?: string
+  nickname?: string
   no_hp?: string | null
   nama_bank?: string | null
   no_rekening?: string | null
@@ -55,6 +58,7 @@ export type UpdatePasswordRequest = {
 
 export type CreateUserRequest = {
   nama: string
+  nickname: string
   email: string
   role: 'owner' | 'tutor'
   no_hp?: string

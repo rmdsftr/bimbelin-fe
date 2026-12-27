@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { CreditCard, Landmark, Mail, Phone, User } from 'lucide-react'
+import { CreditCard, Landmark, Mail, Phone, Tag, User } from 'lucide-react'
 import { FormField, FormSection } from '@/shared/components'
-import { fieldErrorId, fieldHintId } from '@/shared/lib/form'
+import { fieldErrorId, fieldHintId, NICKNAME_MAX } from '@/shared/lib/form'
 import { Button, Input, SegmentedControl, Select } from '@/shared/ui'
 import { BANK_LAINNYA, bankOptions } from '../banks'
 import { useCreateUser } from '../hooks'
@@ -35,6 +35,7 @@ export function DaftarAkunForm({ onCancel, onSuccess, onError }: DaftarAkunFormP
     const form = new FormData(e.currentTarget)
     submit({
       nama: String(form.get('nama') ?? ''),
+      nickname: String(form.get('nickname') ?? ''),
       email: String(form.get('email') ?? ''),
       role,
       noHp: String(form.get('no_hp') ?? ''),
@@ -57,6 +58,19 @@ export function DaftarAkunForm({ onCancel, onSuccess, onError }: DaftarAkunFormP
               autoFocus
               onChange={() => clearFieldError('nama')}
               {...invalidProps('nama', fieldErrors.nama)}
+            />
+          </FormField>
+
+          <FormField label="Nama Panggilan" htmlFor="nickname" error={fieldErrors.nickname}>
+            <Input
+              id="nickname"
+              name="nickname"
+              prefix={<Tag />}
+              placeholder="Nama panggilan"
+              autoComplete="off"
+              maxLength={NICKNAME_MAX}
+              onChange={() => clearFieldError('nickname')}
+              {...invalidProps('nickname', fieldErrors.nickname)}
             />
           </FormField>
 

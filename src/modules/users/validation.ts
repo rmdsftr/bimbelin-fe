@@ -1,12 +1,12 @@
-import { EMAIL_PATTERN } from '@/shared/lib/form'
-import type { CreateUserInput, NewPasswordInput } from './types'
+import { EMAIL_PATTERN, validateNickname } from '@/shared/lib/form'
+import type { CreateUserInput, NewPasswordInput, UserDataInput } from './types'
 
 export type CreateUserErrors = Partial<Record<keyof CreateUserInput, string>>
 
-export const validateNama = (nama: string) => (nama.trim() ? undefined : 'Nama wajib diisi')
+const validateNama = (nama: string) => (nama.trim() ? undefined : 'Nama wajib diisi')
 
 export function validateCreateUser(input: CreateUserInput): CreateUserErrors {
-  const errors: CreateUserErrors = { nama: validateNama(input.nama) }
+  const errors: CreateUserErrors = { nama: validateNama(input.nama), nickname: validateNickname(input.nickname) }
   const email = input.email.trim()
 
   if (!email) errors.email = 'Email wajib diisi'
@@ -16,6 +16,13 @@ export function validateCreateUser(input: CreateUserInput): CreateUserErrors {
 
   return errors
 }
+
+export type UserDataErrors = Partial<Record<keyof UserDataInput, string>>
+
+export const validateUserData = (input: UserDataInput): UserDataErrors => ({
+  nama: validateNama(input.nama),
+  nickname: validateNickname(input.nickname),
+})
 
 export type NewPasswordErrors = Partial<Record<keyof NewPasswordInput, string>>
 
@@ -32,4 +39,4 @@ export function validateNewPassword(input: NewPasswordInput): NewPasswordErrors 
   return errors
 }
 
-export const hasErrors = (errors: CreateUserErrors | NewPasswordErrors) => Object.values(errors).some(Boolean)
+export const hasErrors = (errors: CreateUserErrors | UserDataErrors | NewPasswordErrors) => Object.values(errors).some(Boolean)

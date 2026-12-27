@@ -41,6 +41,7 @@ export type SiswaSummaryResponse = {
 
 export type CreateSiswaRequest = {
   nama_siswa: string
+  nickname: string
   jenjang_id: number
   kelas: number
   sekolah: string
@@ -56,6 +57,7 @@ export type SiswaDetailResponse = {
   id: string
   nisn: string | null
   nama_siswa: string
+  nickname: string
   jenjang_id: number
   nama_jenjang: string
   kelas: number
@@ -79,6 +81,7 @@ export type UpdateSiswaStatusRequest = {
 export type UpdateSiswaRequest = {
   nisn?: string | null
   nama_siswa?: string
+  nickname?: string
   jenjang_id?: number
   kelas?: number
   sekolah?: string

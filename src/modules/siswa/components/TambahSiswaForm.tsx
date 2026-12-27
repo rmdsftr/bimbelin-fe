@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { GraduationCap, IdCard, Mail, Phone, Presentation, School, User, UserRound } from 'lucide-react'
+import { GraduationCap, IdCard, Mail, Phone, Presentation, School, Tag, User, UserRound } from 'lucide-react'
 import { useJenjangList } from '@/modules/bahan-ajar'
 import { FormField, FormSection } from '@/shared/components'
-import { fieldErrorId } from '@/shared/lib/form'
+import { fieldErrorId, NICKNAME_MAX } from '@/shared/lib/form'
 import { Button, Combobox, Input, Select, Skeleton, Textarea } from '@/shared/ui'
 import { useCreateSiswa, useSekolahSuggestions, useUpdateSiswa } from '../hooks'
 import type { SiswaDetail, SiswaInput } from '../types'
@@ -56,6 +56,7 @@ function SiswaForm({ siswa, submit, fieldErrors, clearFieldError, isPending, onC
     const text = (name: string) => String(form.get(name) ?? '')
     submit({
       nama: text('nama'),
+      nickname: text('nickname'),
       jenjangId: jenjang,
       kelas,
       sekolah,
@@ -84,6 +85,20 @@ function SiswaForm({ siswa, submit, fieldErrors, clearFieldError, isPending, onC
               autoFocus
               onChange={() => clearFieldError('nama')}
               {...invalidProps('nama_siswa', fieldErrors.nama)}
+            />
+          </FormField>
+
+          <FormField label="Nama Panggilan" htmlFor="nickname_siswa" error={fieldErrors.nickname}>
+            <Input
+              id="nickname_siswa"
+              name="nickname"
+              prefix={<Tag />}
+              placeholder="Nama panggilan"
+              autoComplete="off"
+              maxLength={NICKNAME_MAX}
+              defaultValue={siswa?.nickname}
+              onChange={() => clearFieldError('nickname')}
+              {...invalidProps('nickname_siswa', fieldErrors.nickname)}
             />
           </FormField>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { Ban, CircleCheck, CreditCard, Landmark, Mail, Phone, RotateCcw, Trash2, User, UserCog } from 'lucide-react'
+import { Ban, CircleCheck, CreditCard, Landmark, Mail, Phone, RotateCcw, Tag, Trash2, User, UserCog } from 'lucide-react'
 import { TambahMapelTutorButton, TutorMapelSection } from '@/modules/bahan-ajar'
 import { HonorTutorSection } from '@/modules/tagihan'
 import { ActionMenu, Breadcrumbs, ConfirmDialog, InfoList, SectionCard, type InfoItem } from '@/shared/components'
@@ -71,6 +71,7 @@ export function AkunDetailPage() {
 
   const dataPengguna: InfoItem[] = [
     { label: 'Nama', icon: User, value: user?.nama },
+    { label: 'Nama Panggilan', icon: Tag, value: user?.nickname },
     { label: 'Email', icon: Mail, value: user?.email },
     { label: 'Role', icon: UserCog, value: user && roleLabel[user.role] },
     { label: 'No. HP', icon: Phone, value: user?.noHp },

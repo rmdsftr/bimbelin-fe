@@ -43,6 +43,7 @@ const toSiswaListItem = (dto: SiswaListItemResponse): Siswa => ({
 const toSiswaDetail = (dto: SiswaDetailResponse): SiswaDetail => ({
   id: dto.id,
   nama: dto.nama_siswa,
+  nickname: dto.nickname,
   jenjang: dto.nama_jenjang,
   kelas: String(dto.kelas),
   sekolah: dto.sekolah,
@@ -62,6 +63,7 @@ const toCreateSiswaRequest = (input: SiswaInput): CreateSiswaRequest => {
   const optional = (value: string) => value.trim() || undefined
   return {
     nama_siswa: input.nama.trim(),
+    nickname: input.nickname.trim(),
     jenjang_id: Number(input.jenjangId),
     kelas: Number(input.kelas.trim()),
     sekolah: input.sekolah.trim(),
@@ -76,6 +78,7 @@ const toCreateSiswaRequest = (input: SiswaInput): CreateSiswaRequest => {
 
 const toUpdateSiswaRequest = (original: SiswaDetail, input: SiswaInput): UpdateSiswaRequest => {
   const nama = input.nama.trim()
+  const nickname = input.nickname.trim()
   const kelas = input.kelas.trim()
   const sekolah = input.sekolah.trim()
   const optional = (value: string, current: string) => {
@@ -84,6 +87,7 @@ const toUpdateSiswaRequest = (original: SiswaDetail, input: SiswaInput): UpdateS
   }
   const request: UpdateSiswaRequest = {
     ...(nama !== original.nama && { nama_siswa: nama }),
+    ...(nickname !== original.nickname && { nickname }),
     ...((input.jenjangId !== original.jenjangId || kelas !== original.kelas) && {
       jenjang_id: Number(input.jenjangId),
       kelas: Number(kelas),

@@ -1,10 +1,10 @@
-import { EMAIL_PATTERN } from '@/shared/lib/form'
+import { EMAIL_PATTERN, validateNickname } from '@/shared/lib/form'
 import type { SiswaInput, SiswaTarifInput } from './types'
 
 export type SiswaErrors = Partial<Record<keyof SiswaInput, string>>
 
 export function validateSiswa(input: SiswaInput): SiswaErrors {
-  const errors: SiswaErrors = {}
+  const errors: SiswaErrors = { nickname: validateNickname(input.nickname) }
   const kelas = input.kelas.trim()
   const nisn = input.nisn.trim()
   const noHp = input.noHpWali.trim()

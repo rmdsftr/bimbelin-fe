@@ -24,3 +24,33 @@
   gap: 12px;
   margin-left: auto;
 }
+
+.fullHeight {
+  min-height: calc(100dvh - 82px);
+}
+
+.bottomActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: auto;
+  padding: 20px 20px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 767px) {
+  .fullHeight {
+    min-height: calc(100dvh - 88px);
+  }
+}
+
+@media (max-width: 640px) {
+  .bottomActions {
+    padding: 20px 16px 0;
+  }
+
+  .bottomActions > button {
+    flex: 1 1 auto;
+  }
+}

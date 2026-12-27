@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { CreditCard, Landmark, Phone, User } from 'lucide-react'
+import { CreditCard, Landmark, Phone, Tag, User } from 'lucide-react'
 import { FormField } from '@/shared/components'
-import { fieldErrorId } from '@/shared/lib/form'
+import { fieldErrorId, NICKNAME_MAX } from '@/shared/lib/form'
 import { Button, Input, Select } from '@/shared/ui'
 import { BANK_LAINNYA, bankOptions } from '../banks'
 import { useUpdateUserData } from '../hooks'
@@ -21,7 +21,7 @@ const toBankOption = (namaBank: string | null) => {
 }
 
 export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFormProps) {
-  const { submit, namaError, clearNamaError, isPending } = useUpdateUserData(user, {
+  const { submit, fieldErrors, clearFieldError, isPending } = useUpdateUserData(user, {
     onSuccess,
     onError,
     onUnchanged: onCancel,
@@ -33,6 +33,7 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
     const form = new FormData(e.currentTarget)
     submit({
       nama: String(form.get('nama') ?? ''),
+      nickname: String(form.get('nickname') ?? ''),
       noHp: String(form.get('no_hp') ?? ''),
       namaBank: String((bank === BANK_LAINNYA ? form.get('nama_bank_lainnya') : bank) ?? ''),
       noRekening: String(form.get('no_rekening') ?? ''),
@@ -42,7 +43,7 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.body}>
-        <FormField label="Nama" htmlFor="nama" error={namaError}>
+        <FormField label="Nama" htmlFor="nama" error={fieldErrors.nama}>
           <Input
             id="nama"
             name="nama"
@@ -51,9 +52,24 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
             autoComplete="off"
             autoFocus
             defaultValue={user.nama}
-            onChange={clearNamaError}
-            aria-invalid={namaError ? true : undefined}
-            aria-describedby={namaError ? fieldErrorId('nama') : undefined}
+            onChange={() => clearFieldError('nama')}
+            aria-invalid={fieldErrors.nama ? true : undefined}
+            aria-describedby={fieldErrors.nama ? fieldErrorId('nama') : undefined}
+          />
+        </FormField>
+
+        <FormField label="Nama Panggilan" htmlFor="nickname" error={fieldErrors.nickname}>
+          <Input
+            id="nickname"
+            name="nickname"
+            prefix={<Tag />}
+            placeholder="Nama panggilan"
+            autoComplete="off"
+            maxLength={NICKNAME_MAX}
+            defaultValue={user.nickname}
+            onChange={() => clearFieldError('nickname')}
+            aria-invalid={fieldErrors.nickname ? true : undefined}
+            aria-describedby={fieldErrors.nickname ? fieldErrorId('nickname') : undefined}
           />
         </FormField>
 

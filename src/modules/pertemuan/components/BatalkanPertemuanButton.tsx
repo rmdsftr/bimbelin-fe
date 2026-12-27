@@ -23,7 +23,7 @@ export function BatalkanPertemuanButton({ pertemuanId, onBatal }: BatalkanPertem
 
   return (
     <>
-      <Button variant="outline-primary" onClick={() => setConfirming(true)}>
+      <Button variant="outline" onClick={() => setConfirming(true)}>
         <CalendarX2 />
         Batalkan Pertemuan
       </Button>

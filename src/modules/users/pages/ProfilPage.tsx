@@ -10,6 +10,7 @@ import {
   Pencil,
   Phone,
   Settings,
+  Tag,
 } from 'lucide-react'
 import logo from '@/assets/logo.png'
 import { formatTanggalWaktu } from '@/modules/pertemuan'
@@ -61,6 +62,7 @@ export function ProfilPage() {
   const judulPassword = user.punyaPassword ? 'Ganti Password' : 'Buat Password'
 
   const dataPengguna: InfoItem[] = [
+    { label: 'Nama Panggilan', icon: Tag, value: user.nickname },
     { label: 'Email', icon: Mail, value: user.email },
     { label: 'No. HP', icon: Phone, value: user.noHp },
     { label: 'Nama Bank', icon: Landmark, value: user.namaBank },
