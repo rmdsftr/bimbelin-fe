@@ -13,6 +13,8 @@ import type {
   UpdateSiswaTarifRequest,
   UpdateSiswaTarifResponse,
   SiswaTarifResponse,
+  TutorSiswaListResponse,
+  TutorSiswaResponse,
 } from './dto'
 import type {
   CreatedSiswa,
@@ -25,6 +27,8 @@ import type {
   SiswaSummary,
   SiswaTarif,
   SiswaTarifInput,
+  TutorSiswa,
+  TutorSiswaFilter,
 } from './types'
 
 const toSiswaListItem = (dto: SiswaListItemResponse): Siswa => ({
@@ -111,6 +115,15 @@ const toSiswaList = (dto: SiswaListResponse): SiswaList => ({
   total: dto.total,
 })
 
+const toTutorSiswa = (dto: TutorSiswaResponse): TutorSiswa => ({
+  id: dto.siswa_id,
+  nama: dto.nama_siswa,
+  kelas: String(dto.kelas),
+  jenjang: dto.nama_jenjang,
+  sekolah: dto.nama_sekolah,
+  mapel: dto.mapel.map((item) => ({ id: String(item.mapel_id), nama: item.nama_mapel })),
+})
+
 const toSiswaSummary = (dto: SiswaSummaryResponse): SiswaSummary => ({
   total: dto.total_siswa,
   totalAktif: dto.total_siswa_aktif,
@@ -143,9 +156,32 @@ const toUpdateTarifRequest = (input: SiswaTarifInput): UpdateSiswaTarifRequest =
   catatan: input.catatan.trim() || null,
 })
 
+const MAX_PAGE_SIZE = 100
+
+const fetchTutorSiswaPage = (tutorId: string, { search, jenjang, mapelId }: TutorSiswaFilter, page: number) => {
+  const query = new URLSearchParams()
+  const keyword = search.trim()
+  if (keyword) query.set('search', keyword)
+  if (mapelId) query.set('mapel_id', mapelId)
+  if (jenjang) query.set('jenjang', jenjang)
+  query.set('page', String(page))
+  query.set('page_size', String(MAX_PAGE_SIZE))
+  return api.get<TutorSiswaListResponse>(`/tutoring/siswa-mapel/${encodeURIComponent(tutorId)}?${query.toString()}`)
+}
+
 export const siswaApi = {
   list: async (params: SiswaListParams) =>
     toSiswaList(await api.get<SiswaListResponse>(`/siswa?${toSiswaQuery(params)}`)),
+  listAllTutor: async (tutorId: string, filter: TutorSiswaFilter): Promise<TutorSiswa[]> => {
+    const first = await fetchTutorSiswaPage(tutorId, filter, 1)
+    const items = [...first.items]
+    for (let page = 2; items.length < first.total; page++) {
+      const next = await fetchTutorSiswaPage(tutorId, filter, page)
+      if (next.items.length === 0) break
+      items.push(...next.items)
+    }
+    return items.map(toTutorSiswa)
+  },
   summary: async () => toSiswaSummary(await api.get<SiswaSummaryResponse>('/siswa/ringkasan')),
   detail: async (id: string) =>
     toSiswaDetail(await api.get<SiswaDetailResponse>(`/siswa/${encodeURIComponent(id)}`)),

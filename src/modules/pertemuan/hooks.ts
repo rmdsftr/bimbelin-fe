@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { notifyError, toErrorMessage } from '@/shared/api'
+import { isApiError, notifyError, toErrorMessage } from '@/shared/api'
 import { pertemuanApi } from './api'
 import type {
   CreatedPertemuan,
@@ -25,6 +25,7 @@ import type {
   RiwayatPenilaianParams,
 } from './types'
 import {
+  FOTO_WAJIB,
   hasErrors,
   validateEditSiswaPertemuan,
   validateEditTutorPertemuan,
@@ -164,19 +165,107 @@ const setDetailDokumentasi = (queryClient: QueryClient, pertemuanId: string, dok
     ),
   )
 
-export function useSimpanDokumentasi(pertemuanId: string, { onSuccess, onError }: Callbacks<FotoDokumentasi[]>) {
+const getIdDokumentasi = (queryClient: QueryClient, pertemuanId: string) =>
+  new Set(
+    detailKeys(pertemuanId).flatMap((key) =>
+      (queryClient.getQueryData<{ dokumentasi: Dokumentasi[] }>(key)?.dokumentasi ?? []).map((item) => item.id),
+    ),
+  )
+
+const tunggu = (detik: number) => new Promise((resolve) => setTimeout(resolve, detik * 1000))
+
+const isTanpaRespons = (error: unknown) => !isApiError(error) || error.httpStatus === 0
+
+const bisaDiulang = (error: unknown) =>
+  isTanpaRespons(error) || (isApiError(error) && (error.httpStatus === 429 || error.httpStatus >= 500))
+
+type SimpanDokumentasiCallbacks = {
+  onTersimpan: (fotoId: number) => void
+  onDitolak: (fotoId: number, message: string) => void
+  onSuccess: (message: string) => void
+  onError: (message: string) => void
+}
+
+export function useSimpanDokumentasi(
+  pertemuanId: string,
+  tutorId: string | null,
+  { onTersimpan, onDitolak, onSuccess, onError }: SimpanDokumentasiCallbacks,
+) {
   const queryClient = useQueryClient()
+  const [progres, setProgres] = useState({ ke: 0, total: 0 })
+  const belumPasti = useRef(new Map<number, { ids: Set<string>; keterangan: string }>())
+
+  const cekTersimpan = async (fotoId: number) => {
+    const sebelum = belumPasti.current.get(fotoId)
+    if (!sebelum) return false
+    const { dokumentasi } = await pertemuanApi.detailTutor(pertemuanId)
+    setDetailDokumentasi(queryClient, pertemuanId, dokumentasi)
+    return dokumentasi.some(
+      (item) =>
+        !sebelum.ids.has(item.id) && item.pengunggahId === tutorId && item.keterangan.trim() === sebelum.keterangan,
+    )
+  }
+
+  const kirim = async (foto: FotoDokumentasi) => {
+    if (await cekTersimpan(foto.id)) return ''
+    for (;;) {
+      const sebelum = { ids: getIdDokumentasi(queryClient, pertemuanId), keterangan: foto.keterangan.trim() }
+      try {
+        const { data, message } = await pertemuanApi.uploadDokumentasi(pertemuanId, foto)
+        setDetailDokumentasi(queryClient, pertemuanId, data)
+        return message
+      } catch (error) {
+        if (isTanpaRespons(error)) {
+          belumPasti.current.set(foto.id, sebelum)
+          if (await cekTersimpan(foto.id)) return ''
+          throw error
+        }
+        if (!isApiError(error) || error.httpStatus !== 429 || error.retryAfter === undefined) throw error
+        onError(error.message)
+        await tunggu(error.retryAfter)
+      }
+    }
+  }
 
   const mutation = useMutation({
-    mutationFn: (foto: FotoDokumentasi[]) => pertemuanApi.uploadDokumentasi(pertemuanId, foto),
-    onSuccess: ({ message, data }, foto) => {
-      setDetailDokumentasi(queryClient, pertemuanId, data)
-      onSuccess(message, foto)
+    mutationFn: async (antrean: FotoDokumentasi[]) => {
+      let message = ''
+      let adaDitolak = false
+      for (const [index, foto] of antrean.entries()) {
+        setProgres({ ke: index + 1, total: antrean.length })
+        try {
+          message = (await kirim(foto)) || message
+          onTersimpan(foto.id)
+        } catch (error) {
+          if (!isApiError(error) || error.httpStatus !== 400) throw error
+          adaDitolak = true
+          onDitolak(foto.id, error.message)
+        }
+      }
+      return { message, adaDitolak }
+    },
+    onSuccess: ({ message, adaDitolak }) => {
+      if (!adaDitolak) onSuccess(message)
     },
     onError: (error) => notifyError(onError, error),
   })
 
-  return { submit: (foto: FotoDokumentasi[]) => mutation.mutate(foto), isPending: mutation.isPending }
+  const submit = (foto: FotoDokumentasi[]) => {
+    const antrean = foto.filter((item) => !item.ditolak)
+    if (antrean.length === 0) {
+      onError(FOTO_WAJIB)
+      return
+    }
+    setProgres({ ke: 1, total: antrean.length })
+    mutation.mutate(antrean)
+  }
+
+  return {
+    submit,
+    progres,
+    isPending: mutation.isPending,
+    bisaCobaLagi: mutation.isError && bisaDiulang(mutation.error),
+  }
 }
 
 export function useHapusDokumentasi(pertemuanId: string, { onSuccess, onError }: Callbacks<void>) {

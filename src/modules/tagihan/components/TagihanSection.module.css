@@ -154,14 +154,22 @@
     max-width: none;
   }
 
-  .dropdowns {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    width: 100%;
+  .filters {
+    position: relative;
   }
 
-  .wide {
-    grid-column: 1 / -1;
+  .dropdowns {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    margin-block: -4px;
+    padding-block: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filters .dropdowns > * {
+    position: static;
+    flex-shrink: 0;
   }
 }

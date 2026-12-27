@@ -12,6 +12,7 @@ import type {
   SiswaTarif,
   SiswaTarifInput,
   SiswaTarifJenjang,
+  TutorSiswaFilter,
 } from './types'
 import {
   hasErrors,
@@ -25,6 +26,7 @@ export const siswaKeys = {
   all: ['siswa'] as const,
   lists: () => [...siswaKeys.all, 'list'] as const,
   list: (params: SiswaListParams) => [...siswaKeys.lists(), params] as const,
+  tutor: (tutorId: string, filter: TutorSiswaFilter) => [...siswaKeys.all, 'tutor', tutorId, filter] as const,
   summary: () => [...siswaKeys.all, 'summary'] as const,
   detail: (id: string) => [...siswaKeys.all, 'detail', id] as const,
   tarif: (id: string) => [...siswaKeys.all, 'tarif', id] as const,
@@ -153,6 +155,21 @@ export function useSiswaList(params: SiswaListParams) {
     total: data?.total ?? 0,
     isPending,
     isFetching,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useTutorSiswa(tutorId: string, filter: TutorSiswaFilter) {
+  const { data, error, isPending } = useQuery({
+    queryKey: siswaKeys.tutor(tutorId, filter),
+    queryFn: () => siswaApi.listAllTutor(tutorId, filter),
+    enabled: tutorId !== '',
+    placeholderData: keepPreviousData,
+  })
+
+  return {
+    siswa: data ?? [],
+    isPending,
     errorMessage: error ? toErrorMessage(error) : null,
   }
 }

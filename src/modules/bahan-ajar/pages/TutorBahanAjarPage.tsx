@@ -1,14 +1,12 @@
-import { useState } from 'react'
-import { BookOpen } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 import { useSession } from '@/modules/users'
-import { EmptyState } from '@/shared/components'
 import { MateriSection } from '../components/MateriSection'
-import { TutorMapelSection } from '../components/TutorMapelSection'
 import { useTutorMapelAll } from '../hooks'
 import styles from './BahanAjarPage.module.css'
 
 export function TutorBahanAjarPage() {
-  const [mapelId, setMapelId] = useState<string | undefined>()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const mapelId = searchParams.get('mapel') ?? undefined
   const { user } = useSession()
   const tutorId = user?.id ?? ''
   const mapelOptions = useTutorMapelAll(tutorId)
@@ -20,23 +18,12 @@ export function TutorBahanAjarPage() {
         <p className={styles.subtitle}>Materi pembelajaran untuk tiap jenjang dan mata pelajaran.</p>
       </header>
 
-      <TutorMapelSection
-        tutorId={tutorId}
-        title="Mata Pelajaran"
-        description="Mata pelajaran yang kamu ampu."
-        empty={
-          <EmptyState
-            icon={BookOpen}
-            title="Tidak ada data"
-            description="Belum ada mata pelajaran yang kamu ampu"
-          />
-        }
-        onOpenMateri={(mapel) => setMapelId(mapel.id)}
+      <MateriSection
+        mapelId={mapelId}
+        status="aktif"
+        mapelOptions={mapelOptions}
+        onMapelChange={(mapel) => setSearchParams(mapel ? { mapel } : {}, { replace: true })}
       />
-
-      <hr className={styles.divider} />
-
-      <MateriSection mapelId={mapelId} status="aktif" mapelOptions={mapelOptions} onMapelChange={setMapelId} />
     </div>
   )
 }

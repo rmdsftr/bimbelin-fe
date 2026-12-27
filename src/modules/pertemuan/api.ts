@@ -87,6 +87,7 @@ const toDokumentasi = (item: DokumentasiResponse): Dokumentasi => ({
   id: item.dokumentasi_id,
   url: item.url,
   keterangan: item.keterangan ?? '',
+  pengunggahId: item.pengunggah.user_id,
   pengunggah: item.pengunggah.nama,
   createdAt: item.created_at,
 })
@@ -316,12 +317,10 @@ export const pertemuanApi = {
       } satisfies UpdateStatusPertemuanRequest),
       () => undefined,
     ),
-  uploadDokumentasi: async (id: string, foto: FotoDokumentasi[]) => {
+  uploadDokumentasi: async (id: string, { file, keterangan }: Pick<FotoDokumentasi, 'file' | 'keterangan'>) => {
     const form = new FormData()
-    foto.forEach((item) => {
-      form.append('foto', item.file)
-      form.append('keterangan', item.keterangan.trim())
-    })
+    form.append('foto', file)
+    if (keterangan.trim()) form.append('keterangan', keterangan.trim())
     return mapResult(
       await api.post<DokumentasiResponse[]>(`/pertemuan/${encodeURIComponent(id)}/dokumentasi`, form),
       toDokumentasiList,

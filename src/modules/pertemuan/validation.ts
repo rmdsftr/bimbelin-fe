@@ -149,6 +149,24 @@ export const validateKomponenPenilaian = ({
 }
 
 export const KETERANGAN_DOKUMENTASI_MAX = 255
+export const FOTO_DOKUMENTASI_MAX = 20
+
+const UKURAN_FOTO_MAX_MB = 10
+const FORMAT_FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
+const EKSTENSI_FOTO = /\.(jpe?g|png|webp|heic)$/i
+
+export const FOTO_WAJIB = 'Foto wajib dipilih'
+
+export const validateFotoDokumentasi = (files: File[], existingCount: number) => {
+  const errors: string[] = []
+  const sesuaiFormat = files.filter((file) => FORMAT_FOTO.includes(file.type) || EKSTENSI_FOTO.test(file.name))
+  if (sesuaiFormat.length < files.length) errors.push('Format foto harus JPG, PNG, WEBP, atau HEIC')
+  const sesuaiUkuran = sesuaiFormat.filter((file) => file.size <= UKURAN_FOTO_MAX_MB * 1024 * 1024)
+  if (sesuaiUkuran.length < sesuaiFormat.length) errors.push(`Ukuran foto maksimal ${UKURAN_FOTO_MAX_MB} MB`)
+  const valid = sesuaiUkuran.slice(0, Math.max(0, FOTO_DOKUMENTASI_MAX - existingCount))
+  if (valid.length < sesuaiUkuran.length) errors.push(`Maksimal ${FOTO_DOKUMENTASI_MAX} foto per pertemuan`)
+  return { valid, errors }
+}
 
 export const NILAI_MIN = 0
 export const NILAI_MAX = 100

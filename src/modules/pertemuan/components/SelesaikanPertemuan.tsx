@@ -5,6 +5,7 @@ import { Steps } from '@/shared/components'
 import { Alert, Button, Skeleton } from '@/shared/ui'
 import { usePenilaianPertemuan, useSimpanDokumentasi, useSimpanKehadiran } from '../hooks'
 import type { Dokumentasi, FotoDokumentasi, PenilaianSiswa, PenilaianTutor, PertemuanProgres } from '../types'
+import { validateFotoDokumentasi } from '../validation'
 import { AbsensiPertemuan } from './AbsensiPertemuan'
 import { DokumentasiPertemuan } from './DokumentasiPertemuan'
 import { IsiPenilaianSiswaCard } from './IsiPenilaianSiswaCard'
@@ -57,12 +58,21 @@ export function SelesaikanPertemuan({
     },
     onError: toast.error,
   })
-  const { submit: simpanDokumentasi, isPending: savingDokumentasi } = useSimpanDokumentasi(pertemuanId, {
-    onSuccess: (message, uploaded) => {
-      const ids = new Set(uploaded.map((item) => item.id))
-      setFoto((prev) => prev.filter((item) => !ids.has(item.id)))
+  const antrean = foto.filter((item) => !item.ditolak)
+  const {
+    submit: simpanDokumentasi,
+    progres: progresUpload,
+    isPending: savingDokumentasi,
+    bisaCobaLagi,
+  } = useSimpanDokumentasi(pertemuanId, tutorId, {
+    onTersimpan: (id) => setFoto((prev) => prev.filter((item) => item.id !== id)),
+    onDitolak: (id, message) => {
+      setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, ditolak: message } : item)))
+      toast.error(message)
+    },
+    onSuccess: (message) => {
       onDokumentasiSaved()
-      toast.success(message)
+      if (message) toast.success(message)
     },
     onError: toast.error,
   })
@@ -123,11 +133,14 @@ export function SelesaikanPertemuan({
         dokumentasi={dokumentasi}
         foto={foto}
         onAdd={(files) => {
-          const items = files.map((file) => ({ id: nextFotoId++, file, keterangan: '' }))
+          const { valid, errors } = validateFotoDokumentasi(files, dokumentasi.length + antrean.length)
+          const items = valid.map((file) => ({ id: nextFotoId++, file, keterangan: '' }))
           setFoto((prev) => [...prev, ...items])
+          errors.forEach(toast.error)
         }}
         onRemove={(id) => setFoto((prev) => prev.filter((item) => item.id !== id))}
         editable={editable}
+        uploading={savingDokumentasi}
         onKeteranganChange={(id, keterangan) =>
           setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, keterangan } : item)))
         }
@@ -179,7 +192,11 @@ export function SelesaikanPertemuan({
           ) : (
             editable && (
               <Button className={styles.finish} loading={savingDokumentasi} onClick={() => simpanDokumentasi(foto)}>
-                Simpan Dokumentasi
+                {savingDokumentasi
+                  ? `${progresUpload.ke} dari ${progresUpload.total}`
+                  : bisaCobaLagi && antrean.length > 0
+                    ? 'Coba Lagi'
+                    : 'Simpan Dokumentasi'}
               </Button>
             )
           )}

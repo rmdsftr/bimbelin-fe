@@ -34,6 +34,24 @@ export type SiswaList = {
   total: number
 }
 
+export type TutorSiswa = {
+  id: string
+  nama: string
+  kelas: string
+  jenjang: string
+  sekolah: string
+  mapel: {
+    id: string
+    nama: string
+  }[]
+}
+
+export type TutorSiswaFilter = {
+  search: string
+  jenjang?: string
+  mapelId?: string
+}
+
 export type SiswaSummary = {
   total: number
   totalAktif: number

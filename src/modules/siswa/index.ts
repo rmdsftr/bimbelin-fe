@@ -1,4 +1,5 @@
 export { DataSiswaPage } from './pages/DataSiswaPage'
 export { SiswaDetailPage } from './pages/SiswaDetailPage'
+export { TutorSiswaMapelPage } from './pages/TutorSiswaMapelPage'
 export { useSiswaOptions, useSiswaTarifJenjang } from './hooks'
 export type { Siswa } from './types'

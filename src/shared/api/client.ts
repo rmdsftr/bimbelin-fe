@@ -44,6 +44,11 @@ const refreshSession = () => {
   return refreshing
 }
 
+const toRetryAfter = (value: string | null) => {
+  const detik = Number(value)
+  return value && Number.isFinite(detik) ? detik : undefined
+}
+
 async function request<T>(path: string, init: RequestInit = {}, retry = true): Promise<ApiResult<T>> {
   const res = await send(path, init)
 
@@ -60,7 +65,7 @@ async function request<T>(path: string, init: RequestInit = {}, retry = true): P
     return request<T>(path, init, false)
   }
 
-  throw new ApiError(res.status, body)
+  throw new ApiError(res.status, body, toRetryAfter(res.headers.get('Retry-After')))
 }
 
 const withBody = (method: string, body: unknown): RequestInit => ({

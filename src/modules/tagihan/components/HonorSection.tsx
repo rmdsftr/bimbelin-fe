@@ -91,7 +91,6 @@ export function HonorSection() {
           />
           <FilterDropdown
             label="Status Pembayaran"
-            className={styles.wide}
             options={statusPembayaranOptions}
             value={statusPembayaran}
             onChange={(value) => {
@@ -146,7 +145,7 @@ export function HonorSection() {
                     </span>
                     <span className={styles.nama}>{item.namaTutor}</span>
                     <span className={styles.meta}>
-                      {formatTanggal(item.tanggal)} · {item.jumlahItem} pertemuan
+                      {formatTanggal(item.tanggal)} · {item.jumlahItem}&nbsp;pertemuan
                     </span>
                   </div>
                   <div className={styles.side}>

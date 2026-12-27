@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
 import { cx } from '@/shared/lib/cx'
 import { Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import type { TutorMapel } from '../types'
@@ -9,19 +7,11 @@ type TutorMapelTableProps = {
   items: TutorMapel[]
   offset: number
   isPending: boolean
-  empty?: ReactNode
-  onOpenMateri?: (mapel: TutorMapel) => void
 }
 
 const COLUMN_COUNT = 3
 
-export function TutorMapelTable({
-  items,
-  offset,
-  isPending,
-  empty = 'Belum ada mata pelajaran yang diampu',
-  onOpenMateri,
-}: TutorMapelTableProps) {
+export function TutorMapelTable({ items, offset, isPending }: TutorMapelTableProps) {
   return (
     <Table className={cx(styles.table, styles.mapel)}>
       <THead className={styles.head}>
@@ -49,7 +39,7 @@ export function TutorMapelTable({
         ) : items.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              {empty}
+              Belum ada mata pelajaran yang diampu
             </Td>
           </Tr>
         ) : (
@@ -57,21 +47,7 @@ export function TutorMapelTable({
             <Tr key={item.id} className={styles.row}>
               <Td className={styles.noCell}>{offset + index + 1}</Td>
               <Td className={styles.namaCell}>{item.nama}</Td>
-              <Td className={styles.totalCell}>
-                {onOpenMateri ? (
-                  <button
-                    type="button"
-                    className={styles.materiLink}
-                    aria-label={`Lihat ${item.totalMateri} materi ${item.nama}`}
-                    onClick={() => onOpenMateri(item)}
-                  >
-                    {item.totalMateri} materi
-                    <ChevronRight aria-hidden="true" />
-                  </button>
-                ) : (
-                  `${item.totalMateri} materi`
-                )}
-              </Td>
+              <Td className={styles.totalCell}>{item.totalMateri} materi</Td>
             </Tr>
           ))
         )}

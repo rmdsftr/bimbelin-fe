@@ -36,14 +36,16 @@ export class ApiError extends Error {
   readonly status: ErrStatus
   readonly requestId?: string
   readonly data?: unknown
+  readonly retryAfter?: number
 
-  constructor(httpStatus: number, body: ErrorEnvelope | null) {
+  constructor(httpStatus: number, body: ErrorEnvelope | null, retryAfter?: number) {
     super(body?.message ?? fallbackMessage(httpStatus))
     this.name = 'ApiError'
     this.httpStatus = httpStatus
     this.status = body?.status ?? fallbackStatus(httpStatus)
     this.requestId = body?.request_id
     this.data = body?.data
+    this.retryAfter = retryAfter
   }
 }
 

@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.dockerignore
+.env*
+Dockerfile
+compose.yaml
+README.md
+node_modules
+dist
+landing
+*.log

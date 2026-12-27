@@ -176,6 +176,7 @@ export type Dokumentasi = {
   id: string
   url: string
   keterangan: string
+  pengunggahId: string
   pengunggah: string
   createdAt: string
 }
@@ -184,6 +185,7 @@ export type FotoDokumentasi = {
   id: number
   file: File
   keterangan: string
+  ditolak?: string
 }
 
 export type KehadiranInput = {

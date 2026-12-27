@@ -412,12 +412,12 @@ export function useTutorMapelList(tutorId: string, params: TutorMapelParams) {
 }
 
 export function useTutorMapelAll(tutorId: string) {
-  const { data, isPending } = useQuery({
+  const { data, error, isPending } = useQuery({
     queryKey: [...bahanAjarKeys.tutor(), 'mapel', tutorId, 'all'],
     queryFn: () => tutorApi.listAllMapel(tutorId),
     enabled: tutorId !== '',
   })
-  return { mapel: data ?? [], isPending }
+  return { mapel: data ?? [], isPending, errorMessage: error ? toErrorMessage(error) : null }
 }
 
 export function useMapelTutorList(params: MapelTutorParams) {

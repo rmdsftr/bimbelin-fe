@@ -1,3 +1,4 @@
+import ilustrasiHonor from '@/assets/empty2.png'
 import { EmptyState } from '@/shared/components'
 import { HonorTutorSection } from '../components/HonorTutorSection'
 import styles from './TagihanPage.module.css'
@@ -12,6 +13,7 @@ export function PembayaranPage() {
       <HonorTutorSection
         empty={
           <EmptyState
+            image={ilustrasiHonor}
             title="Belum ada pembayaran honor"
             description="Riwayat pembayaran honor akan muncul jika sudah dibuat owner"
           />

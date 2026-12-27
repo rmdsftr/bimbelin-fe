@@ -17,6 +17,7 @@ type DokumentasiPertemuanProps = {
   onRemove: (id: number) => void
   onKeteranganChange: (id: number, keterangan: string) => void
   editable: boolean
+  uploading: boolean
 }
 
 const judulFoto = (item: Dokumentasi, index: number) => item.keterangan || `Foto ke-${index + 1}`
@@ -29,6 +30,7 @@ export function DokumentasiPertemuan({
   onRemove,
   onKeteranganChange,
   editable,
+  uploading,
 }: DokumentasiPertemuanProps) {
   const kameraRef = useRef<HTMLInputElement>(null)
   const galeriRef = useRef<HTMLInputElement>(null)
@@ -91,7 +93,12 @@ export function DokumentasiPertemuan({
                   <Check />
                 </span>
                 {editable && (
-                  <IconButton aria-label="Hapus foto" className={styles.remove} onClick={() => setDeleting(item.id)}>
+                  <IconButton
+                    aria-label="Hapus foto"
+                    className={styles.remove}
+                    disabled={uploading}
+                    onClick={() => setDeleting(item.id)}
+                  >
                     <Trash2 />
                   </IconButton>
                 )}
@@ -110,7 +117,12 @@ export function DokumentasiPertemuan({
                   <button type="button" className={styles.open} onClick={() => setViewing(item.id)}>
                     <FotoPreview file={item.file} className={styles.foto} />
                   </button>
-                  <IconButton aria-label="Hapus foto" className={styles.remove} onClick={() => onRemove(item.id)}>
+                  <IconButton
+                    aria-label="Hapus foto"
+                    className={styles.remove}
+                    disabled={uploading}
+                    onClick={() => onRemove(item.id)}
+                  >
                     <Trash2 />
                   </IconButton>
                 </div>
@@ -122,19 +134,21 @@ export function DokumentasiPertemuan({
                     placeholder="Tambahkan keterangan"
                     maxLength={KETERANGAN_DOKUMENTASI_MAX}
                     value={item.keterangan}
+                    disabled={uploading}
                     onChange={(e) => onKeteranganChange(item.id, e.target.value)}
                   />
+                  {item.ditolak && <p className={styles.ditolak}>{item.ditolak}</p>}
                 </div>
               </li>
             )
           })}
           {editable && (
             <li className={styles.addTile}>
-              <button type="button" className={styles.addAction} onClick={ambilFoto}>
+              <button type="button" className={styles.addAction} disabled={uploading} onClick={ambilFoto}>
                 <Camera aria-hidden="true" />
                 Ambil Foto
               </button>
-              <button type="button" className={styles.addAction} onClick={pilihGaleri}>
+              <button type="button" className={styles.addAction} disabled={uploading} onClick={pilihGaleri}>
                 <Images aria-hidden="true" />
                 Pilih dari Galeri
               </button>

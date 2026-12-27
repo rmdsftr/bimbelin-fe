@@ -14,6 +14,25 @@ export type SiswaListResponse = {
   page_size: number
 }
 
+export type TutorSiswaResponse = {
+  siswa_id: string
+  nama_siswa: string
+  kelas: number
+  nama_jenjang: string
+  nama_sekolah: string
+  mapel: {
+    mapel_id: number
+    nama_mapel: string
+  }[]
+}
+
+export type TutorSiswaListResponse = {
+  items: TutorSiswaResponse[]
+  total: number
+  page: number
+  page_size: number
+}
+
 export type SiswaSummaryResponse = {
   total_siswa: number
   total_siswa_aktif: number

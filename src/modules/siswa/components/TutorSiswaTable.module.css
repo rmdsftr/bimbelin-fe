@@ -1,0 +1,130 @@
+.namaHead {
+  width: 26%;
+}
+
+.jenjangHead,
+.kelasHead {
+  width: 11%;
+}
+
+.sekolahHead {
+  width: 22%;
+}
+
+.siswa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nama {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.kelasLabel {
+  display: none;
+}
+
+.row .namaCell,
+.row .sekolahCell {
+  padding-block: 10px;
+}
+
+.sekolahCell {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.mapel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 0;
+  list-style: none;
+}
+
+.empty {
+  height: 120px;
+  padding-block: 48px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .table,
+  .body {
+    display: block;
+  }
+
+  .head {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row .namaCell,
+  .row .jenjangCell,
+  .row .kelasCell,
+  .row .sekolahCell,
+  .row .mapelCell {
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .row .namaCell,
+  .row .sekolahCell,
+  .row .mapelCell {
+    grid-column: 1 / -1;
+  }
+
+  .row .sekolahCell {
+    grid-row: 2;
+  }
+
+  .row .jenjangCell,
+  .row .sekolahCell,
+  .row .mapelCell {
+    padding-left: 38px;
+  }
+
+  .row .kelasCell {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .kelasLabel {
+    display: inline;
+  }
+
+  .mapel {
+    padding: 2px 0 0;
+  }
+
+  .emptyRow,
+  .emptyRow .empty {
+    display: block;
+  }
+
+  .emptyRow .empty {
+    height: auto;
+    padding: 56px 16px;
+  }
+}

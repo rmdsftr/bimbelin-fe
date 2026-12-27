@@ -88,7 +88,6 @@ export function TagihanSiswaSection({ siswaId }: TagihanSiswaSectionProps) {
           />
           <FilterDropdown
             label="Status Pembayaran"
-            className={styles.wide}
             options={statusPembayaranOptions}
             value={statusPembayaran}
             onChange={(value) => {
@@ -132,7 +131,7 @@ export function TagihanSiswaSection({ siswaId }: TagihanSiswaSectionProps) {
                       <Badge tone={tagihanStatusTone[item.status]}>{tagihanStatusLabel[item.status]}</Badge>
                     </span>
                     <span className={styles.meta}>
-                      {formatTanggal(item.tanggal)} · {item.jumlahItem} pertemuan
+                      {formatTanggal(item.tanggal)} · {item.jumlahItem}&nbsp;pertemuan
                     </span>
                   </div>
                   <div className={styles.side}>
