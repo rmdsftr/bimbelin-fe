@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
+import { compressImage } from '@/shared/lib/compressImage'
 import { toast } from '@/shared/lib/toast'
 import { Steps } from '@/shared/components'
 import { Alert, Button, Skeleton } from '@/shared/ui'
@@ -50,6 +52,8 @@ export function SelesaikanPertemuan({
   const [absensiSaved, setAbsensiSaved] = useState(progres.absensi)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [foto, setFoto] = useState<FotoDokumentasi[]>([])
+  const [memprosesFoto, setMemprosesFoto] = useState(false)
+  const bisaAmbilFoto = useMediaQuery('(pointer: coarse)')
   const { submit: simpanAbsen, isPending: savingAbsen } = useSimpanKehadiran(pertemuanId, {
     onSuccess: (message) => {
       setAbsensi({})
@@ -79,6 +83,16 @@ export function SelesaikanPertemuan({
 
   const isHadir = (item: PenilaianSiswa) => absensi[item.pertemuanSiswaId] ?? item.hadir
   const siswaHadir = siswa.filter(isHadir)
+
+  const tambahFoto = async (files: File[]) => {
+    setMemprosesFoto(true)
+    const hasil = await Promise.all(files.map(compressImage))
+    const { valid, errors } = validateFotoDokumentasi(hasil, dokumentasi.length + antrean.length)
+    const items = valid.map((file) => ({ id: nextFotoId++, file, keterangan: '' }))
+    setFoto((prev) => [...prev, ...items])
+    setMemprosesFoto(false)
+    errors.forEach(toast.error)
+  }
 
   const renderStep = () => {
     if (step === 0)
@@ -132,14 +146,11 @@ export function SelesaikanPertemuan({
         pertemuanId={pertemuanId}
         dokumentasi={dokumentasi}
         foto={foto}
-        onAdd={(files) => {
-          const { valid, errors } = validateFotoDokumentasi(files, dokumentasi.length + antrean.length)
-          const items = valid.map((file) => ({ id: nextFotoId++, file, keterangan: '' }))
-          setFoto((prev) => [...prev, ...items])
-          errors.forEach(toast.error)
-        }}
+        onAdd={(files) => void tambahFoto(files)}
         onRemove={(id) => setFoto((prev) => prev.filter((item) => item.id !== id))}
         editable={editable}
+        bisaAmbilFoto={bisaAmbilFoto}
+        memprosesFoto={memprosesFoto}
         uploading={savingDokumentasi}
         onKeteranganChange={(id, keterangan) =>
           setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, keterangan } : item)))
@@ -190,8 +201,14 @@ export function SelesaikanPertemuan({
               <ArrowRight />
             </Button>
           ) : (
-            editable && (
-              <Button className={styles.finish} loading={savingDokumentasi} onClick={() => simpanDokumentasi(foto)}>
+            editable &&
+            (bisaAmbilFoto || foto.length > 0) && (
+              <Button
+                className={styles.finish}
+                loading={savingDokumentasi}
+                disabled={memprosesFoto}
+                onClick={() => simpanDokumentasi(foto)}
+              >
                 {savingDokumentasi
                   ? `${progresUpload.ke} dari ${progresUpload.total}`
                   : bisaCobaLagi && antrean.length > 0

@@ -155,7 +155,7 @@ const UKURAN_FOTO_MAX_MB = 10
 const FORMAT_FOTO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic']
 const EKSTENSI_FOTO = /\.(jpe?g|png|webp|heic)$/i
 
-export const FOTO_WAJIB = 'Foto wajib dipilih'
+export const FOTO_WAJIB = 'Foto wajib diambil'
 
 export const validateFotoDokumentasi = (files: File[], existingCount: number) => {
   const errors: string[] = []

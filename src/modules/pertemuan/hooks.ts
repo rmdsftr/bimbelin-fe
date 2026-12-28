@@ -158,10 +158,21 @@ const setDetailMateri = (queryClient: QueryClient, pertemuanId: string, materi: 
     ),
   )
 
+const pertahankanUrl = (lama: Dokumentasi[], baru: Dokumentasi[]) => {
+  const urlLama = new Map(lama.map((item) => [item.id, item.url]))
+  return baru.map((item) => ({ ...item, url: urlLama.get(item.id) ?? item.url }))
+}
+
 const setDetailDokumentasi = (queryClient: QueryClient, pertemuanId: string, dokumentasi: Dokumentasi[]) =>
   detailKeys(pertemuanId).forEach((key) =>
     queryClient.setQueryData<{ dokumentasi: Dokumentasi[]; progres: PertemuanProgres }>(key, (current) =>
-      current ? { ...current, dokumentasi, progres: { ...current.progres, dokumentasi: dokumentasi.length } } : current,
+      current
+        ? {
+            ...current,
+            dokumentasi: pertahankanUrl(current.dokumentasi, dokumentasi),
+            progres: { ...current.progres, dokumentasi: dokumentasi.length },
+          }
+        : current,
     ),
   )
 

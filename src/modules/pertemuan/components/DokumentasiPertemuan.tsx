@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ChangeEvent } from 'react'
-import { Camera, Check, ImagePlus, Images, Trash2 } from 'lucide-react'
+import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/shared/components'
 import { toast } from '@/shared/lib/toast'
 import { Button, IconButton, Modal } from '@/shared/ui'
@@ -17,8 +17,12 @@ type DokumentasiPertemuanProps = {
   onRemove: (id: number) => void
   onKeteranganChange: (id: number, keterangan: string) => void
   editable: boolean
+  bisaAmbilFoto: boolean
+  memprosesFoto: boolean
   uploading: boolean
 }
+
+const KHUSUS_HP = 'Foto dokumentasi hanya bisa diambil dari HP.'
 
 const judulFoto = (item: Dokumentasi, index: number) => item.keterangan || `Foto ke-${index + 1}`
 
@@ -30,10 +34,11 @@ export function DokumentasiPertemuan({
   onRemove,
   onKeteranganChange,
   editable,
+  bisaAmbilFoto,
+  memprosesFoto,
   uploading,
 }: DokumentasiPertemuanProps) {
   const kameraRef = useRef<HTMLInputElement>(null)
-  const galeriRef = useRef<HTMLInputElement>(null)
   const [viewing, setViewing] = useState<string | number | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   const muatUlang = useMuatUlangDetail(pertemuanId)
@@ -45,7 +50,6 @@ export function DokumentasiPertemuan({
     onError: toast.error,
   })
   const ambilFoto = () => kameraRef.current?.click()
-  const pilihGaleri = () => galeriRef.current?.click()
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -60,7 +64,6 @@ export function DokumentasiPertemuan({
   return (
     <div>
       <input ref={kameraRef} type="file" accept="image/*" capture="environment" hidden onChange={handleChange} />
-      <input ref={galeriRef} type="file" accept="image/*" multiple hidden onChange={handleChange} />
 
       {dokumentasi.length === 0 && foto.length === 0 ? (
         <div className={styles.empty}>
@@ -68,15 +71,12 @@ export function DokumentasiPertemuan({
             <ImagePlus />
           </span>
           <p className={styles.emptyText}>Belum ada foto dokumentasi.</p>
-          {editable && (
+          {editable && !bisaAmbilFoto && <p className={styles.emptyText}>{KHUSUS_HP}</p>}
+          {editable && bisaAmbilFoto && (
             <div className={styles.actions}>
-              <Button variant="outline-primary" onClick={ambilFoto}>
+              <Button variant="outline-primary" loading={memprosesFoto} onClick={ambilFoto}>
                 <Camera />
                 Ambil Foto
-              </Button>
-              <Button variant="outline-primary" onClick={pilihGaleri}>
-                <Images />
-                Pilih dari Galeri
               </Button>
             </div>
           )}
@@ -142,19 +142,24 @@ export function DokumentasiPertemuan({
               </li>
             )
           })}
-          {editable && (
+          {editable && bisaAmbilFoto && (
             <li className={styles.addTile}>
-              <button type="button" className={styles.addAction} disabled={uploading} onClick={ambilFoto}>
+              <button
+                type="button"
+                className={styles.addAction}
+                disabled={uploading || memprosesFoto}
+                onClick={ambilFoto}
+              >
                 <Camera aria-hidden="true" />
                 Ambil Foto
-              </button>
-              <button type="button" className={styles.addAction} disabled={uploading} onClick={pilihGaleri}>
-                <Images aria-hidden="true" />
-                Pilih dari Galeri
               </button>
             </li>
           )}
         </ul>
+      )}
+
+      {editable && !bisaAmbilFoto && dokumentasi.length + foto.length > 0 && (
+        <p className={styles.catatan}>{KHUSUS_HP}</p>
       )}
 
       <Modal

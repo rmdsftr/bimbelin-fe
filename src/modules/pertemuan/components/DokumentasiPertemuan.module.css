@@ -30,6 +30,11 @@
   color: var(--color-text-muted);
 }
 
+.catatan {
+  margin: 16px 0 0;
+  color: var(--color-text-muted);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -185,7 +190,6 @@
 
 .addTile {
   display: grid;
-  grid-template-rows: 1fr 1fr;
   overflow: hidden;
   aspect-ratio: 16 / 10;
   border: 1px dashed var(--color-border-strong);
@@ -207,10 +211,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s;
-}
-
-.addAction + .addAction {
-  border-top: 1px dashed var(--color-border-strong);
 }
 
 .addAction:hover:not(:disabled) {
@@ -250,18 +250,11 @@
   }
 
   .addTile {
-    grid-template-rows: none;
-    grid-template-columns: 1fr 1fr;
     aspect-ratio: auto;
   }
 
   .addAction {
     padding: 20px 8px;
-  }
-
-  .addAction + .addAction {
-    border-top: 0;
-    border-left: 1px dashed var(--color-border-strong);
   }
 
   .viewer {
