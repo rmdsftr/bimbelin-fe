@@ -1,12 +1,15 @@
-import { useCallback, useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { Camera, Check, Clock, ImagePlus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/shared/components'
+import { isCameraSupported } from '@/shared/hooks/useCamera'
 import { toast } from '@/shared/lib/toast'
 import { Button, IconButton, Modal } from '@/shared/ui'
 import { useHapusDokumentasi, useMuatUlangDetail } from '../hooks'
 import { formatTanggalWaktu } from '../labels'
 import type { Dokumentasi, FotoDokumentasi } from '../types'
 import { KETERANGAN_DOKUMENTASI_MAX } from '../validation'
+import { FotoPreview } from './FotoPreview'
+import { KameraDokumentasi } from './KameraDokumentasi'
 import styles from './DokumentasiPertemuan.module.css'
 
 type DokumentasiPertemuanProps = {
@@ -41,6 +44,7 @@ export function DokumentasiPertemuan({
   uploading,
 }: DokumentasiPertemuanProps) {
   const kameraRef = useRef<HTMLInputElement>(null)
+  const [kameraTerbuka, setKameraTerbuka] = useState(false)
   const [viewing, setViewing] = useState<string | number | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
   const muatUlang = useMuatUlangDetail(pertemuanId)
@@ -51,7 +55,11 @@ export function DokumentasiPertemuan({
     },
     onError: toast.error,
   })
-  const ambilFoto = () => kameraRef.current?.click()
+  const pakaiKameraHp = () => {
+    setKameraTerbuka(false)
+    kameraRef.current?.click()
+  }
+  const ambilFoto = () => (isCameraSupported() ? setKameraTerbuka(true) : pakaiKameraHp())
   const belumMulai = editable && mulaiPada !== null
   const bisaTambah = editable && !belumMulai && bisaAmbilFoto
 
@@ -168,6 +176,17 @@ export function DokumentasiPertemuan({
         <p className={styles.catatan}>{KHUSUS_HP}</p>
       )}
 
+      {kameraTerbuka && bisaTambah && (
+        <KameraDokumentasi
+          foto={foto}
+          jumlah={dokumentasi.length + foto.filter((item) => !item.ditolak).length}
+          memproses={memprosesFoto}
+          onJepret={(file) => onAdd([file])}
+          onPakaiKameraHp={pakaiKameraHp}
+          onClose={() => setKameraTerbuka(false)}
+        />
+      )}
+
       <Modal
         open={viewingServer !== null || viewingLokal !== null}
         onClose={() => setViewing(null)}
@@ -232,18 +251,4 @@ function FotoServer({
       }}
     />
   )
-}
-
-function FotoPreview({ file, className }: { file: File; className: string }) {
-  const ref = useCallback(
-    (img: HTMLImageElement | null) => {
-      if (!img) return
-      const url = URL.createObjectURL(file)
-      img.src = url
-      return () => URL.revokeObjectURL(url)
-    },
-    [file],
-  )
-
-  return <img ref={ref} alt={file.name} className={className} />
 }
