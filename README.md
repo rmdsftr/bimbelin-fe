@@ -1,75 +1,71 @@
-# React + TypeScript + Vite
+# Bimbel.in Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web application for an internal tutoring management system. Owners and tutors use it to manage schedules, attendance, assessments, student learning reports, student invoices, and tutor fee records.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Owner
 
-## React Compiler
+- **Dashboard:** schedules, financial summary, cash flow chart, and a list of tasks that need follow-up
+- **Accounts and students:** tutor data, student data, and rates per subject
+- **Learning materials:** education levels, subjects, topics, and tutor assignments
+- **Class sessions:** schedules, participants, topics, attendance, assessments, and photo documentation
+- **Student reports:** AI-written summaries of each student's learning progress, based on scores and tutor notes, editable and downloadable as PDF
+- **Invoices and tutor fees:** generated from recorded sessions, with payments recorded manually by the owner
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Tutor
 
-## Expanding the ESLint configuration
+- **Dashboard:** teaching schedule, fee summary, and unfinished tasks
+- **Students and learning materials:** assigned students, subjects, and topics
+- **Class sessions:** creating schedules and filling in topics, attendance, assessments, and photo documentation
+- **Fees:** viewing fee details and payment status
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Technical Highlights
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Layer boundaries enforced by ESLint:** components and pages cannot call the API directly, and other modules can only be imported through their `index.ts`. Violations are reported as lint errors.
+- **API data separated from the UI:** backend responses are mapped in `api.ts`, so backend changes do not spread into components.
+- **Automatic session refresh:** when a token expires, the session is refreshed and the request is retried. Requests that fail at the same time share a single refresh process.
+- **AI report streaming:** text appears gradually through Server-Sent Events, and the process can be cancelled.
+- **Photo documentation:** photos can be taken directly from the browser camera and are compressed before upload.
+- **Role-based access:** owner and tutor pages are separated, and users are redirected based on their role.
+- **Custom UI components and charts:** built without a UI or chart library, with dark mode and mobile-friendly layouts.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech Stack
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Purpose | Technology |
+| --- | --- |
+| Language and UI | TypeScript, React |
+| Build | Vite |
+| Server state | TanStack Query |
+| Routing | React Router |
+| Report text editor | Tiptap |
+| Styling | CSS Modules |
+| Icons | Lucide |
+| Deployment | Docker, Nginx |
+
+## Architecture
+
+The code is organized by feature. Each module owns its API calls, hooks, and components, with the following flow:
 
 ```
+pages → components → hooks → api → backend
+```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+- **pages** and **components** only handle presentation
+- **hooks** handle data fetching, data updates, and form validation
+- **api** calls the backend and maps its data
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```
+src/
+  app/          router, layouts, navigation, and access control
+  modules/      modules by feature
+    akun/         login and session
+    bahan-ajar/   education levels, subjects, and topics
+    dashboard/    owner and tutor summaries
+    laporan/      student learning reports
+    pertemuan/    schedules, attendance, assessments, and documentation
+    siswa/        student data and rates
+    tagihan/      student invoices and tutor fees
+    users/        accounts and profiles
+  shared/       API client, UI components, hooks, and helper functions
 ```
