@@ -6,6 +6,7 @@ import { formatRupiah } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
 import { Avatar, Badge, Button, IconButton, Modal, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import { useHapusSiswaPertemuan } from '../hooks'
+import { formatDurasiTambahan } from '../labels'
 import type { PertemuanSiswa } from '../types'
 import { EditSiswaPertemuanForm } from './EditSiswaPertemuanForm'
 import { TambahSiswaPertemuanForm } from './TambahSiswaPertemuanForm'
@@ -18,6 +19,7 @@ type PertemuanSiswaTableProps = {
   siswa: PertemuanSiswa[]
   editable: boolean
   editableKeuangan: boolean
+  sudahAbsensi: boolean
 }
 
 export function PertemuanSiswaTable({
@@ -27,6 +29,7 @@ export function PertemuanSiswaTable({
   siswa,
   editable,
   editableKeuangan,
+  sudahAbsensi,
 }: PertemuanSiswaTableProps) {
   const [formOpen, setFormOpen] = useState(false)
   const closeForm = () => setFormOpen(false)
@@ -49,7 +52,8 @@ export function PertemuanSiswaTable({
       title="Siswa"
       description="Kehadiran dan tarif siswa di pertemuan ini."
       action={
-        editable && (
+        editable &&
+        !sudahAbsensi && (
           <Button onClick={() => setFormOpen(true)}>
             <Plus />
             Tambah Siswa
@@ -62,8 +66,9 @@ export function PertemuanSiswaTable({
           <Tr>
             <Th>Siswa</Th>
             <Th>Kehadiran</Th>
+            <Th className={cx(styles.num, styles.judulPanjang)}>Durasi Tambahan</Th>
             <Th className={styles.num}>Tarif</Th>
-            <Th className={styles.num}>Biaya Tambahan</Th>
+            <Th className={cx(styles.num, styles.judulPanjang)}>Biaya Tambahan</Th>
             <Th className={styles.num}>Total</Th>
             <Th>Catatan</Th>
             {editableKeuangan && <Th className={styles.actionsCell}>Aksi</Th>}
@@ -83,6 +88,7 @@ export function PertemuanSiswaTable({
                   {item.hadir ? 'Hadir' : 'Tidak hadir'}
                 </Badge>
               </Td>
+              <Td className={styles.num}>{formatDurasiTambahan(item.durasiTambahan)}</Td>
               <Td className={styles.num}>{formatRupiah(item.tarif)}</Td>
               <Td className={styles.num}>{formatRupiah(item.biayaTambahan)}</Td>
               <Td className={styles.num}>{formatRupiah(item.tarif + item.biayaTambahan)}</Td>
@@ -110,7 +116,7 @@ export function PertemuanSiswaTable({
         </TBody>
         <tfoot>
           <Tr className={styles.total}>
-            <Td colSpan={2}>Total</Td>
+            <Td colSpan={3}>Total</Td>
             <Td className={styles.num}>{formatRupiah(totalTarif)}</Td>
             <Td className={styles.num}>{formatRupiah(totalBiaya)}</Td>
             <Td className={styles.num}>{formatRupiah(totalTarif + totalBiaya)}</Td>

@@ -2,19 +2,26 @@ import type { PertemuanProgres } from './types'
 
 type PertemuanTab = 'info' | 'materi' | 'penilaian' | 'selesai'
 
-type LockedTabs = { penilaian: boolean; selesai: boolean }
+type LockedTabs = { penilaian: boolean }
 
-export const lockedTabs = (progres: PertemuanProgres | undefined): LockedTabs => {
-  if (!progres) return { penilaian: false, selesai: false }
-  const penilaian = !progres.materi
-  return {
-    penilaian,
-    selesai: penilaian || progres.komponenPenilaian.sudah < progres.komponenPenilaian.total,
-  }
-}
+export const lockedTabs = (progres: PertemuanProgres | undefined): LockedTabs => ({
+  penilaian: progres ? !progres.materi : false,
+})
 
-export const toUnlockedTab = (tab: PertemuanTab, locked: LockedTabs): PertemuanTab => {
-  if (tab === 'selesai' && locked.selesai) return locked.penilaian ? 'materi' : 'penilaian'
-  if (tab === 'penilaian' && locked.penilaian) return 'materi'
-  return tab
-}
+export const toUnlockedTab = (tab: PertemuanTab, locked: LockedTabs): PertemuanTab =>
+  tab === 'penilaian' && locked.penilaian ? 'materi' : tab
+
+export const isJadwalTerkunci = ({ dokumentasi, absensi }: PertemuanProgres) => dokumentasi > 0 || absensi
+
+export const isSiapDiselesaikan = ({
+  materi,
+  komponenPenilaian,
+  dokumentasi,
+  absensi,
+  penilaianSiswa,
+}: PertemuanProgres) =>
+  materi &&
+  komponenPenilaian.sudah >= komponenPenilaian.total &&
+  dokumentasi > 0 &&
+  absensi &&
+  penilaianSiswa.sudah >= penilaianSiswa.total

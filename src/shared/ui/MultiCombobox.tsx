@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { X } from 'lucide-react'
 import { cx } from '@/shared/lib/cx'
+import { followAnchor } from '@/shared/lib/followAnchor'
 import styles from './MultiCombobox.module.css'
 
 type MultiComboboxProps<T> = Omit<ComponentProps<'input'>, 'prefix' | 'value' | 'onChange'> & {
@@ -28,9 +29,6 @@ type MultiComboboxProps<T> = Omit<ComponentProps<'input'>, 'prefix' | 'value' | 
   loadingText?: string
   emptyText?: string
 }
-
-const MENU_MAX_HEIGHT = 300
-const GAP = 6
 
 export function MultiCombobox<T>({
   selected,
@@ -82,33 +80,7 @@ export function MultiCombobox<T>({
     if (!showMenu || !el || !anchor) return
 
     el.showPopover()
-    const position = () => {
-      const rect = anchor.getBoundingClientRect()
-      const openUp =
-        window.innerHeight - rect.bottom - GAP < MENU_MAX_HEIGHT && rect.top > window.innerHeight - rect.bottom
-      el.style.left = `${rect.left}px`
-      el.style.width = `${rect.width}px`
-      if (openUp) {
-        el.style.top = 'auto'
-        el.style.bottom = `${window.innerHeight - rect.top + GAP}px`
-        el.style.maxHeight = `${Math.min(MENU_MAX_HEIGHT, rect.top - GAP * 2)}px`
-      } else {
-        el.style.bottom = 'auto'
-        el.style.top = `${rect.bottom + GAP}px`
-        el.style.maxHeight = `${Math.min(MENU_MAX_HEIGHT, window.innerHeight - rect.bottom - GAP * 2)}px`
-      }
-    }
-
-    position()
-    const observer = new ResizeObserver(position)
-    observer.observe(anchor)
-    window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', position)
-      window.removeEventListener('scroll', position, true)
-    }
+    return followAnchor(anchor, el)
   }, [showMenu])
 
   useEffect(() => {

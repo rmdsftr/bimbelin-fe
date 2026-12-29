@@ -4,8 +4,9 @@ import { ConfirmDialog, SectionCard } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { formatRupiah } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
-import { Avatar, Button, IconButton, Modal, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
+import { Avatar, Badge, Button, IconButton, Modal, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import { useHapusTutorPertemuan } from '../hooks'
+import { formatHonor, HONOR_KOSONG } from '../labels'
 import type { PertemuanTutor } from '../types'
 import { EditTutorPertemuanForm } from './EditTutorPertemuanForm'
 import { TambahTutorPertemuanForm } from './TambahTutorPertemuanForm'
@@ -41,6 +42,7 @@ export function PertemuanTutorTable({
     },
     onError: toast.error,
   })
+  const urut = tutor.toSorted((a, b) => Number(b.honor === null) - Number(a.honor === null))
   const sum = (pick: (item: PertemuanTutor) => number) => tutor.reduce((total, item) => total + pick(item), 0)
 
   return (
@@ -67,7 +69,7 @@ export function PertemuanTutorTable({
           </Tr>
         </THead>
         <TBody>
-          {tutor.map((item) => (
+          {urut.map((item) => (
             <Tr key={item.id}>
               <Td>
                 <span className={styles.person}>
@@ -75,9 +77,17 @@ export function PertemuanTutorTable({
                   {item.nama}
                 </span>
               </Td>
-              <Td className={styles.num}>{formatRupiah(item.honor)}</Td>
-              <Td className={styles.num}>{formatRupiah(item.honorTambahan)}</Td>
-              <Td className={styles.num}>{formatRupiah(item.totalHonor)}</Td>
+              <Td className={styles.num}>
+                {item.honor === null ? (
+                  <Badge tone={editableKeuangan ? 'warning' : 'neutral'}>{HONOR_KOSONG}</Badge>
+                ) : (
+                  formatHonor(item.honor)
+                )}
+              </Td>
+              <Td className={cx(styles.num, item.honor === null && styles.kosong)}>
+                {formatHonor(item.honor === null ? null : item.honorTambahan)}
+              </Td>
+              <Td className={cx(styles.num, item.totalHonor === null && styles.kosong)}>{formatHonor(item.totalHonor)}</Td>
               {editableKeuangan && (
                 <Td className={styles.actionsCell}>
                   <span className={styles.actions}>
@@ -102,9 +112,9 @@ export function PertemuanTutorTable({
         <tfoot>
           <Tr className={styles.total}>
             <Td>Total</Td>
-            <Td className={styles.num}>{formatRupiah(sum((item) => item.honor))}</Td>
+            <Td className={styles.num}>{formatRupiah(sum((item) => item.honor ?? 0))}</Td>
             <Td className={styles.num}>{formatRupiah(sum((item) => item.honorTambahan))}</Td>
-            <Td className={styles.num}>{formatRupiah(sum((item) => item.totalHonor))}</Td>
+            <Td className={styles.num}>{formatRupiah(sum((item) => item.totalHonor ?? 0))}</Td>
             {editableKeuangan && <Td />}
           </Tr>
         </tfoot>
@@ -121,7 +131,7 @@ export function PertemuanTutorTable({
           mapelId={mapelId}
           totalPertemuan={totalPertemuan}
           existingIds={tutor.map((item) => item.tutorId)}
-          bagiHasilTutor={sum((item) => item.totalHonor)}
+          bagiHasilTutor={sum((item) => item.totalHonor ?? 0)}
           onCancel={closeForm}
           onSuccess={(message) => {
             closeForm()
@@ -138,7 +148,7 @@ export function PertemuanTutorTable({
             pertemuanId={pertemuanId}
             tutor={editing}
             totalPertemuan={totalPertemuan}
-            otherTotalHonor={sum((item) => (item.id === editing.id ? 0 : item.totalHonor))}
+            otherTotalHonor={sum((item) => (item.id === editing.id ? 0 : (item.totalHonor ?? 0)))}
             onCancel={closeEdit}
             onSuccess={(message) => {
               closeEdit()

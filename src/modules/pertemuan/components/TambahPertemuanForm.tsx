@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { BookOpen, MapPin, Timer, UserCheck, UserRound } from 'lucide-react'
+import { BookOpen, UserCheck, UserRound } from 'lucide-react'
 import { useJenjangList, useMapelList, useTutorOptions } from '@/modules/bahan-ajar'
 import { useSiswaOptions, useSiswaTarifJenjang, type Siswa } from '@/modules/siswa'
 import { FormField } from '@/shared/components'
-import { formatRupiah, parseDigits } from '@/shared/lib/format'
+import { formatRupiah } from '@/shared/lib/format'
 import { fieldErrorId, fieldHintId } from '@/shared/lib/form'
-import { Button, Input, MultiCombobox, Select, Skeleton, Textarea } from '@/shared/ui'
-import { useCreatePertemuan } from '../hooks'
-import { formatBiaya, parseHonor } from '../labels'
+import { Button, Input, MultiCombobox, Select, Skeleton } from '@/shared/ui'
+import { useCreatePertemuan, useJadwalPertemuanInput } from '../hooks'
+import { formatBiaya, HONOR_KOSONG, parseHonor } from '../labels'
 import type { CreatedPertemuan } from '../types'
-import { CATATAN_PERTEMUAN_MAX, LOKASI_PERTEMUAN_MAX } from '../validation'
+import { JadwalPertemuanFields } from './JadwalPertemuanFields'
 import styles from './TambahPertemuanForm.module.css'
 
 type TutorOption = { id: string; nama: string }
@@ -30,17 +30,26 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
   const [tutorSelected, setTutorSelected] = useState<TutorOption[]>([])
   const [tutorSearch, setTutorSearch] = useState('')
   const [honor, setHonor] = useState<Record<string, string>>({})
-  const [tanggal, setTanggal] = useState('')
-  const [jamMulai, setJamMulai] = useState('')
-  const [durasiInput, setDurasi] = useState<string | null>(null)
-  const [lokasi, setLokasi] = useState('')
-  const [catatan, setCatatan] = useState('')
 
   const { siswa: siswaOptions, isLoading: siswaLoading } = useSiswaOptions(search)
   const { siswa: siswaTarif, isPending: siswaTarifPending } = useSiswaTarifJenjang(siswa.map((item) => item.id))
   const { mapel: mapelList, isPending: mapelListPending } = useMapelList('aktif')
   const { jenjang: jenjangList } = useJenjangList()
   const { tutor, isLoading: tutorLoading } = useTutorOptions(mapelId)
+  const {
+    jadwal,
+    durasiHint,
+    change: changeJadwal,
+    resetDurasi,
+  } = useJadwalPertemuanInput(
+    siswaTarifPending
+      ? []
+      : siswaTarif.map(({ jenjangId, jenjang }) => ({
+          jenjangId,
+          jenjang,
+          defaultDurasi: jenjangList.find((item) => item.id === jenjangId)?.defaultDurasi ?? null,
+        })),
+  )
 
   const activeMapelIds = new Set(mapelList.map((item) => item.id))
   const mapelOptions = (siswaTarif[0]?.tarif ?? [])
@@ -69,18 +78,11 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
     clearFieldError('honor')
   }
 
-  const jenjangIds = new Set(siswaTarif.map((item) => item.jenjangId))
-  const jenjangSama = siswa.length > 0 && !siswaTarifPending && jenjangIds.size === 1 ? siswaTarif[0] : null
-  const defaultDurasi = jenjangList.find((item) => item.id === jenjangSama?.jenjangId)?.defaultDurasi ?? null
-  const autoDurasi = jenjangSama && defaultDurasi !== null ? String(defaultDurasi) : ''
-  const durasi = durasiInput ?? autoDurasi
-  const autoFilled = durasiInput === null && autoDurasi !== ''
-
   const changeSiswa = (value: Siswa[]) => {
     setSiswa(value)
     setMapelId('')
     resetTutor()
-    setDurasi(null)
+    resetDurasi()
     clearFieldError('siswa')
     clearFieldError('durasi')
   }
@@ -92,11 +94,7 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
         siswaIds: siswa.map((item) => item.id),
         mapelId,
         tutor: tutorSelected.map((item) => ({ tutorId: item.id, honor: honor[item.id] ?? '' })),
-        tanggal,
-        jamMulai,
-        durasi,
-        lokasi,
-        catatan,
+        ...jadwal,
       },
       totalTarif,
     )
@@ -221,7 +219,12 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
         </FormField>
 
         {tutorSelected.length > 0 && (
-          <FormField label="Honor Tutor" htmlFor={`honor_${tutorSelected[0].id}`} error={fieldErrors.honor}>
+          <FormField
+            label="Honor Tutor (opsional)"
+            htmlFor={`honor_${tutorSelected[0].id}`}
+            error={fieldErrors.honor}
+            hint="Kosongkan kalau honornya belum ditentukan"
+          >
             <div className={styles.box}>
               <ul className={styles.boxList}>
                 {tutorSelected.map((item) => (
@@ -231,7 +234,7 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
                       id={`honor_${item.id}`}
                       className={styles.honorInput}
                       inputMode="decimal"
-                      placeholder="0"
+                      placeholder={HONOR_KOSONG}
                       autoComplete="off"
                       aria-label={`Honor ${item.nama}`}
                       prefix={<span className={styles.affixText}>Rp</span>}
@@ -242,7 +245,11 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
                         clearFieldError('honor')
                       }}
                       aria-invalid={fieldErrors.honor ? true : undefined}
-                      aria-describedby={describedBy(`honor_${tutorSelected[0].id}`, fieldErrors.honor)}
+                      aria-describedby={
+                        fieldErrors.honor
+                          ? fieldErrorId(`honor_${tutorSelected[0].id}`)
+                          : fieldHintId(`honor_${tutorSelected[0].id}`)
+                      }
                     />
                   </li>
                 ))}
@@ -255,94 +262,15 @@ export function TambahPertemuanForm({ onCancel, onSuccess, onError }: TambahPert
           </FormField>
         )}
 
-        <div className={styles.row}>
-          <FormField label="Tanggal" htmlFor="tanggal_pertemuan" error={fieldErrors.tanggal}>
-            <Input
-              id="tanggal_pertemuan"
-              type="date"
-              value={tanggal}
-              onChange={(e) => {
-                setTanggal(e.target.value)
-                clearFieldError('tanggal')
-              }}
-              aria-invalid={fieldErrors.tanggal ? true : undefined}
-              aria-describedby={describedBy('tanggal_pertemuan', fieldErrors.tanggal)}
-            />
-          </FormField>
-          <FormField label="Jam Mulai" htmlFor="jam_pertemuan" error={fieldErrors.jamMulai}>
-            <Input
-              id="jam_pertemuan"
-              type="time"
-              value={jamMulai}
-              onChange={(e) => {
-                setJamMulai(e.target.value)
-                clearFieldError('jamMulai')
-              }}
-              aria-invalid={fieldErrors.jamMulai ? true : undefined}
-              aria-describedby={describedBy('jam_pertemuan', fieldErrors.jamMulai)}
-            />
-          </FormField>
-        </div>
-
-        <FormField
-          label="Durasi"
-          htmlFor="durasi_pertemuan"
-          error={fieldErrors.durasi}
-          hint={autoFilled ? `Terisi otomatis dari durasi default jenjang ${jenjangSama?.jenjang ?? ''}` : undefined}
-        >
-          <Input
-            id="durasi_pertemuan"
-            inputMode="numeric"
-            prefix={<Timer />}
-            suffix={<span className={styles.affixText}>menit</span>}
-            placeholder="90"
-            autoComplete="off"
-            value={durasi}
-            onChange={(e) => {
-              setDurasi(parseDigits(e.target.value))
-              clearFieldError('durasi')
-            }}
-            aria-invalid={fieldErrors.durasi ? true : undefined}
-            aria-describedby={
-              fieldErrors.durasi
-                ? fieldErrorId('durasi_pertemuan')
-                : autoFilled
-                  ? fieldHintId('durasi_pertemuan')
-                  : undefined
-            }
-          />
-        </FormField>
-
-        <FormField label="Lokasi" htmlFor="lokasi_pertemuan" error={fieldErrors.lokasi}>
-          <Input
-            id="lokasi_pertemuan"
-            prefix={<MapPin />}
-            placeholder="Contoh: Rumah siswa, Online (Zoom)"
-            maxLength={LOKASI_PERTEMUAN_MAX}
-            value={lokasi}
-            onChange={(e) => {
-              setLokasi(e.target.value)
-              clearFieldError('lokasi')
-            }}
-            aria-invalid={fieldErrors.lokasi ? true : undefined}
-            aria-describedby={describedBy('lokasi_pertemuan', fieldErrors.lokasi)}
-          />
-        </FormField>
-
-        <FormField label="Catatan (opsional)" htmlFor="catatan_pertemuan" error={fieldErrors.catatan}>
-          <Textarea
-            id="catatan_pertemuan"
-            placeholder="Contoh: Bawa buku paket dan kalkulator"
-            maxLength={CATATAN_PERTEMUAN_MAX}
-            value={catatan}
-            onChange={(e) => {
-              setCatatan(e.target.value)
-              clearFieldError('catatan')
-            }}
-            aria-invalid={fieldErrors.catatan ? true : undefined}
-            aria-describedby={describedBy('catatan_pertemuan', fieldErrors.catatan)}
-          />
-        </FormField>
+        <JadwalPertemuanFields
+          value={jadwal}
+          onChange={(field, value) => {
+            changeJadwal(field, value)
+            clearFieldError(field)
+          }}
+          errors={fieldErrors}
+          durasiHint={durasiHint}
+        />
       </div>
 
       <footer className={styles.footer}>

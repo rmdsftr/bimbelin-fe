@@ -13,14 +13,19 @@ import styles from './PertemuanMateriList.module.css'
 type PertemuanMateriListProps = {
   pertemuanId: string
   mapel: string
+  jenjangIds: string[]
   materi: PertemuanMateri[]
   editable: boolean
 }
 
-export function PertemuanMateriList({ pertemuanId, mapel, materi, editable }: PertemuanMateriListProps) {
+export function PertemuanMateriList({ pertemuanId, mapel, jenjangIds, materi, editable }: PertemuanMateriListProps) {
   const [formOpen, setFormOpen] = useState(false)
+  const [membuatBaru, setMembuatBaru] = useState(false)
   const [deleting, setDeleting] = useState<PertemuanMateri | null>(null)
-  const closeForm = () => setFormOpen(false)
+  const closeForm = () => {
+    setFormOpen(false)
+    setMembuatBaru(false)
+  }
   const closeDelete = () => setDeleting(null)
 
   const { reorder } = useReorderMateriPertemuan(pertemuanId, {
@@ -97,13 +102,19 @@ export function PertemuanMateriList({ pertemuanId, mapel, materi, editable }: Pe
       <Modal
         open={formOpen}
         onClose={closeForm}
-        title="Tambah Materi"
-        description={`Pilih materi dari bahan ajar ${mapel}.`}
+        onBack={membuatBaru ? () => setMembuatBaru(false) : undefined}
+        title={membuatBaru ? 'Materi Baru' : 'Tambah Materi'}
+        description={
+          membuatBaru ? `Masuk ke bahan ajar ${mapel} juga.` : `Pilih dari bahan ajar ${mapel} atau buat baru.`
+        }
       >
         <TambahMateriPertemuanForm
           pertemuanId={pertemuanId}
           mapel={mapel}
+          jenjangIds={jenjangIds}
           existingIds={materi.map((item) => item.id)}
+          membuatBaru={membuatBaru}
+          onMembuatBaruChange={setMembuatBaru}
           onCancel={closeForm}
           onSuccess={(message) => {
             closeForm()

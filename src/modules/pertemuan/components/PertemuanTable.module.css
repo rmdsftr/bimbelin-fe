@@ -10,8 +10,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.judulPanjang {
+  white-space: normal;
+}
+
+.kosong {
+  color: var(--color-text-muted);
+}
+
 .catatan {
-  min-width: 200px;
+  min-width: 120px;
   color: var(--color-text-muted);
   white-space: normal;
 }

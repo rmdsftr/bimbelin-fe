@@ -1,0 +1,76 @@
+.kotak {
+  height: calc(14 * 1.5em + 20px);
+  min-height: calc(var(--control-height) * 2);
+  overflow-y: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  line-height: 1.5;
+  resize: vertical;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.kotak:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+}
+
+.kotak[data-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.kotak[data-invalid='true']:focus-within {
+  box-shadow: 0 0 0 3px var(--color-danger-subtle);
+}
+
+.isi {
+  min-height: 100%;
+  padding: 9px 12px;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.isi p + p {
+  margin-top: 1.5em;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.tebal {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.tebal::before {
+  position: absolute;
+  inset: -6px;
+  content: '';
+}
+
+.tebal svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tebal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aktif,
+.aktif:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+}

@@ -25,7 +25,7 @@ export type PertemuanListResponse = {
 export type CreatePertemuanRequest = {
   mapel_id: number
   siswa: { siswa_id: string }[]
-  tutor: { tutor_id: string; honor: number }[]
+  tutor: { tutor_id: string; honor: number | null }[]
   tanggal: string
   jam_mulai: string
   durasi_menit: number
@@ -45,11 +45,20 @@ export type CreatePertemuanResponse = {
   lokasi: string
   catatan: string | null
   total_pertemuan: string
-  bagi_hasil_tutor: string
-  bagi_hasil_owner: string
+  bagi_hasil_tutor: string | null
+  bagi_hasil_owner: string | null
   siswa: { id: string; siswa_id: string; nama_siswa: string; tarif: string }[]
-  tutor: { id: string; tutor_id: string; nama_tutor: string; honor: string }[]
+  tutor: { id: string; tutor_id: string; nama_tutor: string; honor: string | null }[]
   created_at: string
+}
+
+export type CreateTutorPertemuanRequest = Omit<CreatePertemuanRequest, 'tutor'>
+
+export type CreateTutorPertemuanResponse = Omit<
+  CreatePertemuanResponse,
+  'total_pertemuan' | 'bagi_hasil_tutor' | 'bagi_hasil_owner' | 'siswa' | 'tutor'
+> & {
+  siswa: { id: string; siswa_id: string; nama_siswa: string }[]
 }
 
 export type PertemuanMateriResponse = {
@@ -60,7 +69,7 @@ export type PertemuanMateriResponse = {
 }
 
 export type TambahTutorPertemuanRequest = {
-  tutor: { tutor_id: string; honor: number }[]
+  tutor: { tutor_id: string; honor: number | null }[]
 }
 
 export type TambahSiswaPertemuanRequest = {
@@ -73,9 +82,13 @@ export type UpdateSiswaPertemuanRequest = {
 }
 
 export type UpdateTutorPertemuanRequest = {
-  honor: number
+  honor: number | null
   honor_tambahan: number
 }
+
+export type UpdatePertemuanRequest = Partial<
+  Pick<CreatePertemuanRequest, 'tanggal' | 'jam_mulai' | 'durasi_menit' | 'lokasi'> & { catatan: string | null }
+>
 
 export type UpdateStatusPertemuanRequest = {
   status: Exclude<PertemuanStatusResponse, 'terjadwal'>
@@ -83,6 +96,7 @@ export type UpdateStatusPertemuanRequest = {
 
 export type UpdateMateriPertemuanRequest = {
   materi_ids: number[]
+  materi_baru?: { jenjang_id: number; topik: string; deskripsi: string | null }
 }
 
 export type PertemuanProgresResponse = {
@@ -115,8 +129,8 @@ export type PertemuanDetailResponse = {
     lokasi: string
     catatan: string | null
     total_pertemuan?: string
-    bagi_hasil_tutor?: string
-    bagi_hasil_owner?: string
+    bagi_hasil_tutor?: string | null
+    bagi_hasil_owner?: string | null
     dibuat_oleh: { user_id: string; nama: string } | null
     diperbarui_pada: string
   }
@@ -125,7 +139,9 @@ export type PertemuanDetailResponse = {
     pertemuan_siswa_id: string
     siswa_id: string
     nama_siswa: string
+    jenjang_id: number
     kehadiran: boolean
+    durasi_tambahan: number
     tarif?: string
     biaya_tambahan?: string
     catatan: string | null
@@ -134,9 +150,9 @@ export type PertemuanDetailResponse = {
     pertemuan_tutor_id: string
     tutor_id: string
     nama_tutor: string
-    honor?: string
+    honor?: string | null
     honor_tambahan?: string
-    total_honor?: string
+    total_honor?: string | null
   }[]
   materi: PertemuanMateriResponse[]
   dokumentasi: DokumentasiResponse[]
@@ -163,7 +179,7 @@ export type PenilaianResponse = {
     topik_materi: string
     komponen: string
     capaian_siswa: string | null
-    nilai: string | null
+    nilai: number | null
   }[]
 }
 
@@ -181,7 +197,7 @@ export type PenilaianTutorResponse = {
     topik_materi: string
     komponen: string
     capaian_siswa: string | null
-    nilai: string | null
+    nilai: number | null
   }[]
 }
 
@@ -190,11 +206,12 @@ export type PenilaianPertemuanResponse = {
   siswa_id: string
   nama_siswa: string
   kehadiran: boolean
+  durasi_tambahan: number
   penilaian: PenilaianTutorResponse[]
 }[]
 
 export type UpdateKehadiranRequest = {
-  kehadiran: { siswa_id: string; status_hadir: boolean }[]
+  kehadiran: { siswa_id: string; status_hadir: boolean; durasi_tambahan: number }[]
 }
 
 export type UpdatePenilaianSiswaRequest = {

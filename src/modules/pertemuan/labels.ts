@@ -1,7 +1,13 @@
-import { formatThousands, parseDigits } from '@/shared/lib/format'
+import { formatRupiah, formatThousands, parseDigits } from '@/shared/lib/format'
 import type { PertemuanStatus } from './types'
 
 export type RiwayatStatusFilter = 'semua' | 'selesai' | 'batal'
+
+export type HonorFilter = 'semua' | 'kosong'
+
+export const HONOR_KOSONG = 'Belum diisi'
+
+export const formatHonor = (value: number | null) => (value === null ? '–' : formatRupiah(value))
 
 export const statusLabel: Record<PertemuanStatus, string> = {
   terjadwal: 'Terjadwal',
@@ -19,6 +25,11 @@ export const riwayatStatusOptions: { value: RiwayatStatusFilter; label: string }
   { value: 'semua', label: 'Semua' },
   { value: 'selesai', label: statusLabel.selesai },
   { value: 'batal', label: statusLabel.batal },
+]
+
+export const honorOptions: { value: HonorFilter; label: string }[] = [
+  { value: 'semua', label: 'Semua' },
+  { value: 'kosong', label: HONOR_KOSONG },
 ]
 
 const tanggalFormat = new Intl.DateTimeFormat('id-ID', {
@@ -45,6 +56,8 @@ const tanggalWaktuFormat = new Intl.DateTimeFormat('id-ID', {
 
 export const formatTanggalWaktu = (iso: string) => tanggalWaktuFormat.format(new Date(iso))
 
+export const formatDurasiTambahan = (menit: number) => (menit > 0 ? `${menit} menit` : '–')
+
 export const formatJam = (jamMulai: string, jamSelesai: string, durasi: number) =>
   `${jamMulai} – ${jamSelesai} · ${durasi} menit`
 
@@ -60,6 +73,9 @@ export const periodePresetOptions: { value: PeriodePreset; label: string }[] = [
 ]
 
 const toIsoDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+export const formatMulai = (tanggal: string, jamMulai: string, today = new Date()) =>
+  tanggal === toIsoDate(today) ? `jam ${jamMulai}` : `${formatTanggal(tanggal)} jam ${jamMulai}`
 
 const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
 

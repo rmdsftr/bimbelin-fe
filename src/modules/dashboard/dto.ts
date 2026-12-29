@@ -7,6 +7,7 @@ export type RingkasanResponse = {
 export type TindakLanjutResponse = {
   pertemuan_belum_selesai: number
   pertemuan_belum_ditagih: number
+  honor_belum_diisi: number
   honor_belum_diproses: number
   tagihan_draft: number
   honor_draft: number

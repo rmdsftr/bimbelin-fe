@@ -24,6 +24,20 @@
   background: var(--color-surface-muted);
 }
 
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.hint svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
 .row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,12 +159,8 @@
     grid-template-columns: minmax(0, 1fr) 150px;
   }
 
-  .body {
-    padding: 16px;
-  }
-
   .footer {
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
   }
 
   .footer > * {

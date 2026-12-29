@@ -8,10 +8,9 @@ export type Pertemuan = {
   jamSelesai: string
   durasi: number
   status: PertemuanStatus
-  tutor: string
-  siswa: string
+  tutor: string[]
+  siswa: string[]
   lokasi: string
-  catatan: string
 }
 
 export type PertemuanListParams = {
@@ -19,6 +18,7 @@ export type PertemuanListParams = {
   status: PertemuanStatus[]
   urutan: 'asc' | 'desc'
   mapelId?: string
+  honorKosong?: boolean
   tanggalDari?: string
   tanggalSampai?: string
   page: number
@@ -56,6 +56,10 @@ export type PertemuanInput = {
   catatan: string
 }
 
+export type TutorPertemuanInput = Omit<PertemuanInput, 'tutor'>
+
+export type JadwalPertemuanInput = Pick<PertemuanInput, 'tanggal' | 'jamMulai' | 'durasi' | 'lokasi' | 'catatan'>
+
 export type CreatedPertemuan = {
   id: string
   mapel: string
@@ -65,7 +69,9 @@ export type PertemuanSiswa = {
   id: string
   siswaId: string
   nama: string
+  jenjangId: string
   hadir: boolean
+  durasiTambahan: number
   tarif: number
   biayaTambahan: number
   catatan: string
@@ -75,9 +81,9 @@ export type PertemuanTutor = {
   id: string
   tutorId: string
   nama: string
-  honor: number
+  honor: number | null
   honorTambahan: number
-  totalHonor: number
+  totalHonor: number | null
 }
 
 export type PertemuanMateri = {
@@ -86,7 +92,16 @@ export type PertemuanMateri = {
   deskripsi: string
 }
 
-export type TutorPertemuanSiswa = Pick<PertemuanSiswa, 'id' | 'siswaId' | 'nama' | 'hadir' | 'catatan'>
+export type MateriBaruInput = {
+  topik: string
+  jenjangId: string
+  deskripsi: string
+}
+
+export type TutorPertemuanSiswa = Pick<
+  PertemuanSiswa,
+  'id' | 'siswaId' | 'nama' | 'jenjangId' | 'hadir' | 'durasiTambahan' | 'catatan'
+>
 
 export type TutorPertemuanTutor = {
   id: string
@@ -118,8 +133,8 @@ export type PertemuanDetail = {
   lokasi: string
   catatan: string
   totalPertemuan: number
-  bagiHasilTutor: number
-  bagiHasilOwner: number
+  bagiHasilTutor: number | null
+  bagiHasilOwner: number | null
   dibuatOleh: string
   diperbaruiPada: string
   siswa: PertemuanSiswa[]
@@ -128,6 +143,11 @@ export type PertemuanDetail = {
   progres: PertemuanProgres
   dokumentasi: Dokumentasi[]
 }
+
+export type JadwalPertemuan = Pick<
+  PertemuanDetail,
+  'id' | 'tanggal' | 'jamMulai' | 'jamSelesai' | 'durasi' | 'lokasi' | 'catatan' | 'diperbaruiPada'
+>
 
 export type TutorPertemuanDetail = Omit<
   PertemuanDetail,
@@ -169,6 +189,7 @@ export type PenilaianSiswa = {
   siswaId: string
   nama: string
   hadir: boolean
+  durasiTambahan: number
   penilaian: PenilaianTutor[]
 }
 
@@ -191,6 +212,7 @@ export type FotoDokumentasi = {
 export type KehadiranInput = {
   siswaId: string
   hadir: boolean
+  durasiTambahan: string
 }
 
 export type IsiPenilaianInput = {

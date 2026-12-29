@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/modules/users'
 import { BookOpen, CalendarDays, CircleCheck, Clock, History, ListChecks, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
@@ -6,6 +6,7 @@ import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/comp
 import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Button, Drawer, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { BatalkanPertemuanButton } from '../components/BatalkanPertemuanButton'
+import { EditPertemuanButton } from '../components/EditPertemuanButton'
 import { HapusPertemuanButton } from '../components/HapusPertemuanButton'
 import { PertemuanMateriList } from '../components/PertemuanMateriList'
 import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
@@ -17,7 +18,7 @@ import { PertemuanSelesaiButton } from '../components/PertemuanSelesaiButton'
 import { SelesaikanPertemuan } from '../components/SelesaikanPertemuan'
 import { usePertemuanDetail } from '../hooks'
 import { formatTanggal, formatTanggalWaktu, statusLabel, statusTone } from '../labels'
-import { lockedTabs, toUnlockedTab } from '../progres'
+import { isJadwalTerkunci, isSiapDiselesaikan, lockedTabs, toUnlockedTab } from '../progres'
 import styles from './PertemuanDetailPage.module.css'
 
 type TabValue = 'info' | 'materi' | 'penilaian' | 'selesai'
@@ -45,6 +46,12 @@ export function PertemuanDetailPage() {
   const { pertemuan, isPending, errorMessage } = usePertemuanDetail(id)
   const { user } = useSession()
   const [progresOpen, setProgresOpen] = useState(false)
+  const tutorRef = useRef<HTMLDivElement>(null)
+  const scrollToTutor = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    tutorRef.current?.focus({ preventScroll: true })
+    tutorRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  }
   const editable = pertemuan?.status === 'terjadwal'
   const locked = lockedTabs(pertemuan?.progres)
   const tab = toUnlockedTab(requestedTab, locked)
@@ -55,7 +62,7 @@ export function PertemuanDetailPage() {
     { value: 'info', label: 'Info Pertemuan' },
     { value: 'materi', label: 'Materi Pertemuan' },
     { value: 'penilaian', label: 'Komponen Penilaian', disabled: locked.penilaian },
-    { value: 'selesai', label: 'Selesaikan Pertemuan', disabled: locked.selesai },
+    { value: 'selesai', label: 'Selesaikan Pertemuan' },
   ]
 
   const info: InfoItem[] = [
@@ -100,10 +107,18 @@ export function PertemuanDetailPage() {
 
           {tab === 'info' && (
             <TabPanel id={TABS_ID} value="info" className={styles.panel}>
-              <SectionCard title="Info Pertemuan">
+              <SectionCard
+                title="Info Pertemuan"
+                action={
+                  editable && (
+                    <EditPertemuanButton pertemuan={pertemuan} jadwalTerkunci={isJadwalTerkunci(pertemuan.progres)} />
+                  )
+                }
+                compactAction
+              >
                 <InfoList items={info} isPending={isPending} />
               </SectionCard>
-              <PertemuanRingkasan pertemuan={pertemuan} isPending={isPending} />
+              <PertemuanRingkasan pertemuan={pertemuan} isPending={isPending} onIsiHonor={scrollToTutor} />
               {pertemuan ? (
                 <>
                   <PertemuanSiswaTable
@@ -113,15 +128,18 @@ export function PertemuanDetailPage() {
                     siswa={pertemuan.siswa}
                     editable={editable}
                     editableKeuangan={pertemuan.status !== 'batal'}
+                    sudahAbsensi={pertemuan.progres.absensi}
                   />
-                  <PertemuanTutorTable
-                    pertemuanId={pertemuan.id}
-                    mapelId={pertemuan.mapelId}
-                    totalPertemuan={pertemuan.totalPertemuan}
-                    tutor={pertemuan.tutor}
-                    editable={editable}
-                    editableKeuangan={pertemuan.status !== 'batal'}
-                  />
+                  <div ref={tutorRef} className={styles.tutor} tabIndex={-1}>
+                    <PertemuanTutorTable
+                      pertemuanId={pertemuan.id}
+                      mapelId={pertemuan.mapelId}
+                      totalPertemuan={pertemuan.totalPertemuan}
+                      tutor={pertemuan.tutor}
+                      editable={editable}
+                      editableKeuangan={pertemuan.status !== 'batal'}
+                    />
+                  </div>
                 </>
               ) : (
                 <>
@@ -137,6 +155,7 @@ export function PertemuanDetailPage() {
                 <PertemuanMateriList
                   pertemuanId={pertemuan.id}
                   mapel={pertemuan.mapel}
+                  jenjangIds={pertemuan.siswa.map((item) => item.jenjangId)}
                   materi={pertemuan.materi}
                   editable={editable}
                 />
@@ -166,9 +185,11 @@ export function PertemuanDetailPage() {
                 <SelesaikanPertemuan
                   pertemuanId={pertemuan.id}
                   tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  tanggal={pertemuan.tanggal}
+                  jamMulai={pertemuan.jamMulai}
                   progres={pertemuan.progres}
                   dokumentasi={pertemuan.dokumentasi}
-                  onDokumentasiSaved={() => setProgresOpen(true)}
+                  onLengkap={() => setProgresOpen(true)}
                   editable={editable && pertemuan.tutor.some((item) => item.tutorId === user?.id)}
                 />
               ) : (
@@ -182,7 +203,13 @@ export function PertemuanDetailPage() {
       {pertemuan && (
         <div className={styles.bottomActions}>
           <HapusPertemuanButton pertemuanId={pertemuan.id} onDeleted={() => navigate('/owner/pertemuan')} />
-          {editable && <BatalkanPertemuanButton pertemuanId={pertemuan.id} onBatal={() => changeTab('info')} />}
+          {editable && (
+            <BatalkanPertemuanButton
+              pertemuanId={pertemuan.id}
+              jumlahFoto={pertemuan.progres.dokumentasi}
+              onBatal={() => changeTab('info')}
+            />
+          )}
         </div>
       )}
 
@@ -193,7 +220,7 @@ export function PertemuanDetailPage() {
           title="Progres Pertemuan"
           footer={
             editable &&
-            pertemuan.progres.dokumentasi > 0 && (
+            isSiapDiselesaikan(pertemuan.progres) && (
               <PertemuanSelesaiButton
                 pertemuanId={pertemuan.id}
                 onSelesai={() => {

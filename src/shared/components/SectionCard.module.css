@@ -32,7 +32,8 @@
   font-size: var(--text-sm);
 }
 
-.action {
+.action,
+.compactAction {
   flex-shrink: 0;
 }
 

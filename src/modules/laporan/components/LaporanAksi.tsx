@@ -3,10 +3,11 @@ import { FileCheck2, Pencil, Trash2 } from 'lucide-react'
 import { ConfirmDialog, FormField } from '@/shared/components'
 import { fieldErrorId } from '@/shared/lib/form'
 import { toast } from '@/shared/lib/toast'
-import { Button, Input, Modal, Textarea } from '@/shared/ui'
+import { Button, Input, Modal } from '@/shared/ui'
 import { useFinalkanLaporan, useHapusLaporan, useUbahLaporan } from '../hooks'
 import type { Laporan } from '../types'
 import styles from './LaporanAksi.module.css'
+import { NarasiField } from './NarasiField'
 
 const describedBy = (id: string, error?: string) => (error ? fieldErrorId(id) : undefined)
 
@@ -61,19 +62,15 @@ function UbahLaporanForm({ laporan, onCancel, onSuccess }: UbahLaporanFormProps)
             />
           </FormField>
         </div>
-        <FormField label="Narasi" htmlFor="narasi_ubah_laporan" error={fieldErrors.narasi}>
-          <Textarea
-            id="narasi_ubah_laporan"
-            rows={14}
-            value={narasi}
-            onChange={(e) => {
-              setNarasi(e.target.value)
-              clearFieldError('narasi')
-            }}
-            aria-invalid={fieldErrors.narasi ? true : undefined}
-            aria-describedby={describedBy('narasi_ubah_laporan', fieldErrors.narasi)}
-          />
-        </FormField>
+        <NarasiField
+          id="narasi_ubah_laporan"
+          value={narasi}
+          error={fieldErrors.narasi}
+          onChange={(value) => {
+            setNarasi(value)
+            clearFieldError('narasi')
+          }}
+        />
       </div>
 
       <footer className={styles.footer}>

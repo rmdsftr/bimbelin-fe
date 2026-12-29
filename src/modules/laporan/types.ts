@@ -15,10 +15,14 @@ export type UbahLaporanInput = {
   periodeSelesai: string
 }
 
-export type LaporanPertemuan = {
+export type NilaiPertemuan = {
   pertemuanSiswaId: string
-  pertemuanId: string
   tanggal: string
+  rataNilai: number | null
+}
+
+export type LaporanPertemuan = NilaiPertemuan & {
+  pertemuanId: string
   jamMulai: string
   jamSelesai: string
 }

@@ -172,3 +172,9 @@
   font-size: var(--text-sm);
   text-align: center;
 }
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+  }
+}

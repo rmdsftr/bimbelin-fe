@@ -8,15 +8,27 @@ type FormFieldProps = {
   htmlFor: string
   error?: string
   hint?: string
+  action?: ReactNode
   children: ReactNode
 }
 
-export function FormField({ label, htmlFor, error, hint, children }: FormFieldProps) {
+export function FormField({ label, htmlFor, error, hint, action, children }: FormFieldProps) {
+  const labelElement = (
+    <label htmlFor={htmlFor} className={styles.label}>
+      {label}
+    </label>
+  )
+
   return (
     <div className={styles.field}>
-      <label htmlFor={htmlFor} className={styles.label}>
-        {label}
-      </label>
+      {action ? (
+        <div className={styles.header}>
+          {labelElement}
+          {action}
+        </div>
+      ) : (
+        labelElement
+      )}
       {children}
       {error ? (
         <p id={fieldErrorId(htmlFor)} className={styles.error}>

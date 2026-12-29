@@ -61,7 +61,7 @@ export function FilterDropdown<T extends string>({
         aria-controls={open ? menuId : undefined}
       >
         <span className={styles.label}>{label}:</span>
-        {selected?.label}
+        <span className={styles.value}>{selected?.label}</span>
         <ChevronDown className={styles.chevron} />
       </Chip>
 

@@ -7,10 +7,11 @@ import { useUbahStatusPertemuan } from '../hooks'
 
 type BatalkanPertemuanButtonProps = {
   pertemuanId: string
+  jumlahFoto: number
   onBatal: () => void
 }
 
-export function BatalkanPertemuanButton({ pertemuanId, onBatal }: BatalkanPertemuanButtonProps) {
+export function BatalkanPertemuanButton({ pertemuanId, jumlahFoto, onBatal }: BatalkanPertemuanButtonProps) {
   const [confirming, setConfirming] = useState(false)
   const { submit, isPending } = useUbahStatusPertemuan(pertemuanId, 'batal', {
     onSuccess: (message) => {
@@ -30,7 +31,11 @@ export function BatalkanPertemuanButton({ pertemuanId, onBatal }: BatalkanPertem
       <ConfirmDialog
         open={confirming}
         title="Batalkan pertemuan?"
-        description="Pertemuan tidak bisa dibatalkan jika sudah melakukan absensi"
+        description={
+          jumlahFoto > 0
+            ? `${jumlahFoto} foto dokumentasi akan ikut dihapus. Pertemuan tidak bisa dibatalkan jika sudah ada siswa yang dinilai.`
+            : 'Pertemuan tidak bisa dibatalkan jika sudah ada siswa yang dinilai.'
+        }
         confirmLabel="Batalkan Pertemuan"
         tone="danger"
         loading={isPending}

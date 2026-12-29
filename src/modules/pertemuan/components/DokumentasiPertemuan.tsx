@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, type ChangeEvent } from 'react'
-import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react'
+import { Camera, Check, Clock, ImagePlus, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '@/shared/components'
 import { toast } from '@/shared/lib/toast'
 import { Button, IconButton, Modal } from '@/shared/ui'
@@ -17,6 +17,7 @@ type DokumentasiPertemuanProps = {
   onRemove: (id: number) => void
   onKeteranganChange: (id: number, keterangan: string) => void
   editable: boolean
+  mulaiPada: string | null
   bisaAmbilFoto: boolean
   memprosesFoto: boolean
   uploading: boolean
@@ -34,6 +35,7 @@ export function DokumentasiPertemuan({
   onRemove,
   onKeteranganChange,
   editable,
+  mulaiPada,
   bisaAmbilFoto,
   memprosesFoto,
   uploading,
@@ -50,6 +52,8 @@ export function DokumentasiPertemuan({
     onError: toast.error,
   })
   const ambilFoto = () => kameraRef.current?.click()
+  const belumMulai = editable && mulaiPada !== null
+  const bisaTambah = editable && !belumMulai && bisaAmbilFoto
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -68,11 +72,13 @@ export function DokumentasiPertemuan({
       {dokumentasi.length === 0 && foto.length === 0 ? (
         <div className={styles.empty}>
           <span className={styles.emptyIcon} aria-hidden="true">
-            <ImagePlus />
+            {belumMulai ? <Clock /> : <ImagePlus />}
           </span>
-          <p className={styles.emptyText}>Belum ada foto dokumentasi.</p>
+          <p className={styles.emptyText}>
+            {belumMulai ? `Foto bisa diambil mulai ${mulaiPada}.` : 'Belum ada foto dokumentasi.'}
+          </p>
           {editable && !bisaAmbilFoto && <p className={styles.emptyText}>{KHUSUS_HP}</p>}
-          {editable && bisaAmbilFoto && (
+          {bisaTambah && (
             <div className={styles.actions}>
               <Button variant="outline-primary" loading={memprosesFoto} onClick={ambilFoto}>
                 <Camera />
@@ -142,7 +148,7 @@ export function DokumentasiPertemuan({
               </li>
             )
           })}
-          {editable && bisaAmbilFoto && (
+          {bisaTambah && (
             <li className={styles.addTile}>
               <button
                 type="button"

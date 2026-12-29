@@ -1,10 +1,15 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { CalendarPlus } from 'lucide-react'
 import ilustrasiJadwal from '@/assets/empty3.png'
 import { useSession } from '@/modules/users'
 import { EmptyState, FilterDropdown } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
+import { toast } from '@/shared/lib/toast'
+import { Button, Modal } from '@/shared/ui'
 import { PertemuanFilters } from '../components/PertemuanFilters'
 import { PertemuanSection } from '../components/PertemuanSection'
+import { TutorTambahPertemuanForm } from '../components/TutorTambahPertemuanForm'
 import { usePertemuanTutorList } from '../hooks'
 import type { Pertemuan } from '../types'
 import { riwayatStatusOptions, toPeriodeRange, type PeriodeFilter, type RiwayatStatusFilter } from '../labels'
@@ -15,11 +20,13 @@ const PAGE_SIZE = 6
 const toDetail = (item: Pertemuan) => `/tutor/pertemuan/${item.id}`
 
 export function TutorPertemuanPage() {
+  const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [periode, setPeriode] = useState<PeriodeFilter>({ preset: 'semua' })
   const [riwayatStatus, setRiwayatStatus] = useState<RiwayatStatusFilter>('semua')
   const [mendatangPage, setMendatangPage] = useState(1)
   const [riwayatPage, setRiwayatPage] = useState(1)
+  const [formOpen, setFormOpen] = useState(false)
   const { user } = useSession()
   const tutorId = user?.id ?? ''
   const range = toPeriodeRange(periode)
@@ -58,6 +65,10 @@ export function TutorPertemuanPage() {
           <h1 className={styles.title}>Pertemuan</h1>
           <p className={styles.subtitle}>Jadwal pertemuan kamu dengan siswa.</p>
         </div>
+        <Button className={styles.addButton} onClick={() => setFormOpen(true)}>
+          <CalendarPlus />
+          Tambah Pertemuan
+        </Button>
       </header>
 
       <PertemuanFilters
@@ -77,6 +88,7 @@ export function TutorPertemuanPage() {
         title="Pertemuan Mendatang"
         description="Pertemuan yang sudah terjadwal, urut dari yang paling dekat."
         items={mendatang.pertemuan}
+        search={debouncedSearch}
         total={mendatang.total}
         page={mendatangPage}
         pageSize={PAGE_SIZE}
@@ -89,7 +101,7 @@ export function TutorPertemuanPage() {
             <EmptyState
               image={ilustrasiJadwal}
               title="Tidak ada jadwal pertemuan mendatang"
-              description="Pertemuan mendatang akan muncul jika sudah dibuat owner"
+              description="Pilih 'Tambah Pertemuan' untuk membuat pertemuan"
             />
           )
         }
@@ -114,6 +126,7 @@ export function TutorPertemuanPage() {
           />
         }
         items={riwayat.pertemuan}
+        search={debouncedSearch}
         total={riwayat.total}
         page={riwayatPage}
         pageSize={PAGE_SIZE}
@@ -132,6 +145,25 @@ export function TutorPertemuanPage() {
         getHref={toDetail}
         onPageChange={setRiwayatPage}
       />
+
+      <Modal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Tambah Pertemuan"
+        description="Atur jadwal pertemuan kamu dengan siswa."
+      >
+        <TutorTambahPertemuanForm
+          tutorId={tutorId}
+          isOwner={user?.role === 'owner'}
+          onCancel={() => setFormOpen(false)}
+          onSuccess={(message, created) => {
+            setFormOpen(false)
+            toast.success(message)
+            void navigate(`/tutor/pertemuan/${created.id}`)
+          }}
+          onError={toast.error}
+        />
+      </Modal>
     </div>
   )
 }

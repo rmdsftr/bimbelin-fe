@@ -15,8 +15,10 @@ import { useLaporanSiswa } from '../hooks'
 import { statusLabel, statusOptions, statusTone, urutanOptions } from '../labels'
 import type { LaporanStatus } from '../types'
 import { DownloadLaporanButton } from './DownloadLaporanButton'
+import { GrafikNilai } from './GrafikNilai'
 import { LaporanAksi } from './LaporanAksi'
 import styles from './LaporanSiswaSection.module.css'
+import { NarasiTeks } from './NarasiTeks'
 
 const PAGE_SIZE = 10
 
@@ -165,7 +167,10 @@ export function LaporanSiswaSection({ siswaId, bukaLaporanId }: LaporanSiswaSect
                     </button>
                     {open && (
                       <div id={panelId} className={styles.body}>
-                        <p className={styles.narasi}>{item.narasi}</p>
+                        <GrafikNilai data={item.pertemuan} />
+                        <p className={styles.narasi}>
+                          <NarasiTeks teks={item.narasi} />
+                        </p>
                         {item.status === 'draft' ? <LaporanAksi laporan={item} /> : <DownloadLaporanButton laporanId={item.id} />}
                       </div>
                     )}

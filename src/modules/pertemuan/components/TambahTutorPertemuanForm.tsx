@@ -3,10 +3,10 @@ import { UserCheck } from 'lucide-react'
 import { useTutorOptions } from '@/modules/bahan-ajar'
 import { FormField } from '@/shared/components'
 import { formatRupiah } from '@/shared/lib/format'
-import { fieldErrorId } from '@/shared/lib/form'
+import { fieldErrorId, fieldHintId } from '@/shared/lib/form'
 import { Button, Input, MultiCombobox } from '@/shared/ui'
 import { useTambahTutorPertemuan } from '../hooks'
-import { formatBiaya, parseHonor } from '../labels'
+import { formatBiaya, HONOR_KOSONG, parseHonor } from '../labels'
 import styles from './TambahPertemuanForm.module.css'
 
 type TutorOption = { id: string; nama: string }
@@ -88,7 +88,12 @@ export function TambahTutorPertemuanForm({
         </FormField>
 
         {tutorSelected.length > 0 && (
-          <FormField label="Honor Tutor" htmlFor={firstHonorId} error={fieldErrors.honor}>
+          <FormField
+            label="Honor Tutor (opsional)"
+            htmlFor={firstHonorId}
+            error={fieldErrors.honor}
+            hint="Kosongkan kalau honornya belum ditentukan"
+          >
             <div className={styles.box}>
               <ul className={styles.boxList}>
                 {tutorSelected.map((item) => (
@@ -98,7 +103,7 @@ export function TambahTutorPertemuanForm({
                       id={`honor_tambahan_${item.id}`}
                       className={styles.honorInput}
                       inputMode="decimal"
-                      placeholder="0"
+                      placeholder={HONOR_KOSONG}
                       autoComplete="off"
                       aria-label={`Honor ${item.nama}`}
                       prefix={<span className={styles.affixText}>Rp</span>}
@@ -109,7 +114,7 @@ export function TambahTutorPertemuanForm({
                         clearFieldError('honor')
                       }}
                       aria-invalid={fieldErrors.honor ? true : undefined}
-                      aria-describedby={describedBy(firstHonorId, fieldErrors.honor)}
+                      aria-describedby={fieldErrors.honor ? fieldErrorId(firstHonorId) : fieldHintId(firstHonorId)}
                     />
                   </li>
                 ))}

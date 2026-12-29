@@ -16,6 +16,13 @@ type EditSiswaPertemuanFormProps = {
   onError: (message: string) => void
 }
 
+const HINT_BIAYA = 'Isi minus untuk potongan, contoh -25.000'
+
+const hintBiaya = ({ hadir, durasiTambahan }: PertemuanSiswa) => {
+  if (!hadir) return 'Biaya tambahan hanya bisa diisi jika siswa hadir'
+  return durasiTambahan > 0 ? `Durasi tambahan siswa ini ${durasiTambahan} menit. ${HINT_BIAYA}` : HINT_BIAYA
+}
+
 const describedBy = (id: string, error?: string) => (error ? fieldErrorId(id) : undefined)
 
 export function EditSiswaPertemuanForm({ pertemuanId, siswa, onCancel, onSuccess, onError }: EditSiswaPertemuanFormProps) {
@@ -39,7 +46,7 @@ export function EditSiswaPertemuanForm({ pertemuanId, siswa, onCancel, onSuccess
           label="Biaya Tambahan"
           htmlFor="biaya_tambahan_siswa"
           error={fieldErrors.biayaTambahan}
-          hint={hadir ? 'Isi minus untuk potongan, contoh -25.000' : 'Biaya tambahan hanya bisa diisi jika siswa hadir'}
+          hint={hintBiaya(siswa)}
         >
           <Input
             id="biaya_tambahan_siswa"

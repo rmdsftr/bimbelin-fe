@@ -53,6 +53,15 @@ export type TutorSiswaFilter = {
   mapelId?: string
 }
 
+export type CalonSiswa = {
+  id: string
+  nama: string
+  kelas: string
+  jenjangId: string
+  jenjang: string
+  defaultDurasi: number | null
+}
+
 export type SiswaSummary = {
   total: number
   totalAktif: number

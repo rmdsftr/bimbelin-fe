@@ -3,7 +3,15 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { notifyError, toErrorMessage } from '@/shared/api'
 import { saveFile } from '@/shared/lib/saveFile'
 import { laporanApi } from './api'
-import type { BuatLaporanInput, Laporan, LaporanInput, LaporanListParams, NarasiStatus, UbahLaporanInput } from './types'
+import type {
+  BuatLaporanInput,
+  Laporan,
+  LaporanInput,
+  LaporanListParams,
+  NarasiStatus,
+  NilaiPertemuan,
+  UbahLaporanInput,
+} from './types'
 import { hasErrors, validateNarasi, validateUbahLaporan, type NarasiErrors, type UbahLaporanErrors } from './validation'
 
 export const laporanKeys = {
@@ -32,6 +40,7 @@ type Callbacks = {
 }
 
 export function useGenerateNarasi({ onError }: Pick<Callbacks, 'onError'>) {
+  const [nilai, setNilai] = useState<NilaiPertemuan[] | null>(null)
   const [narasi, setNarasi] = useState('')
   const [status, setStatus] = useState<NarasiStatus>('idle')
   const controller = useRef<AbortController | null>(null)
@@ -42,12 +51,14 @@ export function useGenerateNarasi({ onError }: Pick<Callbacks, 'onError'>) {
     controller.current?.abort()
     const current = new AbortController()
     controller.current = current
+    setNilai(null)
     setNarasi('')
     setStatus('streaming')
     try {
       await laporanApi.streamNarasi(
         input,
         {
+          onNilai: setNilai,
           onTeks: (teks) => setNarasi((prev) => prev + teks),
           onSelesai: (teks) => {
             setNarasi(teks)
@@ -68,7 +79,7 @@ export function useGenerateNarasi({ onError }: Pick<Callbacks, 'onError'>) {
     setStatus('idle')
   }
 
-  return { narasi, setNarasi, status, generate, cancel }
+  return { nilai, narasi, setNarasi, status, generate, cancel }
 }
 
 type BuatLaporanCallbacks = Pick<Callbacks, 'onError'> & {

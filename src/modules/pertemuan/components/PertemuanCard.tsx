@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { CalendarDays, Clock, GraduationCap, MapPin, StickyNote, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Clock, GraduationCap, MapPin, UserRound, type LucideIcon } from 'lucide-react'
+import { NameSummary } from '@/shared/components'
 import { Badge, Skeleton } from '@/shared/ui'
 import { formatJam, formatTanggal, statusLabel, statusTone } from '../labels'
 import type { Pertemuan } from '../types'
@@ -8,7 +10,7 @@ import styles from './PertemuanCard.module.css'
 type InfoProps = {
   icon: LucideIcon
   label: string
-  value: string
+  value: ReactNode
 }
 
 function Info({ icon: Icon, label, value }: InfoProps) {
@@ -25,7 +27,13 @@ function Info({ icon: Icon, label, value }: InfoProps) {
   )
 }
 
-export function PertemuanCard({ pertemuan, href }: { pertemuan: Pertemuan; href?: string }) {
+type PertemuanCardProps = {
+  pertemuan: Pertemuan
+  search: string
+  href?: string
+}
+
+export function PertemuanCard({ pertemuan, search, href }: PertemuanCardProps) {
   return (
     <article className={styles.card}>
       <header className={styles.header}>
@@ -52,18 +60,9 @@ export function PertemuanCard({ pertemuan, href }: { pertemuan: Pertemuan; href?
       <dl className={styles.infoList}>
         <Info icon={CalendarDays} label="Tanggal" value={formatTanggal(pertemuan.tanggal)} />
         <Info icon={Clock} label="Waktu" value={formatJam(pertemuan.jamMulai, pertemuan.jamSelesai, pertemuan.durasi)} />
-        <Info icon={UserRound} label="Tutor" value={pertemuan.tutor} />
-        <Info icon={GraduationCap} label="Siswa" value={pertemuan.siswa} />
+        <Info icon={UserRound} label="Tutor" value={<NameSummary names={pertemuan.tutor} search={search} />} />
+        <Info icon={GraduationCap} label="Siswa" value={<NameSummary names={pertemuan.siswa} search={search} />} />
       </dl>
-
-      <div className={styles.note}>
-        <StickyNote className={styles.noteIcon} aria-hidden="true" />
-        {pertemuan.catatan ? (
-          <p className={styles.noteText}>{pertemuan.catatan}</p>
-        ) : (
-          <p className={styles.noteEmpty}>Tidak ada catatan</p>
-        )}
-      </div>
     </article>
   )
 }
@@ -88,9 +87,6 @@ export function PertemuanCardSkeleton() {
             </div>
           </div>
         ))}
-      </div>
-      <div className={styles.note}>
-        <Skeleton width="70%" />
       </div>
     </div>
   )

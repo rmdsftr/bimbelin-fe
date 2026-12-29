@@ -7,6 +7,7 @@ export type Ringkasan = {
 export type TindakLanjut = {
   pertemuanBelumSelesai: number
   pertemuanBelumDitagih: number
+  honorBelumDiisi: number
   honorBelumDiproses: number
   tagihanDraft: number
   honorDraft: number

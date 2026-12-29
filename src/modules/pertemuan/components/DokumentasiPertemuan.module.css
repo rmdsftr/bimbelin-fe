@@ -258,6 +258,6 @@
   }
 
   .viewer {
-    max-height: calc(90dvh - 72px);
+    max-height: calc(90dvh - 88px);
   }
 }

@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/modules/users'
 import { BookOpen, CalendarDays, CircleCheck, Clock, History, ListChecks, MapPin, StickyNote, Timer, UserRound } from 'lucide-react'
 import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Button, Drawer, Skeleton, TabPanel, Tabs } from '@/shared/ui'
+import { BatalkanPertemuanButton } from '../components/BatalkanPertemuanButton'
+import { EditPertemuanButton } from '../components/EditPertemuanButton'
+import { HapusPertemuanButton } from '../components/HapusPertemuanButton'
 import { PertemuanMateriList } from '../components/PertemuanMateriList'
 import { PertemuanPenilaian } from '../components/PertemuanPenilaian'
 import { ProgresPertemuan } from '../components/ProgresPertemuan'
@@ -13,7 +17,7 @@ import { TutorPertemuanSiswaTable } from '../components/TutorPertemuanSiswaTable
 import { TutorPertemuanTutorTable } from '../components/TutorPertemuanTutorTable'
 import { useTutorPertemuanDetail } from '../hooks'
 import { formatTanggal, formatTanggalWaktu, statusLabel, statusTone } from '../labels'
-import { lockedTabs, toUnlockedTab } from '../progres'
+import { isJadwalTerkunci, isSiapDiselesaikan, lockedTabs, toUnlockedTab } from '../progres'
 import styles from './PertemuanDetailPage.module.css'
 
 type TabValue = 'info' | 'materi' | 'penilaian' | 'selesai'
@@ -26,6 +30,7 @@ const toTab = (value: string | null): TabValue => TAB_VALUES.find((tab) => tab =
 
 export function TutorPertemuanDetailPage() {
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedTab = toTab(searchParams.get('tab'))
   const changeTab = (value: TabValue) =>
@@ -41,6 +46,11 @@ export function TutorPertemuanDetailPage() {
   const { user } = useSession()
   const [progresOpen, setProgresOpen] = useState(false)
   const editable = pertemuan?.status === 'terjadwal'
+  const bisaKelola = user?.role === 'owner' || pertemuan?.tutor.length === 1
+  const bisaEdit = editable && bisaKelola
+  const sudahAbsensi = pertemuan?.progres.absensi ?? false
+  const bisaBatal = bisaEdit && pertemuan.progres.penilaianSiswa.sudah === 0
+  const bisaHapus = bisaKelola && !sudahAbsensi && pertemuan?.status !== 'selesai'
   const locked = lockedTabs(pertemuan?.progres)
   const tab = toUnlockedTab(requestedTab, locked)
 
@@ -50,7 +60,7 @@ export function TutorPertemuanDetailPage() {
     { value: 'info', label: 'Info Pertemuan' },
     { value: 'materi', label: 'Materi Pertemuan' },
     { value: 'penilaian', label: 'Komponen Penilaian', disabled: locked.penilaian },
-    { value: 'selesai', label: 'Selesaikan Pertemuan', disabled: locked.selesai },
+    { value: 'selesai', label: 'Selesaikan Pertemuan' },
   ]
 
   const info: InfoItem[] = [
@@ -74,7 +84,7 @@ export function TutorPertemuanDetailPage() {
   ]
 
   return (
-    <div className={styles.page}>
+    <div className={cx(styles.page, styles.fullHeight)}>
       <div className={styles.topBar}>
         <Breadcrumbs items={[{ label: 'Pertemuan', to: '/tutor/pertemuan' }, { label: currentLabel }]} />
         {pertemuan && (
@@ -93,13 +103,33 @@ export function TutorPertemuanDetailPage() {
 
           {tab === 'info' && (
             <TabPanel id={TABS_ID} value="info" className={styles.panel}>
-              <SectionCard title="Info Pertemuan">
+              <SectionCard
+                title="Info Pertemuan"
+                description={
+                  editable && !bisaKelola
+                    ? 'Tutornya lebih dari satu, jadi jadwal dan siswa hanya bisa diubah owner.'
+                    : undefined
+                }
+                action={
+                  bisaEdit && (
+                    <EditPertemuanButton pertemuan={pertemuan} jadwalTerkunci={isJadwalTerkunci(pertemuan.progres)} />
+                  )
+                }
+                compactAction
+              >
                 <InfoList items={info} isPending={isPending} />
               </SectionCard>
               {pertemuan ? (
                 <>
-                  <TutorPertemuanSiswaTable siswa={pertemuan.siswa} />
-                  <TutorPertemuanTutorTable tutor={pertemuan.tutor} />
+                  <TutorPertemuanSiswaTable
+                    pertemuanId={pertemuan.id}
+                    mapelId={pertemuan.mapelId}
+                    mapel={pertemuan.mapel}
+                    siswa={pertemuan.siswa}
+                    editable={bisaEdit}
+                    sudahAbsensi={sudahAbsensi}
+                  />
+                  <TutorPertemuanTutorTable tutor={pertemuan.tutor} tutorId={user?.id} />
                 </>
               ) : (
                 <>
@@ -115,6 +145,7 @@ export function TutorPertemuanDetailPage() {
                 <PertemuanMateriList
                   pertemuanId={pertemuan.id}
                   mapel={pertemuan.mapel}
+                  jenjangIds={pertemuan.siswa.map((item) => item.jenjangId)}
                   materi={pertemuan.materi}
                   editable={editable}
                 />
@@ -143,9 +174,11 @@ export function TutorPertemuanDetailPage() {
                 <SelesaikanPertemuan
                   pertemuanId={pertemuan.id}
                   tutorId={pertemuan.tutor.find((item) => item.tutorId === user?.id)?.tutorId ?? null}
+                  tanggal={pertemuan.tanggal}
+                  jamMulai={pertemuan.jamMulai}
                   progres={pertemuan.progres}
                   dokumentasi={pertemuan.dokumentasi}
-                  onDokumentasiSaved={() => setProgresOpen(true)}
+                  onLengkap={() => setProgresOpen(true)}
                   editable={editable}
                 />
               ) : (
@@ -156,6 +189,21 @@ export function TutorPertemuanDetailPage() {
         </>
       )}
 
+      {pertemuan && (bisaHapus || bisaBatal) && (
+        <div className={styles.bottomActions}>
+          {bisaHapus && (
+            <HapusPertemuanButton pertemuanId={pertemuan.id} onDeleted={() => navigate('/tutor/pertemuan')} />
+          )}
+          {bisaBatal && (
+            <BatalkanPertemuanButton
+              pertemuanId={pertemuan.id}
+              jumlahFoto={pertemuan.progres.dokumentasi}
+              onBatal={() => changeTab('info')}
+            />
+          )}
+        </div>
+      )}
+
       {pertemuan && (
         <Drawer
           open={progresOpen}
@@ -163,7 +211,7 @@ export function TutorPertemuanDetailPage() {
           title="Progres Pertemuan"
           footer={
             editable &&
-            pertemuan.progres.dokumentasi > 0 && (
+            isSiapDiselesaikan(pertemuan.progres) && (
               <PertemuanSelesaiButton
                 pertemuanId={pertemuan.id}
                 onSelesai={() => {

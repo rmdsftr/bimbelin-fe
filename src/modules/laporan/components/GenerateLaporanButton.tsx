@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { FileText } from 'lucide-react'
-import { FormField } from '@/shared/components'
-import { fieldErrorId } from '@/shared/lib/form'
-import { Button, Modal, Skeleton, Textarea } from '@/shared/ui'
+import { Button, Modal } from '@/shared/ui'
 import { useBuatLaporan, useGenerateNarasi } from '../hooks'
-import type { LaporanInput, NarasiStatus } from '../types'
+import type { LaporanInput, NarasiStatus, NilaiPertemuan } from '../types'
+import { GrafikNilai, GrafikNilaiSkeleton } from './GrafikNilai'
+import { NarasiField } from './NarasiField'
 import styles from './GenerateLaporanButton.module.css'
 
 type NarasiFormProps = {
   input: LaporanInput
+  nilai: NilaiPertemuan[] | null
   narasi: string
   status: NarasiStatus
   onNarasiChange: (narasi: string) => void
@@ -17,7 +18,16 @@ type NarasiFormProps = {
   onError: (message: string) => void
 }
 
-function NarasiForm({ input, narasi, status, onNarasiChange, onCancel, onSuccess, onError }: NarasiFormProps) {
+function NarasiForm({
+  input,
+  nilai,
+  narasi,
+  status,
+  onNarasiChange,
+  onCancel,
+  onSuccess,
+  onError,
+}: NarasiFormProps) {
   const { submit, fieldErrors, clearFieldError, isPending } = useBuatLaporan({ onSuccess, onError })
   const streaming = status === 'streaming'
 
@@ -29,30 +39,21 @@ function NarasiForm({ input, narasi, status, onNarasiChange, onCancel, onSuccess
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.body}>
-        <FormField label="Narasi" htmlFor="narasi_laporan" error={fieldErrors.narasi}>
-          {streaming && !narasi ? (
-            <div className={styles.skeleton} aria-busy="true">
-              <Skeleton height={14} />
-              <Skeleton height={14} />
-              <Skeleton height={14} width="80%" />
-              <Skeleton height={14} width="60%" />
-            </div>
-          ) : (
-            <Textarea
-              id="narasi_laporan"
-              rows={14}
-              value={narasi}
-              readOnly={streaming}
-              aria-busy={streaming || undefined}
-              onChange={(e) => {
-                onNarasiChange(e.target.value)
-                clearFieldError('narasi')
-              }}
-              aria-invalid={fieldErrors.narasi ? true : undefined}
-              aria-describedby={fieldErrors.narasi ? fieldErrorId('narasi_laporan') : undefined}
-            />
-          )}
-        </FormField>
+        {nilai ? (
+          <GrafikNilai data={nilai} />
+        ) : (
+          streaming && input.pertemuanSiswaIds.length > 1 && <GrafikNilaiSkeleton />
+        )}
+        <NarasiField
+          id="narasi_laporan"
+          value={narasi}
+          streaming={streaming}
+          error={fieldErrors.narasi}
+          onChange={(value) => {
+            onNarasiChange(value)
+            clearFieldError('narasi')
+          }}
+        />
       </div>
 
       <footer className={styles.footer}>
@@ -78,7 +79,7 @@ type GenerateLaporanButtonProps = {
 export function GenerateLaporanButton({ active, description, getInput, onSuccess, onError }: GenerateLaporanButtonProps) {
   const [preparing, setPreparing] = useState(false)
   const [input, setInput] = useState<LaporanInput | null>(null)
-  const { narasi, setNarasi, status, generate, cancel } = useGenerateNarasi({
+  const { nilai, narasi, setNarasi, status, generate, cancel } = useGenerateNarasi({
     onError: (message) => {
       setInput(null)
       onError(message)
@@ -110,6 +111,7 @@ export function GenerateLaporanButton({ active, description, getInput, onSuccess
         {input && (
           <NarasiForm
             input={input}
+            nilai={nilai}
             narasi={narasi}
             status={status}
             onNarasiChange={setNarasi}

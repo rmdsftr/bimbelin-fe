@@ -5,8 +5,17 @@ import { compressImage } from '@/shared/lib/compressImage'
 import { toast } from '@/shared/lib/toast'
 import { Steps } from '@/shared/components'
 import { Alert, Button, Skeleton } from '@/shared/ui'
-import { usePenilaianPertemuan, useSimpanDokumentasi, useSimpanKehadiran } from '../hooks'
-import type { Dokumentasi, FotoDokumentasi, PenilaianSiswa, PenilaianTutor, PertemuanProgres } from '../types'
+import { usePenilaianPertemuan, useSimpanDokumentasi, useSimpanKehadiran, useSudahMulai } from '../hooks'
+import { formatMulai } from '../labels'
+import { isSiapDiselesaikan } from '../progres'
+import type {
+  Dokumentasi,
+  FotoDokumentasi,
+  KehadiranInput,
+  PenilaianSiswa,
+  PenilaianTutor,
+  PertemuanProgres,
+} from '../types'
 import { validateFotoDokumentasi } from '../validation'
 import { AbsensiPertemuan } from './AbsensiPertemuan'
 import { DokumentasiPertemuan } from './DokumentasiPertemuan'
@@ -14,14 +23,16 @@ import { IsiPenilaianSiswaCard } from './IsiPenilaianSiswaCard'
 import penilaianStyles from './PertemuanPenilaian.module.css'
 import styles from './SelesaikanPertemuan.module.css'
 
-const STEPS = ['Absensi', 'Penilaian Siswa', 'Dokumentasi Pertemuan']
+const STEPS = ['Dokumentasi', 'Absensi', 'Penilaian Siswa']
 
 type SelesaikanPertemuanProps = {
   pertemuanId: string
   tutorId: string | null
+  tanggal: string
+  jamMulai: string
   progres: PertemuanProgres
   dokumentasi: Dokumentasi[]
-  onDokumentasiSaved: () => void
+  onLengkap: () => void
   editable: boolean
 }
 
@@ -32,29 +43,47 @@ const isFilled = (penilaian: PenilaianTutor | null) =>
   (penilaian.catatanTutor.trim() !== '' ||
     penilaian.komponen.some((item) => (item.capaianSiswa ?? '').trim() !== '' || (item.nilai ?? '').trim() !== ''))
 
-const firstUnfinishedStep = ({ absensi, penilaianSiswa }: PertemuanProgres) => {
-  if (!absensi) return 0
-  if (penilaianSiswa.sudah < penilaianSiswa.total) return 1
-  return 2
+const isDinilai = (penilaian: PenilaianTutor | null | undefined) =>
+  !!penilaian && penilaian.komponen.length > 0 && penilaian.komponen.every((item) => (item.nilai ?? '').trim() !== '')
+
+const toDone = ({ dokumentasi, absensi, penilaianSiswa }: PertemuanProgres) => [
+  dokumentasi > 0,
+  absensi,
+  absensi && penilaianSiswa.sudah >= penilaianSiswa.total,
+]
+
+const firstUnfinishedStep = (progres: PertemuanProgres, bisaAmbilFoto: boolean) => {
+  const done = toDone(progres)
+  const step = done.findIndex((selesai, index) => !selesai && (index > 0 || bisaAmbilFoto))
+  return Math.max(step, 0)
 }
 
 export function SelesaikanPertemuan({
   pertemuanId,
   tutorId,
+  tanggal,
+  jamMulai,
   progres,
   dokumentasi,
-  onDokumentasiSaved,
+  onLengkap,
   editable,
 }: SelesaikanPertemuanProps) {
   const { siswa, isPending, errorMessage } = usePenilaianPertemuan(pertemuanId)
-  const [step, setStep] = useState(() => firstUnfinishedStep(progres))
-  const [absensi, setAbsensi] = useState<Record<string, boolean>>({})
+  const bisaAmbilFoto = useMediaQuery('(pointer: coarse)')
+  const sudahMulai = useSudahMulai(tanggal, jamMulai)
+  const mulaiPada = sudahMulai ? null : formatMulai(tanggal, jamMulai)
+  const [step, setStep] = useState(() => firstUnfinishedStep(progres, bisaAmbilFoto))
+  const [absensi, setAbsensi] = useState<Record<string, KehadiranInput>>({})
   const [absensiSaved, setAbsensiSaved] = useState(progres.absensi)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [foto, setFoto] = useState<FotoDokumentasi[]>([])
   const [memprosesFoto, setMemprosesFoto] = useState(false)
-  const bisaAmbilFoto = useMediaQuery('(pointer: coarse)')
-  const { submit: simpanAbsen, isPending: savingAbsen } = useSimpanKehadiran(pertemuanId, {
+  const {
+    submit: simpanAbsen,
+    fieldErrors: absenErrors,
+    clearFieldError: clearAbsenError,
+    isPending: savingAbsen,
+  } = useSimpanKehadiran(pertemuanId, {
     onSuccess: (message) => {
       setAbsensi({})
       setAbsensiSaved(true)
@@ -75,14 +104,34 @@ export function SelesaikanPertemuan({
       toast.error(message)
     },
     onSuccess: (message) => {
-      onDokumentasiSaved()
+      if (isSiapDiselesaikan({ ...progres, dokumentasi: 1 })) onLengkap()
       if (message) toast.success(message)
     },
     onError: toast.error,
   })
 
-  const isHadir = (item: PenilaianSiswa) => absensi[item.pertemuanSiswaId] ?? item.hadir
-  const siswaHadir = siswa.filter(isHadir)
+  const getAbsen = (item: PenilaianSiswa): KehadiranInput =>
+    absensi[item.pertemuanSiswaId] ?? {
+      siswaId: item.siswaId,
+      hadir: item.hadir,
+      durasiTambahan: String(item.durasiTambahan),
+    }
+  const siswaHadir = siswa.filter((item) => getAbsen(item).hadir)
+  const getPenilaian = (item: PenilaianSiswa) =>
+    item.penilaian.find((penilaian) => penilaian.tutorId === tutorId) ?? null
+
+  const handlePenilaianSaved = (pertemuanSiswaId: string, saved: PenilaianTutor | undefined) => {
+    setExpanded((prev) => {
+      const next = { ...prev }
+      delete next[pertemuanSiswaId]
+      return next
+    })
+    const sudahLengkap = siswaHadir.every((item) => isDinilai(getPenilaian(item)))
+    const lengkap = siswaHadir.every((item) =>
+      isDinilai(item.pertemuanSiswaId === pertemuanSiswaId ? saved : getPenilaian(item)),
+    )
+    if (lengkap && !sudahLengkap) onLengkap()
+  }
 
   const tambahFoto = async (files: File[]) => {
     setMemprosesFoto(true)
@@ -94,75 +143,116 @@ export function SelesaikanPertemuan({
     errors.forEach(toast.error)
   }
 
+  const selanjutnya = (
+    <Button variant="outline-primary" className={styles.next} onClick={() => setStep((prev) => prev + 1)}>
+      Selanjutnya
+      <ArrowRight />
+    </Button>
+  )
+
   const renderStep = () => {
     if (step === 0)
       return (
-        <AbsensiPertemuan
-          siswa={siswa}
-          isHadir={isHadir}
-          disabled={!editable}
-          onChange={(id, hadir) => {
-            setAbsensi((prev) => ({ ...prev, [id]: hadir }))
-            setAbsensiSaved(false)
-          }}
+        <DokumentasiPertemuan
+          pertemuanId={pertemuanId}
+          dokumentasi={dokumentasi}
+          foto={foto}
+          onAdd={(files) => void tambahFoto(files)}
+          onRemove={(id) => setFoto((prev) => prev.filter((item) => item.id !== id))}
+          editable={editable}
+          mulaiPada={mulaiPada}
+          bisaAmbilFoto={bisaAmbilFoto}
+          memprosesFoto={memprosesFoto}
+          uploading={savingDokumentasi}
+          onKeteranganChange={(id, keterangan) =>
+            setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, keterangan } : item)))
+          }
         />
       )
     if (step === 1)
-      return siswaHadir.length === 0 ? (
-        <p className={penilaianStyles.empty}>Tidak ada siswa yang hadir di pertemuan ini.</p>
-      ) : (
-        <ul className={penilaianStyles.list}>
-          {siswaHadir.map((item) => {
-            const id = item.pertemuanSiswaId
-            const penilaian = item.penilaian.find((penilaian) => penilaian.tutorId === tutorId) ?? null
-            const filled = isFilled(penilaian)
-            const open = expanded[id] ?? !filled
-            return (
-              <li key={id}>
-                <IsiPenilaianSiswaCard
-                  pertemuanId={pertemuanId}
-                  siswa={item}
-                  penilaian={penilaian}
-                  editable={tutorId !== null}
-                  readOnly={!editable}
-                  open={open}
-                  onToggle={() => setExpanded((prev) => ({ ...prev, [id]: !open }))}
-                  filled={filled}
-                  onSaved={() =>
-                    setExpanded((prev) => {
-                      const next = { ...prev }
-                      delete next[id]
-                      return next
-                    })
-                  }
-                />
-              </li>
-            )
-          })}
-        </ul>
+      return (
+        <AbsensiPertemuan
+          siswa={siswa}
+          getAbsen={getAbsen}
+          errors={absenErrors}
+          editable={editable}
+          mulaiPada={mulaiPada}
+          onChange={(id, absen) => {
+            setAbsensi((prev) => ({ ...prev, [id]: absen }))
+            setAbsensiSaved(false)
+            clearAbsenError(absen.siswaId)
+          }}
+        />
       )
-    return (
-      <DokumentasiPertemuan
-        pertemuanId={pertemuanId}
-        dokumentasi={dokumentasi}
-        foto={foto}
-        onAdd={(files) => void tambahFoto(files)}
-        onRemove={(id) => setFoto((prev) => prev.filter((item) => item.id !== id))}
-        editable={editable}
-        bisaAmbilFoto={bisaAmbilFoto}
-        memprosesFoto={memprosesFoto}
-        uploading={savingDokumentasi}
-        onKeteranganChange={(id, keterangan) =>
-          setFoto((prev) => prev.map((item) => (item.id === id ? { ...item, keterangan } : item)))
-        }
-      />
+    return siswaHadir.length === 0 ? (
+      <p className={penilaianStyles.empty}>Tidak ada siswa yang hadir di pertemuan ini.</p>
+    ) : (
+      <ul className={penilaianStyles.list}>
+        {siswaHadir.map((item) => {
+          const id = item.pertemuanSiswaId
+          const penilaian = getPenilaian(item)
+          const filled = isFilled(penilaian)
+          const open = expanded[id] ?? !filled
+          return (
+            <li key={id}>
+              <IsiPenilaianSiswaCard
+                key={penilaian?.id}
+                pertemuanId={pertemuanId}
+                siswa={item}
+                penilaian={penilaian}
+                editable={tutorId !== null}
+                readOnly={!editable}
+                open={open}
+                onToggle={() => setExpanded((prev) => ({ ...prev, [id]: !open }))}
+                filled={filled}
+                onSaved={(saved) => handlePenilaianSaved(id, saved)}
+              />
+            </li>
+          )
+        })}
+      </ul>
     )
+  }
+
+  const renderLanjut = () => {
+    if (step === 0 && editable && antrean.length > 0)
+      return (
+        <>
+          {bisaCobaLagi && !savingDokumentasi && selanjutnya}
+          <Button
+            className={styles.finish}
+            loading={savingDokumentasi}
+            disabled={memprosesFoto}
+            onClick={() => simpanDokumentasi(foto)}
+          >
+            {savingDokumentasi
+              ? `${progresUpload.ke} dari ${progresUpload.total}`
+              : bisaCobaLagi
+                ? 'Coba Lagi'
+                : 'Simpan Dokumentasi'}
+          </Button>
+        </>
+      )
+    if (step === 1 && editable && !absensiSaved)
+      return (
+        sudahMulai && (
+          <Button
+            className={styles.next}
+            loading={savingAbsen}
+            disabled={siswaHadir.length === 0}
+            onClick={() => simpanAbsen(siswa.map(getAbsen))}
+          >
+            Simpan Absen
+          </Button>
+        )
+      )
+    return step < STEPS.length - 1 && selanjutnya
   }
 
   return (
     <section className={penilaianStyles.section}>
       <div className={styles.header}>
-        <Steps steps={STEPS} current={step} />
+        <Steps steps={STEPS} current={step} done={toDone(progres)} />
       </div>
 
       {errorMessage ? (
@@ -187,36 +277,7 @@ export function SelesaikanPertemuan({
               Sebelumnya
             </Button>
           )}
-          {editable && step === 0 && !absensiSaved ? (
-            <Button
-              className={styles.next}
-              loading={savingAbsen}
-              onClick={() => simpanAbsen(siswa.map((item) => ({ siswaId: item.siswaId, hadir: isHadir(item) })))}
-            >
-              Simpan Absen
-            </Button>
-          ) : step < STEPS.length - 1 ? (
-            <Button variant="outline-primary" className={styles.next} onClick={() => setStep((prev) => prev + 1)}>
-              Selanjutnya
-              <ArrowRight />
-            </Button>
-          ) : (
-            editable &&
-            (bisaAmbilFoto || foto.length > 0) && (
-              <Button
-                className={styles.finish}
-                loading={savingDokumentasi}
-                disabled={memprosesFoto}
-                onClick={() => simpanDokumentasi(foto)}
-              >
-                {savingDokumentasi
-                  ? `${progresUpload.ke} dari ${progresUpload.total}`
-                  : bisaCobaLagi && antrean.length > 0
-                    ? 'Coba Lagi'
-                    : 'Simpan Dokumentasi'}
-              </Button>
-            )
-          )}
+          {renderLanjut()}
         </div>
       )}
     </section>

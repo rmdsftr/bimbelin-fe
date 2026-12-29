@@ -1,5 +1,7 @@
 import { api, mapResult, type ApiResult } from '@/shared/api'
 import type {
+  CalonSiswaListResponse,
+  CalonSiswaResponse,
   CreateSiswaRequest,
   CreateSiswaResponse,
   SiswaDetailResponse,
@@ -17,6 +19,7 @@ import type {
   TutorSiswaResponse,
 } from './dto'
 import type {
+  CalonSiswa,
   CreatedSiswa,
   Siswa,
   SiswaDetail,
@@ -128,6 +131,15 @@ const toTutorSiswa = (dto: TutorSiswaResponse): TutorSiswa => ({
   mapel: dto.mapel.map((item) => ({ id: String(item.mapel_id), nama: item.nama_mapel })),
 })
 
+const toCalonSiswa = (dto: CalonSiswaResponse): CalonSiswa => ({
+  id: dto.siswa_id,
+  nama: dto.nama_siswa,
+  kelas: String(dto.kelas),
+  jenjangId: String(dto.jenjang_id),
+  jenjang: dto.nama_jenjang,
+  defaultDurasi: dto.default_durasi_menit,
+})
+
 const toSiswaSummary = (dto: SiswaSummaryResponse): SiswaSummary => ({
   total: dto.total_siswa,
   totalAktif: dto.total_siswa_aktif,
@@ -185,6 +197,13 @@ export const siswaApi = {
       items.push(...next.items)
     }
     return items.map(toTutorSiswa)
+  },
+  listCalon: async (mapelId: string, search: string, pageSize: number): Promise<CalonSiswa[]> => {
+    const query = new URLSearchParams({ search, page: '1', page_size: String(pageSize) })
+    const data = await api.get<CalonSiswaListResponse>(
+      `/tutoring/calon-siswa/${encodeURIComponent(mapelId)}?${query.toString()}`,
+    )
+    return data.items.map(toCalonSiswa)
   },
   summary: async () => toSiswaSummary(await api.get<SiswaSummaryResponse>('/siswa/ringkasan')),
   detail: async (id: string) =>

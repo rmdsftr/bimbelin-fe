@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { CalendarPlus } from 'lucide-react'
 import ilustrasiJadwal from '@/assets/empty3.png'
 import { EmptyState, FilterDropdown } from '@/shared/components'
@@ -10,11 +10,24 @@ import { PertemuanFilters } from '../components/PertemuanFilters'
 import { PertemuanSection } from '../components/PertemuanSection'
 import { TambahPertemuanForm } from '../components/TambahPertemuanForm'
 import { usePertemuanList } from '../hooks'
-import { riwayatStatusOptions, toPeriodeRange, type PeriodeFilter, type RiwayatStatusFilter } from '../labels'
+import {
+  honorOptions,
+  riwayatStatusOptions,
+  toPeriodeRange,
+  type HonorFilter,
+  type PeriodeFilter,
+  type RiwayatStatusFilter,
+} from '../labels'
 import type { Pertemuan } from '../types'
 import styles from './PertemuanPage.module.css'
 
 const PAGE_SIZE = 6
+
+const toRiwayatStatus = (value: string | null): RiwayatStatusFilter =>
+  riwayatStatusOptions.find((option) => option.value === value)?.value ?? 'semua'
+
+const toHonorFilter = (value: string | null): HonorFilter =>
+  honorOptions.find((option) => option.value === value)?.value ?? 'semua'
 
 const toDetail = (item: Pertemuan) => `/owner/pertemuan/${item.id}`
 
@@ -23,7 +36,19 @@ export function PertemuanPage() {
   const [search, setSearch] = useState('')
   const [periode, setPeriode] = useState<PeriodeFilter>({ preset: 'semua' })
   const [mapel, setMapel] = useState('')
-  const [riwayatStatus, setRiwayatStatus] = useState<RiwayatStatusFilter>('semua')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const riwayatStatus = toRiwayatStatus(searchParams.get('riwayat'))
+  const honor = toHonorFilter(searchParams.get('honor'))
+  const changeParam = (key: 'riwayat' | 'honor', value: string) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value === 'semua') next.delete(key)
+        else next.set(key, value)
+        return next
+      },
+      { replace: true },
+    )
   const [mendatangPage, setMendatangPage] = useState(1)
   const [riwayatPage, setRiwayatPage] = useState(1)
   const [formOpen, setFormOpen] = useState(false)
@@ -33,6 +58,7 @@ export function PertemuanPage() {
   const shared = {
     search: debouncedSearch,
     mapelId: mapel || undefined,
+    honorKosong: honor === 'kosong',
     tanggalDari: range.dari,
     tanggalSampai: range.sampai,
     pageSize: PAGE_SIZE,
@@ -46,7 +72,10 @@ export function PertemuanPage() {
   })
 
   const filtered =
-    Boolean(search.trim() || debouncedSearch.trim()) || periode.preset !== 'semua' || mapel !== ''
+    Boolean(search.trim() || debouncedSearch.trim()) ||
+    periode.preset !== 'semua' ||
+    mapel !== '' ||
+    honor !== 'semua'
 
   const resetPages = () => {
     setMendatangPage(1)
@@ -82,12 +111,18 @@ export function PertemuanPage() {
           setMapel(value)
           resetPages()
         }}
+        honor={honor}
+        onHonorChange={(value) => {
+          changeParam('honor', value)
+          resetPages()
+        }}
       />
 
       <PertemuanSection
         title="Pertemuan Mendatang"
         description="Pertemuan yang sudah terjadwal, urut dari yang paling dekat."
         items={mendatang.pertemuan}
+        search={debouncedSearch}
         total={mendatang.total}
         page={mendatangPage}
         pageSize={PAGE_SIZE}
@@ -119,12 +154,13 @@ export function PertemuanPage() {
             options={riwayatStatusOptions}
             value={riwayatStatus}
             onChange={(value) => {
-              setRiwayatStatus(value)
+              changeParam('riwayat', value)
               setRiwayatPage(1)
             }}
           />
         }
         items={riwayat.pertemuan}
+        search={debouncedSearch}
         total={riwayat.total}
         page={riwayatPage}
         pageSize={PAGE_SIZE}

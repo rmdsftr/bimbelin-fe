@@ -33,6 +33,22 @@ export type TutorSiswaListResponse = {
   page_size: number
 }
 
+export type CalonSiswaResponse = {
+  siswa_id: string
+  nama_siswa: string
+  kelas: number
+  jenjang_id: number
+  nama_jenjang: string
+  default_durasi_menit: number | null
+}
+
+export type CalonSiswaListResponse = {
+  items: CalonSiswaResponse[]
+  total: number
+  page: number
+  page_size: number
+}
+
 export type SiswaSummaryResponse = {
   total_siswa: number
   total_siswa_aktif: number

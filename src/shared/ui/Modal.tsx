@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
+import { useKeyboardFit } from '@/shared/hooks/useKeyboardFit'
 import { cx } from '@/shared/lib/cx'
 import { IconButton } from './IconButton'
 import styles from './Modal.module.css'
@@ -7,13 +8,14 @@ import styles from './Modal.module.css'
 type ModalProps = {
   open: boolean
   onClose: () => void
+  onBack?: () => void
   title: string
   description?: string
   size?: 'sm' | 'md' | 'lg'
   children: ReactNode
 }
 
-export function Modal({ open, onClose, title, description, size = 'md', children }: ModalProps) {
+export function Modal({ open, onClose, onBack, title, description, size = 'md', children }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const descriptionId = useId()
@@ -24,6 +26,8 @@ export function Modal({ open, onClose, title, description, size = 'md', children
     if (open && !el.open) el.showModal()
     if (!open && el.open) el.close()
   }, [open])
+
+  useKeyboardFit(open, dialog)
 
   return (
     <dialog
@@ -42,6 +46,11 @@ export function Modal({ open, onClose, title, description, size = 'md', children
       {open && (
         <div className={styles.panel}>
           <header className={styles.header}>
+            {onBack && (
+              <IconButton aria-label="Kembali" className={styles.back} onClick={onBack}>
+                <ArrowLeft />
+              </IconButton>
+            )}
             <div className={styles.heading}>
               <h2 id={titleId} className={styles.title}>
                 {title}

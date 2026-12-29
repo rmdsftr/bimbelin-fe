@@ -5,10 +5,11 @@ type SectionCardProps = {
   title: string
   description?: string
   action?: ReactNode
+  compactAction?: boolean
   children: ReactNode
 }
 
-export function SectionCard({ title, description, action, children }: SectionCardProps) {
+export function SectionCard({ title, description, action, compactAction, children }: SectionCardProps) {
   const titleId = useId()
 
   return (
@@ -20,7 +21,7 @@ export function SectionCard({ title, description, action, children }: SectionCar
           </h2>
           {description && <p className={styles.description}>{description}</p>}
         </div>
-        {action && <div className={styles.action}>{action}</div>}
+        {action && <div className={compactAction ? styles.compactAction : styles.action}>{action}</div>}
       </header>
       {children}
     </section>

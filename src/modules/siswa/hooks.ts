@@ -27,6 +27,7 @@ export const siswaKeys = {
   lists: () => [...siswaKeys.all, 'list'] as const,
   list: (params: SiswaListParams) => [...siswaKeys.lists(), params] as const,
   tutor: (tutorId: string, filter: TutorSiswaFilter) => [...siswaKeys.all, 'tutor', tutorId, filter] as const,
+  calon: (mapelId: string, search: string) => [...siswaKeys.all, 'calon', mapelId, search] as const,
   summary: () => [...siswaKeys.all, 'summary'] as const,
   detail: (id: string) => [...siswaKeys.all, 'detail', id] as const,
   tarif: (id: string) => [...siswaKeys.all, 'tarif', id] as const,
@@ -188,6 +189,23 @@ export function useSiswaOptions(search: string) {
 
   return {
     siswa: keyword ? (data?.items ?? []) : [],
+    isLoading: isLoading || term !== keyword,
+    errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useCalonSiswa(mapelId: string, search: string) {
+  const term = search.trim()
+  const keyword = useDebouncedValue(term, 300)
+  const { data, error, isLoading } = useQuery({
+    queryKey: siswaKeys.calon(mapelId, keyword),
+    queryFn: () => siswaApi.listCalon(mapelId, keyword, SISWA_OPTION_LIMIT),
+    placeholderData: (previous, query) => (query?.queryKey[2] === mapelId ? previous : undefined),
+    enabled: mapelId !== '' && keyword !== '',
+  })
+
+  return {
+    siswa: keyword ? (data ?? []) : [],
     isLoading: isLoading || term !== keyword,
     errorMessage: error ? toErrorMessage(error) : null,
   }

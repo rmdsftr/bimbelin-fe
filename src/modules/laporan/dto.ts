@@ -19,6 +19,16 @@ export type UpdateLaporanStatusRequest = {
   status: 'final'
 }
 
+export type NilaiPertemuanResponse = {
+  pertemuan_siswa_id: string
+  tanggal: string
+  rata_nilai: number | null
+}
+
+export type NarasiNilaiEvent = {
+  pertemuan: NilaiPertemuanResponse[]
+}
+
 export type NarasiTeksEvent = {
   teks: string
 }
@@ -44,13 +54,11 @@ export type LaporanResponse = {
     nama: string
   } | null
   created_at: string
-  pertemuan: {
-    pertemuan_siswa_id: string
+  pertemuan: (NilaiPertemuanResponse & {
     pertemuan_id: string
-    tanggal: string
     jam_mulai: string
     jam_selesai: string
-  }[]
+  })[]
 }
 
 export type LaporanListResponse = {

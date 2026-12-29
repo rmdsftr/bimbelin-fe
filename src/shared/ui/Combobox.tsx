@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { cx } from '@/shared/lib/cx'
+import { followAnchor } from '@/shared/lib/followAnchor'
 import styles from './Combobox.module.css'
 
 type ComboboxProps = Omit<ComponentProps<'input'>, 'prefix' | 'value' | 'onChange'> & {
@@ -17,9 +18,6 @@ type ComboboxProps = Omit<ComponentProps<'input'>, 'prefix' | 'value' | 'onChang
   options: string[]
   prefix?: ReactNode
 }
-
-const MENU_MAX_HEIGHT = 300
-const GAP = 6
 
 export function Combobox({
   value,
@@ -55,30 +53,7 @@ export function Combobox({
     if (!expanded || !el || !anchor) return
 
     el.showPopover()
-    const position = () => {
-      const rect = anchor.getBoundingClientRect()
-      const openUp =
-        window.innerHeight - rect.bottom - GAP < MENU_MAX_HEIGHT && rect.top > window.innerHeight - rect.bottom
-      el.style.left = `${rect.left}px`
-      el.style.width = `${rect.width}px`
-      if (openUp) {
-        el.style.top = 'auto'
-        el.style.bottom = `${window.innerHeight - rect.top + GAP}px`
-        el.style.maxHeight = `${Math.min(MENU_MAX_HEIGHT, rect.top - GAP * 2)}px`
-      } else {
-        el.style.bottom = 'auto'
-        el.style.top = `${rect.bottom + GAP}px`
-        el.style.maxHeight = `${Math.min(MENU_MAX_HEIGHT, window.innerHeight - rect.bottom - GAP * 2)}px`
-      }
-    }
-
-    position()
-    window.addEventListener('resize', position)
-    window.addEventListener('scroll', position, true)
-    return () => {
-      window.removeEventListener('resize', position)
-      window.removeEventListener('scroll', position, true)
-    }
+    return followAnchor(anchor, el)
   }, [expanded])
 
   useEffect(() => {

@@ -3,13 +3,23 @@ import type {
   CreateLaporanRequest,
   LaporanListResponse,
   LaporanResponse,
+  NarasiNilaiEvent,
   NarasiRequest,
   NarasiSelesaiEvent,
   NarasiTeksEvent,
+  NilaiPertemuanResponse,
   UpdateLaporanRequest,
   UpdateLaporanStatusRequest,
 } from './dto'
-import type { BuatLaporanInput, Laporan, LaporanInput, LaporanList, LaporanListParams, UbahLaporanInput } from './types'
+import type {
+  BuatLaporanInput,
+  Laporan,
+  LaporanInput,
+  LaporanList,
+  LaporanListParams,
+  NilaiPertemuan,
+  UbahLaporanInput,
+} from './types'
 
 const toNarasiRequest = (input: LaporanInput): NarasiRequest => ({
   siswa_id: input.siswaId,
@@ -34,6 +44,12 @@ const toUpdateLaporanRequest = (original: Laporan, input: UbahLaporanInput): Upd
 
 const laporanPath = (id: string) => `/laporan/${encodeURIComponent(id)}`
 
+const toNilaiPertemuan = (dto: NilaiPertemuanResponse): NilaiPertemuan => ({
+  pertemuanSiswaId: dto.pertemuan_siswa_id,
+  tanggal: dto.tanggal,
+  rataNilai: dto.rata_nilai,
+})
+
 const toLaporan = (dto: LaporanResponse): Laporan => ({
   id: dto.laporan_id,
   siswa: { id: dto.siswa.siswa_id, nama: dto.siswa.nama_siswa },
@@ -46,9 +62,8 @@ const toLaporan = (dto: LaporanResponse): Laporan => ({
   dibuatOleh: dto.dibuat_oleh ? { id: dto.dibuat_oleh.user_id, nama: dto.dibuat_oleh.nama } : null,
   createdAt: dto.created_at,
   pertemuan: dto.pertemuan.map((item) => ({
-    pertemuanSiswaId: item.pertemuan_siswa_id,
+    ...toNilaiPertemuan(item),
     pertemuanId: item.pertemuan_id,
-    tanggal: item.tanggal,
     jamMulai: item.jam_mulai,
     jamSelesai: item.jam_selesai,
   })),
@@ -72,6 +87,7 @@ const toLaporanListQuery = ({ mapelId, status, tanggalDari, tanggalSampai, uruta
 }
 
 type NarasiHandlers = {
+  onNilai: (nilai: NilaiPertemuan[]) => void
   onTeks: (teks: string) => void
   onSelesai: (narasi: string) => void
 }
@@ -84,10 +100,11 @@ export const laporanApi = {
       ),
     ),
 
-  streamNarasi: async (input: LaporanInput, { onTeks, onSelesai }: NarasiHandlers, signal: AbortSignal) => {
+  streamNarasi: async (input: LaporanInput, { onNilai, onTeks, onSelesai }: NarasiHandlers, signal: AbortSignal) => {
     const response = await api.stream('/laporan/siswa/narasi', toNarasiRequest(input), signal)
     let selesai = false
     await readSse(response, ({ event, data }) => {
+      if (event === 'nilai') onNilai((data as NarasiNilaiEvent).pertemuan.map(toNilaiPertemuan))
       if (event === 'teks') onTeks((data as NarasiTeksEvent).teks)
       if (event === 'error') throw new ApiError(response.status, data as ErrorEnvelope)
       if (event === 'selesai') {

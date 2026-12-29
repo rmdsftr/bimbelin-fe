@@ -26,6 +26,11 @@ export function ProgresPertemuan({ progres }: { progres: PertemuanProgres }) {
       jumlah: komponenPenilaian,
     },
     {
+      label: 'Dokumentasi Pertemuan',
+      done: dokumentasi > 0,
+      keterangan: dokumentasi > 0 ? `${dokumentasi} foto` : 'Belum ada foto',
+    },
+    {
       label: 'Absensi',
       done: absensi,
       keterangan: absensiAt ? `Diabsen ${formatTanggalWaktu(absensiAt)}` : 'Belum diabsen',
@@ -35,11 +40,6 @@ export function ProgresPertemuan({ progres }: { progres: PertemuanProgres }) {
       done: penilaianSiswa.sudah >= penilaianSiswa.total,
       keterangan: `${penilaianSiswa.sudah}/${penilaianSiswa.total} penilaian sudah diisi`,
       jumlah: penilaianSiswa,
-    },
-    {
-      label: 'Dokumentasi Pertemuan',
-      done: dokumentasi > 0,
-      keterangan: dokumentasi > 0 ? `${dokumentasi} foto` : 'Belum ada foto',
     },
   ]
 

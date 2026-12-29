@@ -1,3 +1,23 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.hint svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
 .wrap {
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -5,7 +25,117 @@
   background: var(--color-surface);
 }
 
+.durasi {
+  position: relative;
+  width: 1%;
+}
+
+.durasi label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.row > .durasi {
+  padding-block: 8px;
+}
+
+.menit {
+  width: 140px;
+}
+
+.menit input {
+  text-align: right;
+}
+
 .kehadiran {
   width: 1%;
   text-align: right;
+}
+
+.row > .kehadiran {
+  min-width: 170px;
+}
+
+@media (max-width: 640px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'siswa kehadiran'
+      'durasi durasi';
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row > td {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .row > .siswa {
+    grid-area: siswa;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .row > .kehadiran {
+    grid-area: kehadiran;
+    min-width: 0;
+  }
+
+  .row > .durasi {
+    grid-area: durasi;
+    padding: 0;
+  }
+
+  .menit {
+    width: 120px;
+  }
+
+  .durasi > div {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .durasi label {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .durasi p {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
 }

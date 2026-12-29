@@ -1,16 +1,20 @@
 import { SectionCard } from '@/shared/components'
-import { formatRupiah } from '@/shared/lib/format'
-import { Avatar, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
+import { cx } from '@/shared/lib/cx'
+import { Avatar, Badge, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
+import { formatHonor, HONOR_KOSONG } from '../labels'
 import type { TutorPertemuanTutor } from '../types'
 import styles from './PertemuanTable.module.css'
 
 type TutorPertemuanTutorTableProps = {
   tutor: TutorPertemuanTutor[]
+  tutorId?: string
 }
 
-const toRupiah = (value: number | null) => (value === null ? '-' : formatRupiah(value))
+export function TutorPertemuanTutorTable({ tutor, tutorId }: TutorPertemuanTutorTableProps) {
+  const belumDiisi = (item: TutorPertemuanTutor) => item.tutorId === tutorId && item.honor === null
+  const urut = tutor.toSorted((a, b) => Number(belumDiisi(b)) - Number(belumDiisi(a)))
+  const numClass = (item: TutorPertemuanTutor) => cx(styles.num, item.honor === null && styles.kosong)
 
-export function TutorPertemuanTutorTable({ tutor }: TutorPertemuanTutorTableProps) {
   return (
     <SectionCard title="Tutor" description="Honor tutor di pertemuan ini.">
       <Table>
@@ -23,7 +27,7 @@ export function TutorPertemuanTutorTable({ tutor }: TutorPertemuanTutorTableProp
           </Tr>
         </THead>
         <TBody>
-          {tutor.map((item) => (
+          {urut.map((item) => (
             <Tr key={item.id}>
               <Td>
                 <span className={styles.person}>
@@ -31,9 +35,11 @@ export function TutorPertemuanTutorTable({ tutor }: TutorPertemuanTutorTableProp
                   {item.nama}
                 </span>
               </Td>
-              <Td className={styles.num}>{toRupiah(item.honor)}</Td>
-              <Td className={styles.num}>{toRupiah(item.honorTambahan)}</Td>
-              <Td className={styles.num}>{toRupiah(item.totalHonor)}</Td>
+              <Td className={numClass(item)}>
+                {belumDiisi(item) ? <Badge>{HONOR_KOSONG}</Badge> : formatHonor(item.honor)}
+              </Td>
+              <Td className={numClass(item)}>{formatHonor(item.honor === null ? null : item.honorTambahan)}</Td>
+              <Td className={numClass(item)}>{formatHonor(item.totalHonor)}</Td>
             </Tr>
           ))}
         </TBody>

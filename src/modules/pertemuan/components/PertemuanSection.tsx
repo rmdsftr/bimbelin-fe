@@ -10,6 +10,7 @@ type PertemuanSectionProps = {
   description: string
   action?: ReactNode
   items: Pertemuan[]
+  search: string
   total: number
   page: number
   pageSize: number
@@ -25,6 +26,7 @@ export function PertemuanSection({
   description,
   action,
   items,
+  search,
   total,
   page,
   pageSize,
@@ -58,7 +60,7 @@ export function PertemuanSection({
         <>
           <div className={styles.grid}>
             {items.map((item) => (
-              <PertemuanCard key={item.id} pertemuan={item} href={getHref?.(item)} />
+              <PertemuanCard key={item.id} pertemuan={item} search={search} href={getHref?.(item)} />
             ))}
           </div>
           <Pagination page={page} pageSize={pageSize} total={total} onPageChange={onPageChange} />

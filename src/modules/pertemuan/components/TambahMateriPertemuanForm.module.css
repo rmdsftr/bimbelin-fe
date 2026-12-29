@@ -49,6 +49,12 @@
   outline-offset: 2px;
 }
 
+.option:has(.checkbox:disabled) {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  cursor: default;
+}
+
 .checkbox {
   flex-shrink: 0;
   width: 18px;
@@ -85,6 +91,53 @@
   align-items: center;
   gap: 8px;
   margin-top: 2px;
+}
+
+.terpasang {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.kelompok {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kelompokTitle {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tambah {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px dashed var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tambah:hover {
+  background: var(--color-primary-subtle);
+}
+
+.tambah svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-primary-text);
+}
+
+.catatan {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .empty {

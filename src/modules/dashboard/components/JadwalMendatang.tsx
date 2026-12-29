@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import ilustrasiJadwal from '@/assets/empty3.png'
 import { formatTanggal } from '@/modules/pertemuan'
-import { EmptyState, SectionCard } from '@/shared/components'
+import { EmptyState, NameSummary, SectionCard } from '@/shared/components'
 import { Skeleton } from '@/shared/ui'
 import type { JadwalItem } from '../types'
 import styles from './JadwalMendatang.module.css'
@@ -24,7 +24,9 @@ function DaftarJadwal({ items, detailPath }: { items: JadwalItem[]; detailPath: 
                       {item.jamMulai} – {item.jamSelesai}
                     </span>
                     <span className={styles.info}>
-                      <span className={styles.siswa}>{item.siswa.join(', ')}</span>
+                      <span className={styles.siswa}>
+                        <NameSummary names={item.siswa} />
+                      </span>
                       {item.lokasi && <span className={styles.lokasi}>{item.lokasi}</span>}
                     </span>
                   </Link>

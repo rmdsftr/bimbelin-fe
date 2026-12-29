@@ -20,7 +20,7 @@ type IsiPenilaianSiswaCardProps = {
   open: boolean
   onToggle: () => void
   filled: boolean
-  onSaved: () => void
+  onSaved: (penilaian: PenilaianTutor | undefined) => void
 }
 
 export function IsiPenilaianSiswaCard({
@@ -35,9 +35,9 @@ export function IsiPenilaianSiswaCard({
   onSaved,
 }: IsiPenilaianSiswaCardProps) {
   const { submit, fieldErrors, clearFieldError, isPending } = useIsiPenilaian(pertemuanId, penilaian?.id ?? null, {
-    onSuccess: (message) => {
+    onSuccess: (message, saved) => {
       toast.success(message)
-      onSaved()
+      onSaved(saved)
     },
     onError: toast.error,
   })
@@ -81,7 +81,9 @@ export function IsiPenilaianSiswaCard({
         ) : (
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
             {penilaian === null || penilaian.komponen.length === 0 ? (
-              <p className={penilaianStyles.komponenEmpty}>Belum ada komponen penilaian.</p>
+              <p className={penilaianStyles.komponenEmpty}>
+                Belum ada komponen penilaian.{!readOnly && ' Buat dulu di tab Komponen Penilaian.'}
+              </p>
             ) : (
               <div className={styles.rubrik}>
                 <div className={styles.rubrikHead} aria-hidden="true">
@@ -153,7 +155,7 @@ export function IsiPenilaianSiswaCard({
               </FormField>
             )}
 
-            {!readOnly && (
+            {!readOnly && penilaian && (
               <div className={styles.footer}>
                 <Button type="submit" className={styles.submit} loading={isPending}>
                   Simpan Penilaian

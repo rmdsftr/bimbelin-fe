@@ -46,7 +46,7 @@ export function RequireRole({ roles }: { roles: Role[] }) {
   const location = useLocation()
 
   if (isPending) return null
-  if (!user) return <Navigate to="/login" replace state={{ from: location }} />
+  if (!user) return <Navigate to="/" replace state={{ from: location }} />
   if (!roles.includes(user.role)) return <Navigate to={homePath(user.role)} replace />
   return <Outlet />
 }
@@ -62,11 +62,4 @@ export function GuestOnly() {
     return <Navigate to={from?.pathname.startsWith(home) ? from : home} replace />
   }
   return <Outlet />
-}
-
-export function RoleRedirect() {
-  const { user, isPending } = useSession()
-
-  if (isPending) return null
-  return <Navigate to={user ? homePath(user.role) : '/login'} replace />
 }

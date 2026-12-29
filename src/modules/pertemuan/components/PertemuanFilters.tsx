@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { useMapelList } from '@/modules/bahan-ajar'
 import { FilterDropdown } from '@/shared/components'
 import { Input, Skeleton } from '@/shared/ui'
-import type { PeriodeFilter as Periode } from '../labels'
+import { honorOptions, type HonorFilter, type PeriodeFilter as Periode } from '../labels'
 import { PeriodeFilter } from './PeriodeFilter'
 import styles from './PertemuanFilters.module.css'
 
@@ -10,9 +10,11 @@ type PertemuanFiltersProps = {
   search: string
   periode: Periode
   mapel?: string
+  honor?: HonorFilter
   onSearchChange: (search: string) => void
   onPeriodeChange: (periode: Periode) => void
   onMapelChange?: (mapel: string) => void
+  onHonorChange?: (honor: HonorFilter) => void
 }
 
 export function MapelFilter({ value, onChange }: { value: string; onChange: (mapel: string) => void }) {
@@ -35,9 +37,11 @@ export function PertemuanFilters({
   search,
   periode,
   mapel,
+  honor = 'semua',
   onSearchChange,
   onPeriodeChange,
   onMapelChange,
+  onHonorChange,
 }: PertemuanFiltersProps) {
   return (
     <div className={styles.filters}>
@@ -53,6 +57,7 @@ export function PertemuanFilters({
       <div className={styles.dropdowns}>
         <PeriodeFilter value={periode} onChange={onPeriodeChange} />
         {onMapelChange && <MapelFilter value={mapel ?? ''} onChange={onMapelChange} />}
+        {onHonorChange && <FilterDropdown label="Honor" options={honorOptions} value={honor} onChange={onHonorChange} />}
       </div>
     </div>
   )

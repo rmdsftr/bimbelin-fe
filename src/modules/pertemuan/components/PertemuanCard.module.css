@@ -135,34 +135,6 @@
   overflow-wrap: anywhere;
 }
 
-.note {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
-}
-
-.noteIcon {
-  flex-shrink: 0;
-  width: 15px;
-  height: 15px;
-  margin-top: 2px;
-  color: var(--color-text-muted);
-}
-
-.noteText {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.noteEmpty {
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
 @media (max-width: 640px) {
   .card {
     padding: 14px 16px;

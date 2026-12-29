@@ -10,6 +10,11 @@
   gap: var(--space-section);
 }
 
+.tutor {
+  border-radius: var(--radius-lg);
+  scroll-margin-top: 16px;
+}
+
 .topBar {
   display: flex;
   flex-wrap: wrap;
@@ -40,6 +45,10 @@
 }
 
 @media (max-width: 767px) {
+  .tutor {
+    scroll-margin-top: 60px;
+  }
+
   .fullHeight {
     min-height: calc(100dvh - 88px);
   }

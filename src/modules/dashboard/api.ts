@@ -44,6 +44,7 @@ const toJadwal = (dto: JadwalResponse): Jadwal => ({
 const toTindakLanjut = (dto: TindakLanjutResponse): TindakLanjut => ({
   pertemuanBelumSelesai: dto.pertemuan_belum_selesai,
   pertemuanBelumDitagih: dto.pertemuan_belum_ditagih,
+  honorBelumDiisi: dto.honor_belum_diisi,
   honorBelumDiproses: dto.honor_belum_diproses,
   tagihanDraft: dto.tagihan_draft,
   honorDraft: dto.honor_draft,

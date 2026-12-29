@@ -253,6 +253,14 @@ export function useMateriList(filter: MateriFilter, enabled = true) {
   }
 }
 
+export function useMuatUlangMateri() {
+  const queryClient = useQueryClient()
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.materi() })
+    void queryClient.invalidateQueries({ queryKey: bahanAjarKeys.mapel() })
+  }
+}
+
 export function useSaveMateri(editing: Materi | null, { onSuccess, onError }: Callbacks<string>) {
   const queryClient = useQueryClient()
   const { fieldErrors, setFieldErrors, clearFieldError } = useFieldErrors<MateriErrors>()

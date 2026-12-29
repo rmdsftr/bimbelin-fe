@@ -51,13 +51,12 @@
   transform: translateX(-50%);
 }
 
-.nowAxis {
-  color: var(--color-text);
-  font-weight: 700;
-}
-
 .nowAxis > * {
-  top: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
 }
 
 .list {
@@ -117,9 +116,15 @@
 .now {
   position: absolute;
   inset-block: 0;
-  width: 2px;
-  background: var(--color-text);
-  transform: translateX(-50%);
+  width: 1px;
+  background: var(--color-primary);
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  padding: 8px 20px;
+  border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 640px) {
@@ -154,6 +159,12 @@
 
   .nowRow {
     margin-top: -18px;
+  }
+
+  .nowAxis > * {
+    top: 3px;
+    left: clamp(8px, var(--posisi), calc(100% - 8px));
+    padding: 1px 5px;
   }
 
   .tertutup {

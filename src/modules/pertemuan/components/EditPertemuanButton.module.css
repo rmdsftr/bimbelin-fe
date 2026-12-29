@@ -1,0 +1,11 @@
+.button {
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--text-sm);
+}
+
+.button svg {
+  width: 14px;
+  height: 14px;
+}
