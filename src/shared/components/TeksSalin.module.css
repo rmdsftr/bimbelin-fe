@@ -1,0 +1,30 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aksi {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 0;
+}
+
+.tombol {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.tombol::before {
+  position: absolute;
+  inset: -6px;
+  content: '';
+}
+
+.tombol svg {
+  width: 14px;
+  height: 14px;
+}

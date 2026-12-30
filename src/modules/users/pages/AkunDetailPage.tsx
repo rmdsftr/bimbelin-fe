@@ -1,9 +1,20 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Ban, CircleCheck, CreditCard, Landmark, Mail, Phone, RotateCcw, Tag, Trash2, User, UserCog } from 'lucide-react'
+import ilustrasiKosong from '@/assets/empty4.png'
 import { TambahMapelTutorButton, TutorMapelSection } from '@/modules/bahan-ajar'
+import { TutorSiswaSection } from '@/modules/siswa'
 import { HonorTutorSection } from '@/modules/tagihan'
-import { ActionMenu, Breadcrumbs, ConfirmDialog, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import {
+  ActionMenu,
+  Breadcrumbs,
+  ConfirmDialog,
+  EmptyState,
+  InfoList,
+  SectionCard,
+  TeksSalin,
+  type InfoItem,
+} from '@/shared/components'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Skeleton, TabPanel, Tabs } from '@/shared/ui'
 import { FotoPengguna } from '../components/FotoPengguna'
@@ -12,11 +23,12 @@ import { roleLabel, statusLabel } from '../labels'
 import type { Role, UserStatus } from '../types'
 import styles from './AkunDetailPage.module.css'
 
-type TabValue = 'profil' | 'mapel' | 'honor'
+type TabValue = 'profil' | 'mapel' | 'siswa' | 'honor'
 
 const TABS: { value: TabValue; label: string }[] = [
   { value: 'profil', label: 'Profil Pengguna' },
   { value: 'mapel', label: 'Mapel Tutor' },
+  { value: 'siswa', label: 'Siswa Tutor' },
   { value: 'honor', label: 'Riwayat Honor' },
 ]
 
@@ -79,8 +91,12 @@ export function AkunDetailPage() {
   ]
 
   const dataRekening: InfoItem[] = [
-    { label: 'Nama Bank', icon: Landmark, value: user?.namaBank },
-    { label: 'No. Rekening', icon: CreditCard, value: user?.noRekening },
+    { label: 'Bank / E-Wallet', icon: Landmark, value: user?.namaBank },
+    {
+      label: 'No. Rekening',
+      icon: CreditCard,
+      value: user?.noRekening && <TeksSalin teks={user.noRekening} label="Nomor rekening" />,
+    },
   ]
 
   return (
@@ -172,7 +188,29 @@ export function AkunDetailPage() {
                   </div>
                   <TambahMapelTutorButton tutorId={id} tutorNama={user?.nama} />
                 </header>
-                <TutorMapelSection tutorId={id} />
+                <TutorMapelSection tutorId={id} tutorNama={user?.nama} />
+              </section>
+            </TabPanel>
+          )}
+          {tab === 'siswa' && (
+            <TabPanel id={TABS_ID} value="siswa" className={styles.panel}>
+              <section className={styles.section} aria-labelledby="siswa-tutor-title">
+                <header className={styles.heading}>
+                  <h2 id="siswa-tutor-title" className={styles.title}>
+                    Siswa Tutor
+                  </h2>
+                  <p className={styles.description}>Siswa yang pernah diajar tutor</p>
+                </header>
+                <TutorSiswaSection
+                  tutorId={id}
+                  empty={
+                    <EmptyState
+                      image={ilustrasiKosong}
+                      title="Belum ada siswa tutor"
+                      description="Daftar siswa akan muncul jika tutor sudah pernah mengajar"
+                    />
+                  }
+                />
               </section>
             </TabPanel>
           )}
@@ -185,7 +223,17 @@ export function AkunDetailPage() {
                   </h2>
                   <p className={styles.description}>Riwayat pembayaran honor tutor</p>
                 </header>
-                <HonorTutorSection tutorId={id} detailPath="/owner/tagihan/honor" />
+                <HonorTutorSection
+                  tutorId={id}
+                  detailPath="/owner/tagihan/honor"
+                  empty={
+                    <EmptyState
+                      image={ilustrasiKosong}
+                      title="Belum ada honor"
+                      description="Riwayat honor akan muncul jika sudah ada transaksi honor yang dibuat"
+                    />
+                  }
+                />
               </section>
             </TabPanel>
           )}

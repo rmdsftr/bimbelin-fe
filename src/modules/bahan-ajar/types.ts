@@ -123,7 +123,7 @@ export type MapelTutor = {
 }
 
 export type TutorMapelRemoval = {
-  mapel: MapelTutor
+  mapel: Pick<MapelTutor, 'id' | 'nama'>
   tutor: MapelTutorItem
 }
 

@@ -1,0 +1,11 @@
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.footer {
+  padding: 16px;
+  border-top: 1px solid var(--color-border);
+}

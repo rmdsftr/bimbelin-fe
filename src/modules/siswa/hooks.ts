@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useTutorMapelAll } from '@/modules/bahan-ajar'
 import { notifyError, toErrorMessage } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { siswaApi } from './api'
@@ -172,6 +173,31 @@ export function useTutorSiswa(tutorId: string, filter: TutorSiswaFilter) {
     siswa: data ?? [],
     isPending,
     errorMessage: error ? toErrorMessage(error) : null,
+  }
+}
+
+export function useMapelDiajar(tutorId: string) {
+  const { mapel, isPending: isMapelPending, errorMessage: mapelError } = useTutorMapelAll(tutorId)
+  const { siswa, isPending: isSiswaPending, errorMessage: siswaError } = useTutorSiswa(tutorId, { search: '' })
+
+  const namaMapel = new Map(mapel.map((item) => [item.id, item.nama]))
+  siswa.forEach((item) =>
+    item.mapel.forEach(({ id, nama }) => {
+      if (!namaMapel.has(id)) namaMapel.set(id, nama)
+    }),
+  )
+
+  return {
+    mapel: [...namaMapel]
+      .map(([id, nama]) => ({
+        id,
+        nama,
+        totalSiswa: siswa.filter((item) => item.mapel.some((diajar) => diajar.id === id)).length,
+      }))
+      .sort((a, b) => b.totalSiswa - a.totalSiswa),
+    totalSiswa: siswa.length,
+    isPending: isMapelPending || isSiswaPending,
+    errorMessage: mapelError ?? siswaError,
   }
 }
 

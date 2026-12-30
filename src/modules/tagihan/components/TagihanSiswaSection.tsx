@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Search } from 'lucide-react'
+import ilustrasiKosong from '@/assets/empty4.png'
 import { formatTanggal, PeriodeFilter, toPeriodeRange, type Periode } from '@/modules/pertemuan'
-import { FilterDropdown, Pagination } from '@/shared/components'
+import { EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue'
 import { formatRupiah } from '@/shared/lib/format'
 import { Alert, Badge, Input, Skeleton } from '@/shared/ui'
@@ -44,6 +45,12 @@ export function TagihanSiswaSection({ siswaId }: TagihanSiswaSectionProps) {
     page,
     pageSize: PAGE_SIZE,
   })
+
+  const filtered =
+    Boolean(search.trim() || debouncedSearch.trim()) ||
+    periode.preset !== 'semua' ||
+    status !== '' ||
+    statusPembayaran !== ''
 
   return (
     <section className={styles.section} aria-labelledby="tagihan-siswa-title">
@@ -116,7 +123,17 @@ export function TagihanSiswaSection({ siswaId }: TagihanSiswaSectionProps) {
           ))}
         </div>
       ) : tagihan.length === 0 ? (
-        <p className={styles.empty}>Tidak ada tagihan</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada tagihan'
+          ) : (
+            <EmptyState
+              image={ilustrasiKosong}
+              title="Tidak ada tagihan"
+              description="Riwayat tagihan akan muncul jika sudah ada transaksi tagihan yang dibuat"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={styles.list}>

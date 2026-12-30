@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CalendarRange, ChevronDown, ListChecks, UserRound, type LucideIcon } from 'lucide-react'
+import ilustrasiKosong from '@/assets/empty4.png'
 import {
   formatTanggalWaktu,
   MapelFilter,
@@ -8,7 +9,7 @@ import {
   toPeriodeRange,
   type Periode,
 } from '@/modules/pertemuan'
-import { FilterDropdown, Pagination } from '@/shared/components'
+import { EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Skeleton } from '@/shared/ui'
 import { useLaporanSiswa } from '../hooks'
@@ -64,6 +65,7 @@ export function LaporanSiswaSection({ siswaId, bukaLaporanId }: LaporanSiswaSect
     page,
     pageSize: PAGE_SIZE,
   })
+  const filtered = mapel !== '' || periode.preset !== 'semua' || status !== ''
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -127,7 +129,17 @@ export function LaporanSiswaSection({ siswaId, bukaLaporanId }: LaporanSiswaSect
           ))}
         </div>
       ) : laporan.length === 0 ? (
-        <p className={styles.empty}>Tidak ada laporan</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada laporan'
+          ) : (
+            <EmptyState
+              image={ilustrasiKosong}
+              title="Belum ada laporan"
+              description="Laporan pembelajaran akan tampil jika laporan sudah pernah dibuat dari riwayat penilaian"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={styles.list}>

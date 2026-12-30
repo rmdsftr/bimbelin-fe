@@ -30,6 +30,8 @@ export type Keuangan = {
   uangMasuk: number
   uangKeluar: number
   pendapatanOwner: number
+  bagiHasilOwner: number
+  honorOwner: number
   sisaTagihan: number
   sisaHonor: number
 }

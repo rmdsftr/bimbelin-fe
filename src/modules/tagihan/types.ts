@@ -209,7 +209,15 @@ export type HonorDetail = {
   catatan: string | null
   dibuatOleh: string | null
   item: HonorItem[]
-  pembayaran: Pembayaran[]
+  pembayaran: PembayaranHonor[]
+}
+
+export type PembayaranHonor = Pembayaran & {
+  buktiUrl: string | null
+}
+
+export type CatatPembayaranHonorInput = CatatPembayaranInput & {
+  bukti: File | null
 }
 
 export type EditHonorInput = {

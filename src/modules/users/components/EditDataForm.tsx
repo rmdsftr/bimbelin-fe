@@ -3,7 +3,7 @@ import { CreditCard, Landmark, Phone, Tag, User } from 'lucide-react'
 import { FormField } from '@/shared/components'
 import { fieldErrorId, NICKNAME_MAX } from '@/shared/lib/form'
 import { Button, Input, Select } from '@/shared/ui'
-import { BANK_LAINNYA, bankOptions } from '../banks'
+import { BANK_LAINNYA, bankOptions, noRekeningPlaceholder } from '../banks'
 import { useUpdateUserData } from '../hooks'
 import type { Me } from '../types'
 import styles from './DaftarAkunForm.module.css'
@@ -86,14 +86,14 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
         </FormField>
 
         <div className={styles.row}>
-          <FormField label="Nama Bank" htmlFor="nama_bank">
+          <FormField label="Bank / E-Wallet" htmlFor="nama_bank">
             <Select
               id="nama_bank"
               prefix={<Landmark />}
-              placeholder="Pilih bank"
+              placeholder="Pilih bank atau e-wallet"
               searchable
-              searchPlaceholder="Cari bank…"
-              emptyText="Bank tidak ditemukan"
+              searchPlaceholder="Cari bank atau e-wallet…"
+              emptyText="Bank atau e-wallet tidak ditemukan"
               options={bankOptions}
               value={bank}
               onChange={setBank}
@@ -106,7 +106,7 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
               name="no_rekening"
               inputMode="numeric"
               prefix={<CreditCard />}
-              placeholder={bank ? 'Nomor rekening' : 'Pilih bank dulu'}
+              placeholder={noRekeningPlaceholder(bank)}
               autoComplete="off"
               disabled={!bank && !user.noRekening}
               defaultValue={user.noRekening ?? ''}
@@ -115,12 +115,12 @@ export function EditDataForm({ user, onCancel, onSuccess, onError }: EditDataFor
         </div>
 
         {bank === BANK_LAINNYA && (
-          <FormField label="Nama Bank Lainnya" htmlFor="nama_bank_lainnya">
+          <FormField label="Bank / E-Wallet Lainnya" htmlFor="nama_bank_lainnya">
             <Input
               id="nama_bank_lainnya"
               name="nama_bank_lainnya"
               prefix={<Landmark />}
-              placeholder="Tulis nama bank"
+              placeholder="Tulis nama bank atau e-wallet"
               autoComplete="off"
               defaultValue={toBankOption(user.namaBank) === BANK_LAINNYA ? (user.namaBank ?? '') : ''}
             />

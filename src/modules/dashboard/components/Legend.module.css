@@ -28,3 +28,13 @@
 .secondary {
   background: var(--color-secondary);
 }
+
+.secondaryMuda {
+  background: color-mix(in srgb, var(--color-secondary) 50%, var(--color-surface));
+}
+
+.value {
+  color: var(--color-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

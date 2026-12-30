@@ -3,7 +3,6 @@ import { toPenyesuaian } from './validation'
 import type {
   CalonHonorResponse,
   CalonTagihanResponse,
-  CatatPembayaranHonorRequest,
   CatatPembayaranRequest,
   CreateHonorRequest,
   CreateTagihanRequest,
@@ -21,6 +20,7 @@ import type {
   CalonHonorList,
   CalonHonorParams,
   CalonTagihanList,
+  CatatPembayaranHonorInput,
   CatatPembayaranInput,
   CalonTagihanParams,
   CreateHonorInput,
@@ -266,6 +266,7 @@ const toHonorDetail = (dto: HonorResponse): HonorDetail => ({
     tanggalBayar: item.tanggal_bayar,
     jumlah: Number(item.jumlah),
     catatan: item.catatan,
+    buktiUrl: item.bukti_url,
     dicatatOleh: item.dicatat_oleh?.nama ?? null,
   })),
 })
@@ -301,16 +302,15 @@ export const honorApi = {
       await api.delete<HonorResponse>(`${honorPath(id)}/item/${encodeURIComponent(itemId)}`),
       toHonorDetail,
     ),
-  catatPembayaran: async (id: string, input: CatatPembayaranInput) =>
-    mapResult(
-      await api.post<HonorResponse>('/honor/pembayaran', {
-        honor_id: id,
-        jumlah: Number(input.jumlah),
-        ...(input.tanggalBayar && { tanggal_bayar: input.tanggalBayar }),
-        catatan: input.catatan.trim() || null,
-      } satisfies CatatPembayaranHonorRequest),
-      toHonorDetail,
-    ),
+  catatPembayaran: async (id: string, input: CatatPembayaranHonorInput) => {
+    const form = new FormData()
+    form.append('honor_id', id)
+    form.append('jumlah', String(Number(input.jumlah)))
+    if (input.tanggalBayar) form.append('tanggal_bayar', input.tanggalBayar)
+    if (input.catatan.trim()) form.append('catatan', input.catatan.trim())
+    if (input.bukti) form.append('bukti', input.bukti)
+    return mapResult(await api.post<HonorResponse>('/honor/pembayaran', form), toHonorDetail)
+  },
   remove: async (id: string) => mapResult(await api.delete<unknown>(honorPath(id)), () => undefined),
   calon: async (params: CalonHonorParams) =>
     toCalonHonorList(await api.get<CalonHonorResponse>(`/honor/calon?${toCalonTagihanQuery(params)}`)),

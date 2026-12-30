@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router'
 import { CalendarDays, CreditCard, Landmark, Phone, User, UserRound } from 'lucide-react'
 import { formatTanggal } from '@/modules/pertemuan'
-import { Breadcrumbs, InfoList, SectionCard, type InfoItem } from '@/shared/components'
+import { Breadcrumbs, InfoList, SectionCard, TeksSalin, type InfoItem } from '@/shared/components'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { Alert, Badge, Skeleton } from '@/shared/ui'
 import { HonorAksi } from '../components/HonorAksi'
@@ -26,8 +26,13 @@ export function HonorDetailPage() {
   const dataTutor: InfoItem[] = [
     { label: 'Nama Tutor', icon: User, value: honor?.tutor.nama, wide: true },
     { label: 'No. HP', icon: Phone, value: honor?.tutor.noHp, wide: true },
-    { label: 'Nama Bank', icon: Landmark, value: honor?.tutor.namaBank, wide: true },
-    { label: 'No. Rekening', icon: CreditCard, value: honor?.tutor.noRekening, wide: true },
+    { label: 'Bank / E-Wallet', icon: Landmark, value: honor?.tutor.namaBank, wide: true },
+    {
+      label: 'No. Rekening',
+      icon: CreditCard,
+      value: honor?.tutor.noRekening && <TeksSalin teks={honor.tutor.noRekening} label="Nomor rekening" />,
+      wide: true,
+    },
   ]
 
   return (

@@ -3,7 +3,7 @@ import { CreditCard, Landmark, Mail, Phone, Tag, User } from 'lucide-react'
 import { FormField, FormSection } from '@/shared/components'
 import { fieldErrorId, fieldHintId, NICKNAME_MAX } from '@/shared/lib/form'
 import { Button, Input, SegmentedControl, Select } from '@/shared/ui'
-import { BANK_LAINNYA, bankOptions } from '../banks'
+import { BANK_LAINNYA, bankOptions, noRekeningPlaceholder } from '../banks'
 import { useCreateUser } from '../hooks'
 import { roleLabel } from '../labels'
 import type { Role } from '../types'
@@ -127,14 +127,14 @@ export function DaftarAkunForm({ onCancel, onSuccess, onError }: DaftarAkunFormP
           </FormField>
 
           <div className={styles.row}>
-            <FormField label="Nama Bank" htmlFor="nama_bank">
+            <FormField label="Bank / E-Wallet" htmlFor="nama_bank">
               <Select
                 id="nama_bank"
                 prefix={<Landmark />}
-                placeholder="Pilih bank"
+                placeholder="Pilih bank atau e-wallet"
                 searchable
-                searchPlaceholder="Cari bank…"
-                emptyText="Bank tidak ditemukan"
+                searchPlaceholder="Cari bank atau e-wallet…"
+                emptyText="Bank atau e-wallet tidak ditemukan"
                 options={bankOptions}
                 value={bank}
                 onChange={setBank}
@@ -147,7 +147,7 @@ export function DaftarAkunForm({ onCancel, onSuccess, onError }: DaftarAkunFormP
                 name="no_rekening"
                 inputMode="numeric"
                 prefix={<CreditCard />}
-                placeholder={bank ? 'Nomor rekening' : 'Pilih bank dulu'}
+                placeholder={noRekeningPlaceholder(bank)}
                 autoComplete="off"
                 disabled={!bank}
               />
@@ -155,12 +155,12 @@ export function DaftarAkunForm({ onCancel, onSuccess, onError }: DaftarAkunFormP
           </div>
 
           {bank === BANK_LAINNYA && (
-            <FormField label="Nama Bank Lainnya" htmlFor="nama_bank_lainnya">
+            <FormField label="Bank / E-Wallet Lainnya" htmlFor="nama_bank_lainnya">
               <Input
                 id="nama_bank_lainnya"
                 name="nama_bank_lainnya"
                 prefix={<Landmark />}
-                placeholder="Tulis nama bank"
+                placeholder="Tulis nama bank atau e-wallet"
                 autoComplete="off"
                 autoFocus
               />

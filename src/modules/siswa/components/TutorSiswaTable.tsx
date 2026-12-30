@@ -1,4 +1,4 @@
-import { EmptyState } from '@/shared/components'
+import type { ReactNode } from 'react'
 import { Avatar, Badge, Skeleton, Table, TBody, Td, Th, THead, Tr } from '@/shared/ui'
 import { jenjangTone } from '../labels'
 import type { TutorSiswa } from '../types'
@@ -8,6 +8,7 @@ type TutorSiswaTableProps = {
   siswa: TutorSiswa[]
   isPending: boolean
   filtered: boolean
+  empty: ReactNode
 }
 
 const COLUMN_COUNT = 5
@@ -38,7 +39,7 @@ function SkeletonRow() {
   )
 }
 
-export function TutorSiswaTable({ siswa, isPending, filtered }: TutorSiswaTableProps) {
+export function TutorSiswaTable({ siswa, isPending, filtered, empty }: TutorSiswaTableProps) {
   return (
     <Table className={styles.table} aria-busy={isPending || undefined}>
       <THead className={styles.head}>
@@ -56,14 +57,7 @@ export function TutorSiswaTable({ siswa, isPending, filtered }: TutorSiswaTableP
         ) : siswa.length === 0 ? (
           <Tr className={styles.emptyRow}>
             <Td colSpan={COLUMN_COUNT} className={styles.empty}>
-              {filtered ? (
-                'Tidak ada siswa yang cocok'
-              ) : (
-                <EmptyState
-                  title="Belum ada siswa"
-                  description="Siswa akan muncul jika sudah hadir di pertemuan kamu yang selesai"
-                />
-              )}
+              {filtered ? 'Tidak ada siswa yang cocok' : empty}
             </Td>
           </Tr>
         ) : (

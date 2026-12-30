@@ -24,7 +24,14 @@ const banks = [
   'SeaBank',
 ]
 
+const eWallets = ['DANA', 'GoPay', 'LinkAja', 'OVO', 'ShopeePay']
+
 export const bankOptions = [
-  ...banks.map((bank) => ({ value: bank, label: bank })),
+  ...[...banks, ...eWallets].map((nama) => ({ value: nama, label: nama })),
   { value: BANK_LAINNYA, label: 'Lainnya' },
 ]
+
+export const noRekeningPlaceholder = (bank: string) => {
+  if (!bank) return 'Pilih bank atau e-wallet dulu'
+  return eWallets.includes(bank) ? `Nomor HP akun ${bank}` : 'Nomor rekening'
+}

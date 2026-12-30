@@ -26,3 +26,30 @@
   color: var(--color-text-muted);
   text-align: center;
 }
+
+.lihat {
+  gap: 6px;
+  height: 30px;
+  margin-left: -10px;
+  padding: 0 10px;
+  font-size: var(--text-sm);
+}
+
+.lihat svg {
+  width: 15px;
+  height: 15px;
+}
+
+.viewer {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 140px);
+  object-fit: contain;
+  background: var(--color-surface-muted);
+}
+
+@media (max-width: 640px) {
+  .viewer {
+    max-height: calc(90dvh - 88px);
+  }
+}

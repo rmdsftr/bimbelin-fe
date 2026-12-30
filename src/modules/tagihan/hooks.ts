@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { notifyError, toErrorMessage } from '@/shared/api'
+import { compressImage } from '@/shared/lib/compressImage'
+import { validateFoto } from '@/shared/lib/foto'
 import { honorApi, tagihanApi } from './api'
 import type {
   CalonHonorParams,
   CalonTagihanParams,
+  CatatPembayaranHonorInput,
   CatatPembayaranInput,
   CreateHonorInput,
   CreateTagihanInput,
@@ -270,6 +273,11 @@ export function useHonorDetail(id: string) {
   return { honor: data, isPending, errorMessage: error ? toErrorMessage(error) : null }
 }
 
+export function useMuatUlangHonor(id: string) {
+  const queryClient = useQueryClient()
+  return () => void queryClient.invalidateQueries({ queryKey: honorKeys.detail(id) })
+}
+
 export function useCalonHonor(params: CalonHonorParams) {
   const { data, error, isPending } = useQuery({
     queryKey: honorKeys.calon(params),
@@ -417,11 +425,11 @@ export function useCatatPembayaranHonor(honor: HonorDetail, hariIni: string, cal
   const [fieldErrors, setFieldErrors] = useState<CatatPembayaranErrors>({})
   const mutation = useUbahHonor(
     honor.id,
-    (input: CatatPembayaranInput) => honorApi.catatPembayaran(honor.id, input),
+    (input: CatatPembayaranHonorInput) => honorApi.catatPembayaran(honor.id, input),
     callbacks,
   )
 
-  const submit = (input: CatatPembayaranInput) => {
+  const submit = (input: CatatPembayaranHonorInput) => {
     const errors = validateCatatPembayaran(input, {
       sisa: honor.sisa,
       tanggalDokumen: honor.tanggal,
@@ -437,4 +445,25 @@ export function useCatatPembayaranHonor(honor: HonorDetail, hariIni: string, cal
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
 
   return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export function useBuktiPembayaran() {
+  const [bukti, setBukti] = useState<File | null>(null)
+  const [error, setError] = useState<string>()
+  const [memproses, setMemproses] = useState(false)
+
+  const pilih = async (file: File) => {
+    setMemproses(true)
+    const { valid, errors } = validateFoto([await compressImage(file)])
+    setMemproses(false)
+    setError(errors[0])
+    if (valid.length > 0) setBukti(valid[0])
+  }
+
+  const hapus = () => {
+    setBukti(null)
+    setError(undefined)
+  }
+
+  return { bukti, error, memproses, pilih, hapus }
 }

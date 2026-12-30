@@ -1,5 +1,6 @@
 export { DataSiswaPage } from './pages/DataSiswaPage'
 export { SiswaDetailPage } from './pages/SiswaDetailPage'
 export { TutorSiswaMapelPage } from './pages/TutorSiswaMapelPage'
+export { TutorSiswaSection } from './components/TutorSiswaSection'
 export { useCalonSiswa, useSiswaOptions, useSiswaTarifJenjang } from './hooks'
 export type { CalonSiswa, Siswa } from './types'

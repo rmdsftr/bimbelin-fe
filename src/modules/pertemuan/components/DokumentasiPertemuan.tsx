@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Camera, Check, Clock, ImagePlus, Trash2 } from 'lucide-react'
-import { ConfirmDialog } from '@/shared/components'
+import { ConfirmDialog, FotoPreview, FotoServer } from '@/shared/components'
 import { isCameraSupported } from '@/shared/hooks/useCamera'
 import { toast } from '@/shared/lib/toast'
 import { Button, IconButton, Modal } from '@/shared/ui'
@@ -8,7 +8,6 @@ import { useHapusDokumentasi, useMuatUlangDetail } from '../hooks'
 import { formatTanggalWaktu } from '../labels'
 import type { Dokumentasi, FotoDokumentasi } from '../types'
 import { KETERANGAN_DOKUMENTASI_MAX } from '../validation'
-import { FotoPreview } from './FotoPreview'
 import { KameraDokumentasi } from './KameraDokumentasi'
 import styles from './DokumentasiPertemuan.module.css'
 
@@ -220,35 +219,5 @@ export function DokumentasiPertemuan({
         onClose={() => setDeleting(null)}
       />
     </div>
-  )
-}
-
-function FotoServer({
-  url,
-  alt,
-  className,
-  onExpired,
-}: {
-  url: string
-  alt: string
-  className: string
-  onExpired: () => void
-}) {
-  const retried = useRef(false)
-
-  return (
-    <img
-      src={url}
-      alt={alt}
-      className={className}
-      onLoad={() => {
-        retried.current = false
-      }}
-      onError={() => {
-        if (retried.current) return
-        retried.current = true
-        onExpired()
-      }}
-    />
   )
 }

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, Clock, Info as InfoIcon, StickyNote, UserRound, type LucideIcon } from 'lucide-react'
+import ilustrasiKosong from '@/assets/empty4.png'
 import { GenerateLaporanButton } from '@/modules/laporan'
-import { FilterDropdown, Pagination } from '@/shared/components'
+import { EmptyState, FilterDropdown, Pagination } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Skeleton } from '@/shared/ui'
@@ -60,6 +61,7 @@ export function RiwayatPenilaianSiswa({ siswaId, onLaporanDibuat }: RiwayatPenil
     urutan,
     pageSize: PAGE_SIZE,
   }
+  const filtered = mapel !== '' || periode.preset !== 'semua'
   const { riwayat, total, isPending, errorMessage } = useRiwayatPenilaianSiswa(siswaId, { ...filter, page })
   const ambilSemuaId = useAmbilIdRiwayatPenilaian(siswaId, { onError: toast.error })
 
@@ -204,7 +206,17 @@ export function RiwayatPenilaianSiswa({ siswaId, onLaporanDibuat }: RiwayatPenil
           ))}
         </div>
       ) : riwayat.length === 0 ? (
-        <p className={styles.empty}>Tidak ada penilaian</p>
+        <div className={styles.empty}>
+          {filtered ? (
+            'Tidak ada penilaian'
+          ) : (
+            <EmptyState
+              image={ilustrasiKosong}
+              title="Belum ada penilaian"
+              description="Riwayat penilaian siswa akan muncul jika sudah memiliki pertemuan selesai"
+            />
+          )}
+        </div>
       ) : (
         <>
           <ul className={penilaianStyles.list}>

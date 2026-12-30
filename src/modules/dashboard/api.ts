@@ -67,6 +67,8 @@ const toKeuangan = (dto: KeuanganResponse): Keuangan => ({
   uangMasuk: Number(dto.uang_masuk),
   uangKeluar: Number(dto.uang_keluar),
   pendapatanOwner: Number(dto.pendapatan_owner),
+  bagiHasilOwner: Number(dto.bagi_hasil_owner),
+  honorOwner: Number(dto.honor_owner),
   sisaTagihan: Number(dto.sisa_tagihan),
   sisaHonor: Number(dto.sisa_honor),
 })

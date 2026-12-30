@@ -65,7 +65,7 @@ export function ProfilPage() {
     { label: 'Nama Panggilan', icon: Tag, value: user.nickname },
     { label: 'Email', icon: Mail, value: user.email },
     { label: 'No. HP', icon: Phone, value: user.noHp },
-    { label: 'Nama Bank', icon: Landmark, value: user.namaBank },
+    { label: 'Bank / E-Wallet', icon: Landmark, value: user.namaBank },
     { label: 'No. Rekening', icon: CreditCard, value: user.noRekening },
     { label: 'Login Terakhir', icon: LogIn, value: waktu(user.lastLoginAt) },
     { label: 'Akun Dibuat', icon: CalendarDays, value: waktu(user.createdAt) },

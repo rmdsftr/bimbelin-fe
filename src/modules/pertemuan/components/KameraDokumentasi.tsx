@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { CameraOff, LoaderCircle, SwitchCamera } from 'lucide-react'
+import { FotoPreview } from '@/shared/components'
 import { useCamera } from '@/shared/hooks/useCamera'
 import { cx } from '@/shared/lib/cx'
 import { toast } from '@/shared/lib/toast'
 import { Button, IconButton } from '@/shared/ui'
 import type { FotoDokumentasi } from '../types'
 import { FOTO_DOKUMENTASI_MAX } from '../validation'
-import { FotoPreview } from './FotoPreview'
 import styles from './KameraDokumentasi.module.css'
 
 type KameraDokumentasiProps = {

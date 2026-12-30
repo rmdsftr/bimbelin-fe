@@ -32,6 +32,8 @@ export type KeuanganResponse = {
   uang_masuk: string
   uang_keluar: string
   pendapatan_owner: string
+  bagi_hasil_owner: string
+  honor_owner: string
   sisa_tagihan: string
   sisa_honor: string
 }

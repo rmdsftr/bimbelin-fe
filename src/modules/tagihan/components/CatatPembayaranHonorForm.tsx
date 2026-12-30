@@ -4,9 +4,10 @@ import { FormField } from '@/shared/components'
 import { formatRupiah } from '@/shared/lib/format'
 import { fieldErrorId, fieldHintId } from '@/shared/lib/form'
 import { Button, Input, Textarea } from '@/shared/ui'
-import { useCatatPembayaranHonor } from '../hooks'
+import { useBuktiPembayaran, useCatatPembayaranHonor } from '../hooks'
 import { hariIniIso } from '../labels'
 import type { HonorDetail } from '../types'
+import { BuktiPembayaranField } from './BuktiPembayaranField'
 import styles from './BuatTagihanForm.module.css'
 
 type CatatPembayaranHonorFormProps = {
@@ -22,10 +23,11 @@ export function CatatPembayaranHonorForm({ honor, onCancel, onSuccess, onError }
   const [jumlah, setJumlah] = useState(String(honor.sisa))
   const [tanggalBayar, setTanggalBayar] = useState(hariIni)
   const [catatan, setCatatan] = useState('')
+  const { bukti, error: buktiError, memproses, pilih, hapus } = useBuktiPembayaran()
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    submit({ jumlah, tanggalBayar, catatan })
+    submit({ jumlah, tanggalBayar, catatan, bukti })
   }
 
   return (
@@ -74,13 +76,23 @@ export function CatatPembayaranHonorForm({ honor, onCancel, onSuccess, onError }
         <FormField label="Catatan (opsional)" htmlFor="catatan_pembayaran_honor">
           <Textarea id="catatan_pembayaran_honor" value={catatan} onChange={(e) => setCatatan(e.target.value)} />
         </FormField>
+
+        <BuktiPembayaranField
+          id="bukti_pembayaran_honor"
+          file={bukti}
+          error={buktiError}
+          memproses={memproses}
+          disabled={isPending}
+          onPilih={(file) => void pilih(file)}
+          onHapus={hapus}
+        />
       </div>
 
       <footer className={styles.footer}>
         <Button variant="outline" onClick={onCancel} disabled={isPending}>
           Batal
         </Button>
-        <Button type="submit" loading={isPending}>
+        <Button type="submit" loading={isPending} disabled={memproses}>
           {isPending ? 'Menyimpan…' : 'Simpan'}
         </Button>
       </footer>

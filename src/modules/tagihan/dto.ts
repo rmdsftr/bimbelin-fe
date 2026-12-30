@@ -207,6 +207,7 @@ export type HonorResponse = {
     tanggal_bayar: string
     jumlah: string
     catatan: string | null
+    bukti_url: string | null
     dicatat_oleh: { user_id: string; nama: string } | null
     created_at: string
   }[]
@@ -218,10 +219,3 @@ export type UpdateHonorRequest = {
 }
 
 export type TambahItemHonorRequest = { pertemuan_tutor_ids: string[] }
-
-export type CatatPembayaranHonorRequest = {
-  honor_id: string
-  jumlah: number
-  tanggal_bayar?: string
-  catatan: string | null
-}
