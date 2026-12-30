@@ -2,6 +2,7 @@ import {
   BookOpenText,
   CalendarCheck,
   GraduationCap,
+  History,
   LayoutDashboard,
   ReceiptText,
   UserCog,
@@ -15,4 +16,5 @@ export const ownerNav: NavItem[] = [
   { to: '/owner/siswa', label: 'Data Siswa', icon: GraduationCap },
   { to: '/owner/pertemuan', label: 'Pertemuan', icon: CalendarCheck },
   { to: '/owner/tagihan', label: 'Tagihan & Honor', icon: ReceiptText },
+  { to: '/owner/log-aktivitas', label: 'Log Aktivitas', icon: History },
 ]

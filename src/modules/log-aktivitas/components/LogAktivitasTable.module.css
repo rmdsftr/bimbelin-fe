@@ -1,0 +1,82 @@
+.pengguna {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nama {
+  font-weight: 600;
+}
+
+.kosong {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.row .aktivitasCell {
+  width: 100%;
+  padding-block: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.waktuCell {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  height: 120px;
+  padding-block: 48px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .table,
+  .body {
+    display: block;
+  }
+
+  .head {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row .namaCell,
+  .row .aktivitasCell,
+  .row .waktuCell {
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .row .aktivitasCell,
+  .row .waktuCell {
+    padding-left: 38px;
+  }
+
+  .row .waktuCell {
+    font-size: var(--text-sm);
+  }
+
+  .emptyRow,
+  .emptyRow .empty {
+    display: block;
+  }
+
+  .emptyRow .empty {
+    height: auto;
+    padding: 56px 16px;
+  }
+}
