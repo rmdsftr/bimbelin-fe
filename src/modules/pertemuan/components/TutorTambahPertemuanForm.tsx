@@ -110,7 +110,7 @@ export function TutorTambahPertemuanForm({
               onSearchChange={setSearch}
               loading={siswaLoading}
               loadingText="Memuat siswa…"
-              emptyText={siswaError ?? 'Siswa tidak ditemukan atau belum terdaftar di mapel ini'}
+              emptyText={siswaError ?? 'Siswa tidak ditemukan atau bukan siswa yang kamu ajar di mapel ini'}
               invalid={Boolean(fieldErrors.siswa)}
               aria-describedby={describedBy('siswa_pertemuan', fieldErrors.siswa)}
             />

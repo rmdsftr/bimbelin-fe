@@ -13,14 +13,17 @@ import type {
   SiswaTarif,
   SiswaTarifInput,
   SiswaTarifJenjang,
+  SiswaTutor,
   TutorSiswaFilter,
 } from './types'
 import {
   hasErrors,
   validateSiswa,
   validateSiswaTarif,
+  validateSiswaTutor,
   type SiswaErrors,
   type SiswaTarifErrors,
+  type SiswaTutorErrors,
 } from './validation'
 
 export const siswaKeys = {
@@ -324,6 +327,51 @@ export function useRemoveSiswaTarif(siswaId: string, { onSuccess, onError }: Cal
   })
 
   return { remove: (tarif: SiswaTarif) => mutation.mutate(tarif), isPending: mutation.isPending }
+}
+
+export function useAddSiswaTutor(siswaId: string, mapelId: string, { onSuccess, onError }: Callbacks<void>) {
+  const queryClient = useQueryClient()
+  const [fieldErrors, setFieldErrors] = useState<SiswaTutorErrors>({})
+
+  const mutation = useMutation({
+    mutationFn: (tutorIds: string[]) => siswaApi.addTutor(siswaId, mapelId, tutorIds),
+    onSuccess: ({ message }) => {
+      onSuccess(message)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  const submit = (tutorIds: string[]) => {
+    const errors = validateSiswaTutor(tutorIds)
+    setFieldErrors(errors)
+    if (hasErrors(errors)) return
+    mutation.mutate(tutorIds)
+  }
+
+  const clearFieldError = () => setFieldErrors({})
+
+  return { submit, fieldErrors, clearFieldError, isPending: mutation.isPending }
+}
+
+export type SiswaTutorRemoval = { mapelId: string; mapel: string; tutor: SiswaTutor }
+
+export function useRemoveSiswaTutor(siswaId: string, { onSuccess, onError }: Callbacks<SiswaTutorRemoval>) {
+  const queryClient = useQueryClient()
+
+  const mutation = useMutation({
+    mutationFn: async (removal: SiswaTutorRemoval) => {
+      const { message } = await siswaApi.removeTutor(siswaId, removal.mapelId, removal.tutor.id)
+      return { message, value: removal }
+    },
+    onSuccess: ({ message, value }) => {
+      onSuccess(message, value)
+      void queryClient.invalidateQueries({ queryKey: siswaKeys.tarif(siswaId) })
+    },
+    onError: (error) => notifyError(onError, error),
+  })
+
+  return { remove: (removal: SiswaTutorRemoval) => mutation.mutate(removal), isPending: mutation.isPending }
 }
 
 export function useSiswaDetail(id: string) {

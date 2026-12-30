@@ -10,6 +10,8 @@ import type {
   SiswaSummaryResponse,
   CreateSiswaTarifRequest,
   CreateSiswaTarifResponse,
+  CreateSiswaTutorRequest,
+  CreateSiswaTutorResponse,
   UpdateSiswaRequest,
   UpdateSiswaStatusRequest,
   UpdateSiswaTarifRequest,
@@ -154,6 +156,7 @@ const toSiswaTarif = (dto: SiswaTarifResponse): SiswaTarif => ({
   mapel: dto.nama_mapel,
   tarif: Number(dto.tarif),
   catatan: dto.catatan ?? '',
+  tutor: dto.tutor.map((item) => ({ id: item.tutor_id, nama: item.nama_tutor })),
 })
 
 const toCreateTarifRequest = (siswaId: string, input: SiswaTarifInput): CreateSiswaTarifRequest => {
@@ -231,14 +234,21 @@ export const siswaApi = {
   remove: (id: string) => api.delete<void>(`/siswa/${encodeURIComponent(id)}`),
   tarif: async (id: string) =>
     (await api.get<SiswaTarifResponse[]>(`/siswa/tarif/${encodeURIComponent(id)}`)).map(toSiswaTarif),
-  createTarif: async (id: string, input: SiswaTarifInput) =>
-    mapResult(await api.post<CreateSiswaTarifResponse>('/siswa/tarif', toCreateTarifRequest(id, input)), toSiswaTarif),
-  updateTarif: async (id: string, input: SiswaTarifInput) =>
-    mapResult(
-      await api.patch<UpdateSiswaTarifResponse>(`/siswa/tarif/${encodeURIComponent(id)}`, toUpdateTarifRequest(input)),
-      toSiswaTarif,
-    ),
+  createTarif: (id: string, input: SiswaTarifInput) =>
+    api.post<CreateSiswaTarifResponse>('/siswa/tarif', toCreateTarifRequest(id, input)),
+  updateTarif: (id: string, input: SiswaTarifInput) =>
+    api.patch<UpdateSiswaTarifResponse>(`/siswa/tarif/${encodeURIComponent(id)}`, toUpdateTarifRequest(input)),
   removeTarif: (id: string) => api.delete<void>(`/siswa/tarif/${encodeURIComponent(id)}`),
+  addTutor: (siswaId: string, mapelId: string, tutorIds: string[]) =>
+    api.post<CreateSiswaTutorResponse>('/tutoring/siswa-tutor', {
+      siswa_id: siswaId,
+      mapel_id: Number(mapelId),
+      tutor_ids: tutorIds,
+    } satisfies CreateSiswaTutorRequest),
+  removeTutor: (siswaId: string, mapelId: string, tutorId: string) =>
+    api.delete<void>(
+      `/tutoring/siswa-tutor/${encodeURIComponent(siswaId)}/${encodeURIComponent(mapelId)}/${encodeURIComponent(tutorId)}`,
+    ),
   sekolah: (search: string) => {
     const keyword = search.trim()
     return api.get<string[]>(keyword ? `/siswa/sekolah?${new URLSearchParams({ search: keyword })}` : '/siswa/sekolah')

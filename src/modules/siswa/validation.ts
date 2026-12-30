@@ -33,4 +33,9 @@ export function validateSiswaTarif(input: SiswaTarifInput): SiswaTarifErrors {
   return errors
 }
 
+export type SiswaTutorErrors = { tutor?: string }
+
+export const validateSiswaTutor = (tutorIds: string[]): SiswaTutorErrors =>
+  tutorIds.length ? {} : { tutor: 'Tutor wajib dipilih' }
+
 export const hasErrors = (errors: Record<string, string | undefined>) => Object.values(errors).some(Boolean)

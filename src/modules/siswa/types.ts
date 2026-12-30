@@ -102,6 +102,12 @@ export type SiswaTarif = {
   mapel: string
   tarif: number
   catatan: string
+  tutor: SiswaTutor[]
+}
+
+export type SiswaTutor = {
+  id: string
+  nama: string
 }
 
 export type SiswaTarifInput = {

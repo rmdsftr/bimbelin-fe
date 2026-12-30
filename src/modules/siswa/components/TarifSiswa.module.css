@@ -142,6 +142,40 @@
   font-size: var(--text-sm);
 }
 
+.tutor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.tutorTitle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tutorList {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tutorNama {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .addItem {
   display: flex;
   min-width: 0;
@@ -190,6 +224,29 @@
 .addIcon svg {
   width: var(--icon-size);
   height: var(--icon-size);
+}
+
+.addCard.addTutor {
+  flex: none;
+  flex-direction: row;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.addTutor .addIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.addTutor .addIcon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.addTutorSkeleton {
+  border-radius: var(--radius-md);
 }
 
 @media (max-width: 1024px) {

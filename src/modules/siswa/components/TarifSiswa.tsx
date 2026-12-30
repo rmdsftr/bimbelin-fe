@@ -4,9 +4,10 @@ import { ConfirmDialog } from '@/shared/components'
 import { cx } from '@/shared/lib/cx'
 import { formatRupiah } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Badge, IconButton, Modal, Skeleton } from '@/shared/ui'
-import { useRemoveSiswaTarif, useSiswaTarif } from '../hooks'
+import { Alert, Avatar, Badge, IconButton, Modal, Skeleton } from '@/shared/ui'
+import { useRemoveSiswaTarif, useRemoveSiswaTutor, useSiswaTarif, type SiswaTutorRemoval } from '../hooks'
 import type { SiswaDetail, SiswaTarif } from '../types'
+import { PilihTutorForm } from './PilihTutorForm'
 import { TarifSiswaForm } from './TarifSiswaForm'
 import styles from './TarifSiswa.module.css'
 
@@ -21,8 +22,12 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
   const { tarif, isPending, errorMessage } = useSiswaTarif(siswaId)
   const [form, setForm] = useState<FormState>(null)
   const [deleting, setDeleting] = useState<SiswaTarif | null>(null)
+  const [picking, setPicking] = useState<SiswaTarif | null>(null)
+  const [removingTutor, setRemovingTutor] = useState<SiswaTutorRemoval | null>(null)
   const closeForm = () => setForm(null)
   const closeDelete = () => setDeleting(null)
+  const closePick = () => setPicking(null)
+  const closeRemoveTutor = () => setRemovingTutor(null)
   const editing = form?.editing ?? null
   const { remove, isPending: removing } = useRemoveSiswaTarif(siswaId, {
     onSuccess: (message) => {
@@ -31,7 +36,13 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
     },
     onError: toast.error,
   })
-
+  const { remove: removeTutor, isPending: removingTutorPending } = useRemoveSiswaTutor(siswaId, {
+    onSuccess: (message) => {
+      closeRemoveTutor()
+      toast.success(message)
+    },
+    onError: toast.error,
+  })
 
   return (
     <section className={styles.section} aria-labelledby="tarif-siswa-title">
@@ -53,6 +64,10 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
                 <Skeleton width={120} height={14} />
               </span>
               <Skeleton width={140} height={20} />
+              <div className={styles.tutor}>
+                <Skeleton width={48} />
+                <Skeleton height={40} className={styles.addTutorSkeleton} />
+              </div>
             </div>
           ))}
         </div>
@@ -95,6 +110,37 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
                   <p className={styles.catatanText}>{item.catatan}</p>
                 </div>
               )}
+              <div className={styles.tutor}>
+                <h3 className={styles.tutorTitle}>Tutor</h3>
+                {item.tutor.length > 0 && (
+                  <ul className={styles.tutorList}>
+                    {item.tutor.map((tutor) => (
+                      <li key={tutor.id} className={styles.tutorItem}>
+                        <Avatar nama={tutor.nama} foto={null} size="sm" />
+                        <span className={styles.tutorNama}>{tutor.nama}</span>
+                        <IconButton
+                          aria-label={`Hapus ${tutor.nama} dari tutor ${item.mapel}`}
+                          className={cx(styles.action, styles.danger)}
+                          onClick={() => setRemovingTutor({ mapelId: item.mapelId, mapel: item.mapel, tutor })}
+                        >
+                          <Trash2 />
+                        </IconButton>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <button
+                  type="button"
+                  className={cx(styles.addCard, styles.addTutor)}
+                  aria-label={`Pilih Tutor ${item.mapel}`}
+                  onClick={() => setPicking(item)}
+                >
+                  <span className={styles.addIcon} aria-hidden="true">
+                    <Plus />
+                  </span>
+                  Pilih Tutor
+                </button>
+              </div>
             </li>
           ))}
           <li className={styles.addItem}>
@@ -130,6 +176,38 @@ export function TarifSiswa({ siswaId, siswa }: TarifSiswaProps) {
           onError={toast.error}
         />
       </Modal>
+
+      <Modal
+        open={picking !== null}
+        onClose={closePick}
+        title="Pilih Tutor"
+        description={picking ? `Pilih tutor yang mengajar ${picking.mapel} untuk siswa ini.` : undefined}
+      >
+        {picking && (
+          <PilihTutorForm
+            siswaId={siswaId}
+            mapelId={picking.mapelId}
+            existingIds={picking.tutor.map((item) => item.id)}
+            onCancel={closePick}
+            onSuccess={(message) => {
+              closePick()
+              toast.success(message)
+            }}
+            onError={toast.error}
+          />
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={removingTutor !== null}
+        title={`Hapus ${removingTutor?.tutor.nama ?? ''} dari tutor ${removingTutor?.mapel ?? ''}?`}
+        description="Tutor ini tidak bisa lagi memilih siswa ini saat membuat pertemuan."
+        confirmLabel="Hapus"
+        tone="danger"
+        loading={removingTutorPending}
+        onConfirm={() => removingTutor && removeTutor(removingTutor)}
+        onClose={closeRemoveTutor}
+      />
 
       <ConfirmDialog
         open={deleting !== null}

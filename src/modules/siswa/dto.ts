@@ -116,9 +116,10 @@ export type SiswaTarifResponse = {
   nama_mapel: string
   tarif: string
   catatan: string | null
+  tutor: { tutor_id: string; nama_tutor: string }[]
 }
 
-export type CreateSiswaTarifResponse = SiswaTarifResponse & {
+export type CreateSiswaTarifResponse = Omit<SiswaTarifResponse, 'tutor'> & {
   siswa_id: string
 }
 
@@ -136,3 +137,14 @@ export type UpdateSiswaTarifRequest = {
 }
 
 export type UpdateSiswaTarifResponse = CreateSiswaTarifResponse
+
+export type CreateSiswaTutorRequest = {
+  siswa_id: string
+  mapel_id: number
+  tutor_ids: string[]
+}
+
+export type CreateSiswaTutorResponse = {
+  ditambahkan: number
+  sudah_terdaftar: number
+}
